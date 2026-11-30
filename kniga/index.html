@@ -1551,6 +1551,7 @@ paint(); window.__azbBridge={go:n=>go(n),openCat:()=>{const w=$("w-cat");if(w)w.
 .ob-entry i{font-style:normal;font-size:22px;line-height:1;margin-left:auto;opacity:.9}
 #obsh{position:fixed;inset:0;z-index:60;background:#f1f0ea;display:flex;justify-content:center;font-family:var(--font);color:var(--ink)}
 #obsh[hidden]{display:none}
+#obsh [hidden]{display:none!important}
 #obsh *{box-sizing:border-box}
 #obsh .ob-app{width:min(520px,100%);height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
 #obsh .ob-v{display:flex;flex-direction:column;gap:14px;flex:1}
@@ -1592,7 +1593,7 @@ paint(); window.__azbBridge={go:n=>go(n),openCat:()=>{const w=$("w-cat");if(w)w.
 #obsh .ob-night{background:radial-gradient(circle at 50% 45%,#1d2a22 0%,#0f1612 70%);border-radius:24px;box-shadow:inset 0 0 40px rgba(0,0,0,.5),0 10px 30px -12px rgba(15,22,18,.6)}
 #obsh .ob-night + .ob-ph{color:#3c4a39}
 #obsh .ob-phase{font-size:24px;font-weight:700;text-align:center;min-height:1.3em}
-#obsh .ob-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#obsh .ob-tiles{display:flex;flex-direction:column;gap:12px}
 #obsh .ob-tile{font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:16px;background:var(--nb-bg);border:1px solid var(--nb-bd);box-shadow:var(--nb-sh);color:var(--ink)}
 #obsh .ob-tile b{font-size:15px}
 #obsh .ob-tile small{font-size:12px;color:#6e7868}
@@ -1629,7 +1630,9 @@ paint(); window.__azbBridge={go:n=>go(n),openCat:()=>{const w=$("w-cat");if(w)w.
  <div class="ob-stage"><canvas id="obSph" width="680" height="680" aria-hidden="true"></canvas></div>
  <div class="ob-big" id="obTestVal"><b>—</b>секунд выдоха</div>
  <div class="ob-msg" id="obTestMsg"></div>
+ <div class="ob-row" id="obRes" hidden><img class="ob-av" alt=""><div class="ob-b s" id="obResT"></div></div>
  <button class="btn live ob-btn hold" id="obTestGo">Начать</button>
+ <button class="btn live ob-btn" id="obNext" hidden>Хотите пойти дальше?</button>
 </section>
 
 <section class="ob-v" id="ob-fig" hidden>
@@ -1640,14 +1643,13 @@ paint(); window.__azbBridge={go:n=>go(n),openCat:()=>{const w=$("w-cat");if(w)w.
 </section>
 
 <section class="ob-v" id="ob-routes" hidden>
- <div class="ob-row"><img class="ob-av" alt=""><div class="ob-b s">Вы можете выбрать практику в книге:</div></div>
+ <div class="ob-row"><img class="ob-av" alt=""><div class="ob-b s">Выберите, как подышать дальше:</div></div>
  <div class="ob-tiles">
-  <button class="ob-tile" data-route="cat"><b>Все практики</b><small>от новичка до мастера</small></button>
-  <button class="ob-tile" data-route="sergiy"><b>С Сергием</b><small>комната практики</small></button>
-  <button class="ob-tile" data-route="geo"><b>Геометрия</b><small>Цветок жизни, Куб Метатрона</small></button>
-  <button class="ob-tile" data-route="simple"><b>Простые фигуры</b><small>круг, квадрат, треугольник</small></button>
+  <button class="btn live ob-btn" data-route="sergiy">С Сергием Логосом</button>
+  <button class="btn live ob-btn" data-route="geo">Геометрия</button>
+  <button class="btn live ob-btn" data-route="simple">Простые фигуры</button>
  </div>
- <button class="btn alt live ob-btn" data-ob="chat">Вернуться к разговору</button>
+ <button class="btn alt live ob-btn" id="obBackChat">Вернуться к разговору</button>
 </section>
 
 <section class="ob-v" id="ob-safety" hidden>
@@ -1671,6 +1673,7 @@ q("obEntryPh").src = ph; OB.querySelectorAll(".ob-av").forEach(i => i.src = ph);
 q("obEntry").addEventListener("click", () => { OB.hidden = false; show("chat"); });
 q("obClose").addEventListener("click", () => { show("chat"); OB.hidden = true; });
 OB.addEventListener("click", e => { const b = e.target.closest("[data-ob]"); if (b) show(b.dataset.ob); });
+let back1 = false; q("obBackChat").addEventListener("click", () => { show("chat"); if (!back1) { back1 = true; bub("Готов продолжить общение.", false); } });
 OB.querySelector(".ob-tiles").addEventListener("click", e => { const t = e.target.closest("[data-route]"); if (!t) return; OB.hidden = true; const B = window.__azbBridge; if (!B) return; try { t.dataset.route === "cat" ? B.openCat() : B.startRoom(t.dataset.route); } catch (err) {} });
 
 // ---------- Чат ----------
@@ -1682,7 +1685,7 @@ function bub(text, me){ const row = document.createElement("div"); row.className
 function offer(list){ const o = document.createElement("div"); o.className = "ob-offer";
   list.forEach(([l, fn, g]) => { const b = document.createElement("button"); b.className = "btn live ob-btn" + (g ? "" : " alt"); b.textContent = l; b.addEventListener("click", fn); o.append(b); });
   chat.append(o); o.scrollIntoView({block:"end", behavior:"smooth"}); }
-const PRACT = [["Подышать по Кубу Метатрона", () => fig("hex"), 1], ["По квадрату", () => fig("square")], ["По треугольнику", () => fig("tri")], ["Меню практик", () => show("routes")]];
+const PRACT = [["Хотите пойти дальше?", () => show("routes"), 1]];
 
 // ---------- Тест: сфера + выдох в микрофон ----------
 const sph = q("obSph"), sx = sph.getContext("2d"); let lvl = 0, glow = 0, sRaf = 0;
@@ -1705,7 +1708,7 @@ function drawSphere(){
 }
 const ex = {stream:null, ctx:null, raf:0, mode:null, best:0, holdT:0};
 function stopMic(){ cancelAnimationFrame(ex.raf); cancelAnimationFrame(sRaf); if (ex.stream) ex.stream.getTracks().forEach(x => x.stop()); if (ex.ctx) ex.ctx.close(); ex.stream = ex.ctx = null; ex.mode = null; }
-function resetTest(){ stopMic(); ex.best = 0; lvl = 0; glow = 0; q("obTestVal").innerHTML = "<b>—</b>секунд выдоха"; q("obTestMsg").textContent = ""; q("obTestGo").hidden = false; q("obTestGo").textContent = "Начать"; drawSphere(); }
+function resetTest(){ stopMic(); ex.best = 0; lvl = 0; glow = 0; q("obTestVal").innerHTML = "<b>—</b>секунд выдоха"; q("obTestMsg").textContent = ""; q("obTestGo").hidden = false; q("obTestGo").textContent = "Начать"; q("obRes").hidden = true; q("obNext").hidden = true; drawSphere(); }
 // Сначала дышим вместе: сфера плавно дышит 2 цикла (вдох 4 с, выдох 6 с), затем — шарик
 let warmT = 0, warmRaf = 0;
 function warmUp(){
@@ -1713,23 +1716,28 @@ function warmUp(){
   q("obTestSay").textContent = "Прежде чем пройти тест, давайте подышим вместе.";
   q("obTestVal").innerHTML = "<b>Вдох</b>"; q("obTestMsg").textContent = "Дышите вместе со сферой, мягко, без усилия.";
   const go = q("obTestGo"); go.hidden = false; go.textContent = "Я готов — к тесту"; go.dataset.warm = "1";
-  const t0 = performance.now(), CY = 10000;
-  const tick = () => { const e = performance.now() - t0, k = e % CY, inh = k < 4000;
-    lvl = inh ? (.5 - Math.cos(Math.PI * k / 4000) / 2) * .55 : (.5 + Math.cos(Math.PI * (k - 4000) / 6000) / 2) * .55; glow = lvl;
+  const t0 = performance.now(), CY = 12000;
+  const tick = () => { const e = performance.now() - t0, k = e % CY, inh = k < 5000;
+    lvl = inh ? (.5 - Math.cos(Math.PI * k / 5000) / 2) * .55 : (.5 + Math.cos(Math.PI * (k - 5000) / 7000) / 2) * .55; glow = lvl;
     q("obTestVal").innerHTML = "<b>" + (inh ? "Вдох" : "Выдох") + "</b>";
-    if (e > 2 * CY) { toBalloon(); return; } warmRaf = requestAnimationFrame(tick); };
+    warmRaf = requestAnimationFrame(tick); };
   tick();
 }
 function toBalloon(){ cancelAnimationFrame(warmRaf); const go = q("obTestGo"); delete go.dataset.warm; resetTest();
   q("obTestSay").textContent = "А теперь давайте надуем шарик. Сделайте глубокий вдох — и на выдохе выдохните в микрофон телефона. Держите телефон на расстоянии вытянутой ладони."; }
 q("obTestBtn").addEventListener("click", warmUp);
 function finishTest(sec){
-  stopMic(); const s = Math.round(sec * 10) / 10;
-  const txt = s < 3 ? "Ваш выдох сейчас " + s.toString().replace(".", ",") + " с — короткий. Так бывает, когда внутри много напряжения. Давайте немного замедлимся вместе."
-    : s < 6 ? "Ваш выдох сейчас " + s.toString().replace(".", ",") + " с — ровный. Хорошее начало. Можно сделать его ещё спокойнее."
-    : "Ваш выдох сейчас " + s.toString().replace(".", ",") + " с — длинный и спокойный. Прекрасно. Давайте сохраним это состояние.";
-  show("chat"); bub(txt, false); offer(PRACT);
+  stopMic(); const s = (Math.round(sec * 10) / 10).toString().replace(".", ",");
+  const base = sec < 3 ? "Ваш выдох сейчас " + s + " с. Это нормальное начало — со временем выдох станет длиннее и спокойнее."
+    : sec < 6 ? "Ваш выдох сейчас " + s + " с — ровный и спокойный."
+    : "Ваш выдох сейчас " + s + " с — длинный и спокойный. Прекрасно!";
+  q("obResT").textContent = base + " Вы молодец, у вас здорово получается!";
+  q("obTestVal").innerHTML = "<b>" + s + "</b>секунд выдоха";
+  q("obRes").hidden = false; q("obNext").hidden = false; q("obTestGo").hidden = true;
+  q("obTestMsg").textContent = ""; lvl = Math.min(1, sec / 10); drawSphere();
+  q("obRes").scrollIntoView({block:"end", behavior:"smooth"});
 }
+q("obNext").addEventListener("click", () => show("routes"));
 async function startMic(){
   try { ex.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); } catch (e) { return false; }
   ex.ctx = new (window.AudioContext || window.webkitAudioContext)(); await ex.ctx.resume();
@@ -1739,9 +1747,9 @@ async function startMic(){
   const loop = () => { an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i]; sm = sm * .85 + Math.sqrt(s / buf.length) * .15; const now = performance.now();
     if (fl === null) { cal.push(sm); if (now - t0 > 1200) { cal.sort((a, b) => a - b); fl = Math.max(cal[cal.length >> 1], .0004); q("obTestMsg").textContent = "Глубокий вдох… и надувайте шарик выдохом"; } }
     else { const l = sm / fl; glow = Math.min(1, Math.log(Math.max(1, l)) / Math.log(40));
-      if (!on && l > 2.6) { on = true; st = now; quiet = 0; }
+      if (!on && l > 3.2) { on = true; st = now; quiet = 0; }
       if (on) { const d = (now - st) / 1000; lvl = Math.min(1, d / 10); q("obTestVal").innerHTML = "<b>" + d.toFixed(1).replace(".", ",") + "</b>секунд выдоха";
-        if (l < 1.8) { if (!quiet) quiet = now; if (now - quiet > 450) { on = false; const dd = (quiet - st) / 1000; if (dd > .6) { finishTest(dd); return; } lvl = 0; } } else quiet = 0; } }
+        if (l < 1.7) { if (!quiet) quiet = now; if (now - quiet > 900) { on = false; const dd = (quiet - st) / 1000; if (dd >= 1.5) { finishTest(dd); return; } lvl = 0; q("obTestMsg").textContent = "Выдох получился совсем коротким — попробуйте ещё раз, медленно и до конца."; } } else quiet = 0; } }
     ex.raf = requestAnimationFrame(loop); };
   loop(); return true;
 }
@@ -1753,7 +1761,7 @@ go.addEventListener("click", async () => {
   else { ex.mode = "hold"; go.textContent = "Держите кнопку, пока выдыхаете"; q("obTestMsg").textContent = "Этот браузер не дал доступ к микрофону. Пока — удерживайте кнопку на время выдоха."; }
 });
 go.addEventListener("pointerdown", e => { if (ex.mode !== "hold") return; e.preventDefault(); ex.holdT = performance.now(); const tick = () => { if (!ex.holdT) return; const d = (performance.now() - ex.holdT) / 1000; lvl = Math.min(1, d / 10); glow = .6; q("obTestVal").innerHTML = "<b>" + d.toFixed(1).replace(".", ",") + "</b>секунд выдоха"; ex.raf = requestAnimationFrame(tick); }; tick(); });
-const up = e => { if (ex.mode !== "hold" || !ex.holdT) return; e.preventDefault(); const d = (performance.now() - ex.holdT) / 1000; ex.holdT = 0; if (d > .6) finishTest(d); };
+const up = e => { if (ex.mode !== "hold" || !ex.holdT) return; e.preventDefault(); const d = (performance.now() - ex.holdT) / 1000; ex.holdT = 0; if (d >= 1.5) finishTest(d); else q("obTestMsg").textContent = "Совсем коротко — попробуйте ещё раз, медленно и до конца."; };
 go.addEventListener("pointerup", up); go.addEventListener("pointerleave", up);
 
 // ---------- Дыхание по фигурам: Куб Метатрона, квадрат, треугольник ----------
