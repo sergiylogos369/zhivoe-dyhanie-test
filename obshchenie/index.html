@@ -282,7 +282,7 @@ const $ = id => document.getElementById(id);
 const VIEWS = ["home","prep","exhale","rate","result","breath","routes","card","chat","safety"];
 function show(v){ VIEWS.forEach(n => $("v-"+n).hidden = n !== v); window.scrollTo(0,0); if (v === "exhale") resetEx(); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) show(b.dataset.go); });
-$("startTalk").addEventListener("click", () => { show("chat"); greetChat(); });
+$("startTalk").addEventListener("click", e => { show("chat"); greetChat(); if (e.target.closest(".round")) micToggle(); });
 
 // ---------- Кольцо из 10 жемчужин ----------
 const NS = "http://www.w3.org/2000/svg";
@@ -482,17 +482,19 @@ function browserMic(){
   rec = new SR(); rec.lang = "ru-RU"; rec.interimResults = true; rec.continuous = false;
   $("msg").value = ""; $("mic").classList.add("rec"); $("chatHint").textContent = "Слушаю… говорите";
   rec.onresult = e => { let t = ""; for (const r of e.results) t += r[0].transcript; $("msg").value = t; };
-  rec.onerror = e => { $("chatHint").textContent = e.error === "not-allowed" ? "Микрофон не разрешён — напишите текстом." : "Не расслышал — попробуйте ещё раз или напишите."; };
+  rec.onerror = e => { const m = {"not-allowed":"Микрофон не разрешён. Разрешите его в настройках браузера для этого сайта.","service-not-allowed":"Браузер не даёт распознавание речи. Откройте страницу в Chrome или Safari.","no-speech":"Не услышал речь — попробуйте ещё раз, ближе к телефону.","network":"Для распознавания речи нужен интернет.","audio-capture":"Микрофон занят другим приложением или не найден."};
+    $("chatHint").textContent = (m[e.error] || "Не получилось распознать речь") + " (код: " + e.error + ")"; };
   rec.onend = () => { $("mic").classList.remove("rec"); rec = null; if ($("msg").value.trim()) { $("chatHint").textContent = ""; $("form").requestSubmit(); } };
   try { rec.start(); } catch (e) { rec = null; $("mic").classList.remove("rec"); }
 }
-$("mic").addEventListener("click", () => {
+$("mic").addEventListener("click", () => micToggle());
+function micToggle(){
   if (!dict && SR) { browserMic(); return; }
-  if (!dict) { $("chatHint").textContent = "Голосовой ввод здесь недоступен — напишите текстом. В приложении будет кнопка, как в Telegram."; return; }
+  if (!dict) { $("chatHint").textContent = "В этом браузере нет распознавания речи (так бывает внутри Telegram и других приложений). Откройте ссылку в Chrome или Safari — или напишите текстом."; return; }
   if (dict.active()) { dict.stop(); return; }
   micText = ""; $("msg").value = "";
-  dict.start({language:"ru"}).catch(err => { if (!err || err.code !== "stopped") $("chatHint").textContent = "Не получилось включить микрофон — напишите текстом."; });
-});
+  dict.start({language:"ru"}).catch(err => { if (!err || err.code !== "stopped") $("chatHint").textContent = "Не получилось включить микрофон (код: " + (err && err.code) + "). Напишите текстом."; });
+}
 document.querySelector('[data-go="chat"]') && document.querySelectorAll('[data-go="chat"]').forEach(b => b.addEventListener("click", greetChat));
 })();
 </script>
