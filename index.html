@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Проверка телефона — Живое дыхание</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/* Спокойная «тетрадь практики»: тёплый перламутр, медь — акцент, изумруд — «работает». */
+:root{
+  --bg:#f6f3ee; --card:#fffdf9; --fg:#2b2620; --muted:#7a7166; --line:#e6dfd4;
+  --accent:#b0743a; --accent-soft:#f1e4d4;
+  --ok:#2f8a63; --ok-soft:#dff1e8; --warn:#b7791f; --warn-soft:#f8ecd2; --bad:#b4493e; --bad-soft:#f6dedb;
+  --wave:#b0743a; --wave2:#2f8a63; --on-accent:#ffffff;
+  --font:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#17140f; --card:#211d17; --fg:#efe8dd; --muted:#a69b8c; --line:#352f27;
+  --accent:#d9a066; --accent-soft:#3a2c1d;
+  --ok:#5cc597; --ok-soft:#1c3328; --warn:#e0a84a; --warn-soft:#3a2e17; --bad:#e07a6e; --bad-soft:#3b211e;
+  --wave:#d9a066; --wave2:#5cc597; --on-accent:#1d150c; color-scheme:dark;}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--font);
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header h1{font-size:1.6rem;line-height:1.2;margin:.2rem 0 .3rem;text-wrap:balance}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lead{color:var(--muted);margin:0}
+.note{font-size:.85rem;color:var(--muted);background:var(--accent-soft);border-radius:12px;padding:10px 12px}
+.device{font-size:.85rem;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.head h2{font-size:1.05rem;margin:0}
+.head p{margin:2px 0 0;color:var(--muted);font-size:.88rem}
+.chip{flex:none;font-size:.75rem;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--line);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:10px 16px;background:var(--accent);color:var(--on-accent);cursor:pointer;touch-action:manipulation}
+button.sec{background:var(--accent-soft);color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.big{font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.unit{font-size:.85rem;color:var(--muted);font-weight:500}
+.stats{display:flex;flex-wrap:wrap;gap:18px}
+.stat{display:flex;flex-direction:column;gap:2px}
+.msg{font-size:.9rem;color:var(--muted);min-height:1.3em}
+canvas.wave{width:100%;height:90px;background:var(--bg);border-radius:10px;display:block}
+.meter{height:12px;border-radius:999px;background:var(--bg);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .08s linear}
+.hold{width:100%;padding:26px 10px;font-size:1.1rem;border-radius:16px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold.on{background:var(--ok)}
+video{width:72px;height:54px;border-radius:8px;object-fit:cover;background:#000}
+.ask{display:none;gap:8px;align-items:center;flex-wrap:wrap}
+.ask.show{display:flex}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;white-space:nowrap}
+textarea{width:100%;min-height:120px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:8px}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Азбука здорового дыхания · Живое дыхание</div>
+  <h1>Проверка телефона</h1>
+  <p class="lead">Проверяем, чувствует ли этот телефон ваше дыхание и пульс. Пройдите проверки по порядку, в конце скопируйте отчёт.</p>
+</header>
+
+<div class="note">Всё считается только на этом телефоне: звук и видео никуда не отправляются. Это не медицинское измерение.</div>
+<div class="device" id="device"></div>
+<div class="note" id="insecure" hidden>Страница открыта не по защищённому адресу (https). Камера, микрофон и датчики работать не будут. Откройте ссылку, которая начинается с https://</div>
+
+<!-- 1. Касание -->
+<section class="card" id="c-tap">
+  <div class="head"><div><h2>1. Касание</h2><p>Держите кнопку на вдохе, отпускайте на выдохе. Сделайте 3–4 спокойных дыхания.</p></div><span class="chip" id="s-tap">не проверено</span></div>
+  <button class="hold" id="tapBtn">Держите — вдох</button>
+  <div class="stats">
+    <div class="stat"><span class="big" id="tapIn">—</span><span class="unit">вдох, с</span></div>
+    <div class="stat"><span class="big" id="tapOut">—</span><span class="unit">выдох, с</span></div>
+    <div class="stat"><span class="big" id="tapRate">—</span><span class="unit">вдохов в минуту</span></div>
+  </div>
+</section>
+
+<!-- 2. Микрофон -->
+<section class="card" id="c-mic">
+  <div class="head"><div><h2>2. Микрофон слышит выдох</h2><p>Нажмите «Начать», 2 секунды тишины, затем мягко выдохните ртом в сторону телефона, на расстоянии ладони.</p></div><span class="chip" id="s-mic">не проверено</span></div>
+  <div class="row"><button id="micBtn">Начать</button><button class="sec" id="micStop" disabled>Стоп</button></div>
+  <div class="meter"><i id="micMeter"></i></div>
+  <div class="stats">
+    <div class="stat"><span class="big" id="micLast">—</span><span class="unit">последний выдох, с</span></div>
+    <div class="stat"><span class="big" id="micCount">0</span><span class="unit">выдохов услышано</span></div>
+  </div>
+  <div class="msg" id="micMsg"></div>
+</section>
+
+<!-- 3. Движение -->
+<section class="card" id="c-mot">
+  <div class="head"><div><h2>3. Телефон на животе</h2><p>Нажмите «Начать», лягте на спину и положите телефон экраном вверх на живот, чуть выше пупка. Дышите спокойно животом 30–40 секунд.</p></div><span class="chip" id="s-mot">не проверено</span></div>
+  <div class="row"><button id="motBtn">Начать</button><button class="sec" id="motStop" disabled>Стоп</button></div>
+  <canvas class="wave" id="motWave"></canvas>
+  <div class="stats">
+    <div class="stat"><span class="big" id="motRate">—</span><span class="unit">вдохов в минуту</span></div>
+    <div class="stat"><span class="big" id="motHz">—</span><span class="unit">замеров в секунду</span></div>
+  </div>
+  <div class="msg" id="motMsg"></div>
+</section>
+
+<!-- 4. Камера и пульс -->
+<section class="card" id="c-ppg">
+  <div class="head"><div><h2>4. Пульс пальцем на камере</h2><p>Нажмите «Начать» и мягко, без нажима, закройте подушечкой пальца основную заднюю камеру и вспышку. Сидите спокойно 30 секунд.</p></div><span class="chip" id="s-ppg">не проверено</span></div>
+  <div class="row"><button id="ppgBtn">Начать</button><button class="sec" id="ppgStop" disabled>Стоп</button><video id="ppgVideo" playsinline muted autoplay></video></div>
+  <canvas class="wave" id="ppgWave"></canvas>
+  <div class="stats">
+    <div class="stat"><span class="big" id="ppgBpm">—</span><span class="unit">ударов в минуту</span></div>
+    <div class="stat"><span class="big" id="ppgTorch">—</span><span class="unit">вспышка</span></div>
+    <div class="stat"><span class="big" id="ppgFinger">—</span><span class="unit">палец на камере</span></div>
+  </div>
+  <div class="msg" id="ppgMsg"></div>
+</section>
+
+<!-- 5. Вибрация -->
+<section class="card" id="c-vib">
+  <div class="head"><div><h2>5. Вибрация</h2><p>Телефон сделает «вдох» — длинную вибрацию, и «выдох» — три коротких.</p></div><span class="chip" id="s-vib">не проверено</span></div>
+  <div class="row"><button id="vibBtn">Проверить</button></div>
+  <div class="ask" id="vibAsk"><span>Почувствовали?</span><button class="sec" data-ans="yes">Да</button><button class="sec" data-ans="no">Нет</button></div>
+  <div class="msg" id="vibMsg"></div>
+</section>
+
+<!-- 6. Звук -->
+<section class="card" id="c-snd">
+  <div class="head"><div><h2>6. Звук</h2><p>Прозвучит мягкий тон. На iPhone проверьте переключатель беззвучного режима.</p></div><span class="chip" id="s-snd">не проверено</span></div>
+  <div class="row"><button id="sndBtn">Проверить</button></div>
+  <div class="ask" id="sndAsk"><span>Слышно?</span><button class="sec" data-ans="yes">Да</button><button class="sec" data-ans="no">Нет</button></div>
+</section>
+
+<!-- 7. Экран не гаснет -->
+<section class="card" id="c-wake">
+  <div class="head"><div><h2>7. Экран не гаснет</h2><p>Нужно для практики лёжа и перед сном.</p></div><span class="chip" id="s-wake">не проверено</span></div>
+  <div class="row"><button id="wakeBtn">Проверить</button></div>
+  <div class="msg" id="wakeMsg"></div>
+</section>
+
+<!-- Итог -->
+<section class="card" id="c-sum">
+  <div class="head"><div><h2>Итог</h2><p>Скопируйте отчёт и пришлите его Claude.</p></div></div>
+  <table id="sumTable"></table>
+  <div class="row"><button id="copyBtn">Скопировать отчёт</button><span class="msg" id="copyMsg"></span></div>
+  <textarea id="report" readonly aria-label="Отчёт"></textarea>
+</section>
+
+</div>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (x, d = 1) => (x == null || !isFinite(x)) ? "—" : x.toFixed(d).replace(".", ",");
+
+// ---------- Устройство ----------
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(ua);
+const osName = isIOS ? "iPhone/iPad" : isAndroid ? "Android" : "компьютер";
+const browser = /CriOS|Chrome/.test(ua) && !/Edg/.test(ua) ? "Chrome" : /Edg/.test(ua) ? "Edge" : /FxiOS|Firefox/.test(ua) ? "Firefox" : /SamsungBrowser/.test(ua) ? "Samsung" : /Safari/.test(ua) ? "Safari" : "другой";
+$("device").textContent = "Устройство: " + osName + " · браузер: " + browser;
+if (!window.isSecureContext) $("insecure").hidden = false;
+
+// ---------- Итоги ----------
+const NAMES = {tap:"Касание", mic:"Микрофон (выдох)", mot:"Телефон на животе", ppg:"Пульс камерой", vib:"Вибрация", snd:"Звук", wake:"Экран не гаснет"};
+const res = {}; Object.keys(NAMES).forEach(k => res[k] = {state:"", text:"не проверено"});
+function setStatus(key, state, text, detail) {
+  res[key] = {state, text, detail: detail || res[key].detail || ""};
+  const chip = $("s-" + key);
+  chip.className = "chip " + state; chip.textContent = text;
+  renderSummary();
+}
+function addDetail(key, detail) { res[key].detail = detail; renderSummary(); }
+function renderSummary() {
+  const t = $("sumTable"); t.textContent = "";
+  for (const k of Object.keys(NAMES)) {
+    const tr = document.createElement("tr");
+    const a = document.createElement("td"); a.textContent = NAMES[k] + (res[k].detail ? " — " + res[k].detail : "");
+    const b = document.createElement("td"); b.textContent = res[k].text;
+    tr.append(a, b); t.append(tr);
+  }
+  const lines = ["Проверка телефона · Живое дыхание", new Date().toLocaleString("ru-RU"),
+    "Устройство: " + osName + ", браузер: " + browser, "UA: " + ua, ""];
+  for (const k of Object.keys(NAMES)) lines.push(NAMES[k] + ": " + res[k].text + (res[k].detail ? " (" + res[k].detail + ")" : ""));
+  $("report").value = lines.join("\n");
+}
+renderSummary();
+$("copyBtn").addEventListener("click", () => {
+  const txt = $("report").value;
+  const done = () => { $("copyMsg").textContent = "Скопировано"; };
+  const fallback = () => { const r = $("report"); r.focus(); r.select(); try { document.execCommand("copy"); done(); } catch (e) { $("copyMsg").textContent = "Выделите текст ниже и скопируйте вручную"; } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+});
+
+// ---------- Рисование волны ----------
+function drawWave(canvas, data, color, marks) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+  const c = canvas.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  if (data.length < 2) return;
+  let mn = Infinity, mx = -Infinity; for (const v of data) { if (v < mn) mn = v; if (v > mx) mx = v; }
+  const span = (mx - mn) || 1;
+  c.strokeStyle = color; c.lineWidth = 2; c.lineJoin = "round"; c.beginPath();
+  data.forEach((v, i) => { const x = i / (data.length - 1) * w, y = h - 8 - (v - mn) / span * (h - 16); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+  c.stroke();
+  if (marks) { c.fillStyle = css("--wave2"); for (const i of marks) { if (i < 0 || i >= data.length) continue; const x = i / (data.length - 1) * w, y = h - 8 - (data[i] - mn) / span * (h - 16); c.beginPath(); c.arc(x, y, 3.5, 0, 7); c.fill(); } }
+}
+
+// ---------- 1. Касание ----------
+(() => {
+  const btn = $("tapBtn"); let down = null, lastUp = null; const ins = [], outs = [], starts = [];
+  const press = e => { e.preventDefault(); if (down) return; const t = performance.now(); if (lastUp) outs.push((t - lastUp) / 1000); down = t; starts.push(t); btn.classList.add("on"); btn.textContent = "Отпустите — выдох"; update(); };
+  const release = e => { e.preventDefault(); if (!down) return; const t = performance.now(); ins.push((t - down) / 1000); down = null; lastUp = t; btn.classList.remove("on"); btn.textContent = "Держите — вдох"; update(); };
+  function update() {
+    const avg = a => a.length ? a.slice(-3).reduce((s, x) => s + x, 0) / Math.min(3, a.length) : null;
+    $("tapIn").textContent = fmt(avg(ins)); $("tapOut").textContent = fmt(avg(outs));
+    let rate = null; if (starts.length >= 3) { const s = starts.slice(-4); rate = 60000 / ((s[s.length - 1] - s[0]) / (s.length - 1)); }
+    $("tapRate").textContent = fmt(rate);
+    if (ins.length >= 3) setStatus("tap", "ok", "работает", rate ? "ритм " + fmt(rate) + " в мин" : "");
+    else if (ins.length) setStatus("tap", "warn", "ещё " + (3 - ins.length));
+  }
+  btn.addEventListener("pointerdown", press); btn.addEventListener("pointerup", release);
+  btn.addEventListener("pointercancel", release); btn.addEventListener("pointerleave", e => { if (down) release(e); });
+  btn.addEventListener("contextmenu", e => e.preventDefault());
+})();
+
+// ---------- 2. Микрофон ----------
+(() => {
+  let ctx = null, stream = null, raf = 0;
+  const btn = $("micBtn"), stop = $("micStop"), msg = $("micMsg");
+  async function start() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setStatus("mic", "bad", "нет доступа", "браузер не даёт микрофон"); msg.textContent = "Браузер не даёт доступ к микрофону на этой странице."; return; }
+    btn.disabled = true; msg.textContent = "Разрешите доступ к микрофону…";
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+    } catch (e) { btn.disabled = false; setStatus("mic", "bad", "отказ", e.name); msg.textContent = "Доступ не получен (" + e.name + "). Разрешите микрофон в настройках браузера."; return; }
+    ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+    const src = ctx.createMediaStreamSource(stream); const an = ctx.createAnalyser(); an.fftSize = 2048; src.connect(an);
+    const buf = new Float32Array(an.fftSize);
+    const t0 = performance.now(); const calib = []; let floor = null, smooth = 0, inEx = false, exStart = 0, count = 0, lastDur = null, maxLevel = 0;
+    stop.disabled = false; msg.textContent = "Тишина… калибруемся";
+    const loop = () => {
+      an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+      const rms = Math.sqrt(s / buf.length); smooth = smooth * 0.8 + rms * 0.2; const now = performance.now();
+      if (floor == null) {
+        calib.push(smooth);
+        if (now - t0 > 2000) { calib.sort((a, b) => a - b); floor = Math.max(calib[Math.floor(calib.length / 2)], 0.0005); msg.textContent = "Теперь мягко выдохните в сторону телефона"; }
+      } else {
+        const lvl = smooth / floor; maxLevel = Math.max(maxLevel, lvl);
+        $("micMeter").style.width = Math.min(100, Math.max(0, (Math.log(lvl) / Math.log(30)) * 100)) + "%";
+        const on = lvl > 3.5, off = lvl < 2.2;
+        if (!inEx && on) { inEx = true; exStart = now; }
+        else if (inEx && off) {
+          inEx = false; const d = (now - exStart) / 1000;
+          if (d > 0.4) { count++; lastDur = d; $("micLast").textContent = fmt(d); $("micCount").textContent = count;
+            setStatus("mic", count >= 2 ? "ok" : "warn", count >= 2 ? "работает" : "ещё 1", "выдох " + fmt(d) + " с, сигнал ×" + fmt(maxLevel, 0)); }
+        }
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+  }
+  function end() {
+    cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(t => t.stop()); if (ctx) ctx.close();
+    stream = ctx = null; btn.disabled = false; stop.disabled = true; $("micMeter").style.width = "0";
+    if (res.mic.state === "") setStatus("mic", "warn", "выдох не услышан");
+  }
+  btn.addEventListener("click", start); stop.addEventListener("click", end);
+})();
+
+// ---------- 3. Датчик движения ----------
+(() => {
+  const btn = $("motBtn"), stop = $("motStop"), msg = $("motMsg"), cv = $("motWave");
+  let running = false, timer = 0, g = null, n = 0, tStart = 0;
+  const lp = [0, 0, 0]; let have = false;
+  const ax = [[], [], []]; const FS = 20, WIN = FS * 40;
+  function onMotion(e) {
+    const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+    n++; const v = [a.x, a.y, a.z];
+    if (!have) { for (let i = 0; i < 3; i++) lp[i] = v[i]; have = true; }
+    for (let i = 0; i < 3; i++) lp[i] += (v[i] - lp[i]) * 0.15;
+  }
+  function analyse() {
+    if (!have) return;
+    for (let i = 0; i < 3; i++) { ax[i].push(lp[i]); if (ax[i].length > WIN) ax[i].shift(); }
+    const len = ax[0].length;
+    const hz = n / ((performance.now() - tStart) / 1000); $("motHz").textContent = fmt(hz, 0);
+    if (len < FS * 4) { msg.textContent = "Собираем данные…"; drawWave(cv, ax[2], css("--wave")); return; }
+    // убираем медленный дрейф: вычитаем скользящее среднее ~8 с, берём ось с наибольшим размахом
+    const W = FS * 8; let best = null, bestVar = -1;
+    for (let i = 0; i < 3; i++) {
+      const arr = ax[i], out = new Array(len); let acc = 0; const q = [];
+      for (let j = 0; j < len; j++) { q.push(arr[j]); acc += arr[j]; if (q.length > W) acc -= q.shift(); out[j] = arr[j] - acc / q.length; }
+      // сглаживание ~0,5 с
+      const sm = new Array(len); let s2 = 0; const q2 = []; for (let j = 0; j < len; j++) { q2.push(out[j]); s2 += out[j]; if (q2.length > 10) s2 -= q2.shift(); sm[j] = s2 / q2.length; }
+      const tail = sm.slice(-FS * 20); const m = tail.reduce((a, b) => a + b, 0) / tail.length; const vr = tail.reduce((a, b) => a + (b - m) * (b - m), 0) / tail.length;
+      if (vr > bestVar) { bestVar = vr; best = sm; }
+    }
+    // подсчёт дыханий: пересечения нуля вверх с гистерезисом
+    const sd = Math.sqrt(bestVar), hyst = sd * 0.35; let state = 0; const ups = [];
+    for (let j = 0; j < best.length; j++) {
+      if (state <= 0 && best[j] > hyst) { if (state === -1) ups.push(j); state = 1; }
+      else if (state >= 0 && best[j] < -hyst) state = -1;
+    }
+    let rate = null;
+    if (ups.length >= 3) { const per = []; for (let k = 1; k < ups.length; k++) per.push((ups[k] - ups[k - 1]) / FS); const p = per.slice(-4); const mean = p.reduce((a, b) => a + b, 0) / p.length; if (mean > 1.5 && mean < 20) rate = 60 / mean; }
+    $("motRate").textContent = fmt(rate);
+    drawWave(cv, best.slice(-FS * 30), css("--wave"), ups.map(u => u - (best.length - Math.min(best.length, FS * 30))));
+    const tiny = sd < 0.004;
+    if (rate) { msg.textContent = "Волна дыхания видна. Можно сравнить с подсчётом про себя."; setStatus("mot", "ok", "работает", "ритм " + fmt(rate) + " в мин, " + fmt(hz, 0) + " замеров/с"); }
+    else if (tiny) msg.textContent = "Движение очень слабое: положите телефон на живот и дышите животом.";
+    else msg.textContent = "Ловим ритм… дышите ровно.";
+  }
+  async function start() {
+    if (typeof DeviceMotionEvent === "undefined") { setStatus("mot", "bad", "нет датчика"); msg.textContent = "Браузер не даёт данные датчика движения."; return; }
+    let perm = "не требуется";
+    if (typeof DeviceMotionEvent.requestPermission === "function") {
+      try { perm = await DeviceMotionEvent.requestPermission(); } catch (e) { perm = e.name; }
+    }
+    addDetail("mot", "разрешение: " + perm);
+    running = true; have = false; n = 0; tStart = performance.now(); ax.forEach(a => a.length = 0);
+    window.addEventListener("devicemotion", onMotion); timer = setInterval(analyse, 1000 / FS);
+    btn.disabled = true; stop.disabled = false; msg.textContent = "Ждём данные датчика…";
+    setTimeout(() => { if (running && n === 0) { setStatus("mot", "bad", perm === "granted" || perm === "не требуется" ? "нет данных" : "отказ", "событий 0, разрешение: " + perm); msg.textContent = perm === "denied" ? "Разрешение на датчики не дано. На iPhone: закройте вкладку, откройте снова и нажмите «Разрешить»." : "Датчик не присылает данные (на компьютере это нормально)."; } }, 3000);
+  }
+  function end() { running = false; clearInterval(timer); window.removeEventListener("devicemotion", onMotion); btn.disabled = false; stop.disabled = true; if (res.mot.state === "") setStatus("mot", "warn", "ритм не пойман", n ? "данные есть" : "данных нет"); }
+  btn.addEventListener("click", start); stop.addEventListener("click", end);
+})();
+
+// ---------- 4. Камера и пульс ----------
+(() => {
+  const btn = $("ppgBtn"), stop = $("ppgStop"), msg = $("ppgMsg"), cv = $("ppgWave"), video = $("ppgVideo");
+  let stream = null, track = null, running = false, torchOn = false;
+  const small = document.createElement("canvas"); small.width = 32; small.height = 24; const sc = small.getContext("2d", {willReadFrequently:true});
+  let ts = [], raw = [], fingerFrames = 0, frames = 0, tStart = 0;
+  async function start() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setStatus("ppg", "bad", "нет камеры"); msg.textContent = "Браузер не даёт доступ к камере."; return; }
+    btn.disabled = true; msg.textContent = "Разрешите доступ к камере…";
+    try { stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}, width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:30}}, audio:false}); }
+    catch (e) { btn.disabled = false; setStatus("ppg", "bad", "отказ", e.name); msg.textContent = "Доступ к камере не получен (" + e.name + ")."; return; }
+    track = stream.getVideoTracks()[0]; video.srcObject = stream; try { await video.play(); } catch (e) {}
+    torchOn = false;
+    try { const caps = track.getCapabilities ? track.getCapabilities() : {}; if (caps.torch) { await track.applyConstraints({advanced:[{torch:true}]}); torchOn = true; } } catch (e) { torchOn = false; }
+    $("ppgTorch").textContent = torchOn ? "да" : "нет";
+    ts = []; raw = []; fingerFrames = 0; frames = 0; tStart = performance.now(); running = true; stop.disabled = false;
+    msg.textContent = torchOn ? "Вспышка включена. Закройте пальцем камеру и вспышку." : "Вспышку браузер не включает. Закройте камеру пальцем у яркой лампы или окна.";
+    schedule();
+  }
+  function schedule() { if (!running) return; if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(frame); else requestAnimationFrame(frame); }
+  function frame() {
+    if (!running) return;
+    if (video.readyState >= 2) {
+      sc.drawImage(video, 0, 0, 32, 24); const d = sc.getImageData(0, 0, 32, 24).data; let r = 0, g = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+      const px = d.length / 4; r /= px; g /= px; b /= px; frames++;
+      const finger = r > 40 && r > 1.7 * g && r > 1.7 * b; if (finger) fingerFrames++;
+      $("ppgFinger").textContent = finger ? "да" : "нет";
+      const now = performance.now(); ts.push(now); raw.push(-r);
+      while (ts.length && now - ts[0] > 20000) { ts.shift(); raw.shift(); }
+      if (frames % 3 === 0) analyse(finger, r);
+    }
+    schedule();
+  }
+  function analyse(finger, r) {
+    const n = raw.length; if (n < 30) return;
+    const elapsed = (ts[n - 1] - ts[0]) / 1000, fps = (n - 1) / elapsed;
+    // убрать дрейф (среднее ~1 с) и сгладить (~0,1 с)
+    const W = Math.max(5, Math.round(fps)), S = Math.max(2, Math.round(fps / 10));
+    const det = new Array(n); let acc = 0; for (let i = 0, lo = 0; i < n; i++) { acc += raw[i]; if (i - lo + 1 > W) { acc -= raw[lo]; lo++; } det[i] = raw[i] - acc / (i - lo + 1); }
+    const sm = new Array(n); let a2 = 0; for (let i = 0, lo = 0; i < n; i++) { a2 += det[i]; if (i - lo + 1 > S) { a2 -= det[lo]; lo++; } sm[i] = a2 / (i - lo + 1); }
+    const tail = sm.slice(-Math.round(fps * 8)); const m = tail.reduce((x, y) => x + y, 0) / tail.length; const sd = Math.sqrt(tail.reduce((x, y) => x + (y - m) * (y - m), 0) / tail.length);
+    const peaks = [];
+    for (let i = 2; i < n - 2; i++) {
+      if (sm[i] > sm[i - 1] && sm[i] >= sm[i + 1] && sm[i] > sm[i - 2] && sm[i] >= sm[i + 2] && sm[i] > m + 0.3 * sd) {
+        if (!peaks.length || ts[i] - ts[peaks[peaks.length - 1]] > 330) peaks.push(i);
+        else if (sm[i] > sm[peaks[peaks.length - 1]]) peaks[peaks.length - 1] = i;
+      }
+    }
+    const recent = peaks.filter(i => ts[n - 1] - ts[i] < 12000); let bpm = null;
+    if (recent.length >= 6) {
+      const iv = []; for (let k = 1; k < recent.length; k++) iv.push(ts[recent[k]] - ts[recent[k - 1]]);
+      iv.sort((x, y) => x - y); const med = iv[Math.floor(iv.length / 2)]; const good = iv.filter(x => Math.abs(x - med) < med * 0.25).length / iv.length;
+      if (med > 330 && med < 1500 && good > 0.6) bpm = 60000 / med;
+    }
+    const show = Math.round(fps * 8); drawWave(cv, sm.slice(-show), css("--wave"), recent.map(i => i - (n - Math.min(n, show))));
+    $("ppgBpm").textContent = bpm ? Math.round(bpm) : "—";
+    const fingerShare = frames ? fingerFrames / frames : 0;
+    if (!finger) msg.textContent = "Палец не закрывает камеру полностью. Попробуйте другую камеру, если их несколько.";
+    else if (bpm) { msg.textContent = "Пульс читается. Сверьте с пульсом на запястье за 15 секунд × 4."; setStatus("ppg", "ok", "работает", "пульс " + Math.round(bpm) + ", вспышка " + (torchOn ? "да" : "нет") + ", " + Math.round(fps) + " кадр/с"); }
+    else msg.textContent = "Держите палец неподвижно, без нажима… (" + Math.round(fps) + " кадров/с)";
+    if (!bpm && (ts[n - 1] - tStart) > 30000 && res.ppg.state !== "ok") setStatus("ppg", "warn", "пульс не пойман", "вспышка " + (torchOn ? "да" : "нет") + ", палец " + Math.round(fingerShare * 100) + "% кадров, " + Math.round(fps) + " кадр/с");
+  }
+  async function end() {
+    running = false;
+    if (track && torchOn) { try { await track.applyConstraints({advanced:[{torch:false}]}); } catch (e) {} }
+    if (stream) stream.getTracks().forEach(t => t.stop()); stream = track = null; video.srcObject = null;
+    btn.disabled = false; stop.disabled = true;
+    if (res.ppg.state === "") setStatus("ppg", "warn", "пульс не пойман", "вспышка " + (torchOn ? "да" : "нет"));
+  }
+  btn.addEventListener("click", start); stop.addEventListener("click", end);
+})();
+
+// ---------- 5. Вибрация ----------
+$("vibBtn").addEventListener("click", () => {
+  if (!("vibrate" in navigator)) { setStatus("vib", "bad", "нет в браузере"); $("vibMsg").textContent = isIOS ? "На iPhone браузер не даёт вибрацию. Заменим тихим звуком; в приложении из App Store вибрация будет." : "Браузер не даёт вибрацию."; return; }
+  const ok = navigator.vibrate([900, 400, 120, 120, 120, 120, 120]);
+  if (!ok) { setStatus("vib", "bad", "отклонено"); $("vibMsg").textContent = "Браузер отклонил вибрацию. Проверьте, не выключена ли вибрация в настройках."; return; }
+  $("vibAsk").classList.add("show");
+});
+$("vibAsk").addEventListener("click", e => { const a = e.target.dataset && e.target.dataset.ans; if (!a) return; setStatus("vib", a === "yes" ? "ok" : "bad", a === "yes" ? "работает" : "не ощущается"); $("vibAsk").classList.remove("show"); });
+
+// ---------- 6. Звук ----------
+let sndCtx = null;
+$("sndBtn").addEventListener("click", async () => {
+  try {
+    sndCtx = sndCtx || new (window.AudioContext || window.webkitAudioContext)(); await sndCtx.resume();
+    const o = sndCtx.createOscillator(), g = sndCtx.createGain(), t = sndCtx.currentTime;
+    o.type = "sine"; o.frequency.value = 330; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.25, t + 0.3); g.gain.linearRampToValueAtTime(0, t + 1.6);
+    o.connect(g).connect(sndCtx.destination); o.start(t); o.stop(t + 1.7);
+    $("sndAsk").classList.add("show");
+  } catch (e) { setStatus("snd", "bad", "ошибка", e.name); }
+});
+$("sndAsk").addEventListener("click", e => { const a = e.target.dataset && e.target.dataset.ans; if (!a) return; setStatus("snd", a === "yes" ? "ok" : "bad", a === "yes" ? "слышно" : "не слышно", a === "no" && isIOS ? "проверить беззвучный режим" : ""); $("sndAsk").classList.remove("show"); });
+
+// ---------- 7. Экран не гаснет ----------
+$("wakeBtn").addEventListener("click", async () => {
+  if (!("wakeLock" in navigator)) { setStatus("wake", "warn", "нет функции", "нужен обходной путь"); $("wakeMsg").textContent = "Браузер не умеет держать экран включённым напрямую. В книге для этого уже есть обходной путь."; return; }
+  try { const l = await navigator.wakeLock.request("screen"); setStatus("wake", "ok", "работает"); $("wakeMsg").textContent = "Экран будет гореть, пока страница открыта."; l.addEventListener("release", () => { $("wakeMsg").textContent = "Блокировка снята (страница была скрыта)."; }); }
+  catch (e) { setStatus("wake", "bad", "отказ", e.name); $("wakeMsg").textContent = "Не получилось: " + e.name; }
+});
+})();
+</script>
+</body>
+</html>
