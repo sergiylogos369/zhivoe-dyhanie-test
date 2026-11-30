@@ -1,0 +1,465 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>Начать общение</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Lora:ital,wght@1,400;1,500&display=swap">
+<style>
+/* Комната общения: перламутр и медь книги, жемчужные кнопки, кольцо из 10 жемчужин. Слова Сергия — курсивом Lora. */
+:root{
+  --bg:#f3efe8; --paper:#fffdf9; --fg:#2a251f; --muted:#7b7166; --line:#e5ddd1;
+  --accent:#a8692f; --accent-2:#c99657; --accent-soft:#f0e2cf; --on-accent:#ffffff;
+  --pearl-1:#ffffff; --pearl-2:#efe6da; --pearl-3:#cdbba5; --me:#e9dccb;
+  --danger:#b4493e; --danger-soft:#f6e0dc;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --voice:"Lora",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141210; --paper:#1f1b17; --fg:#efe7db; --muted:#a3988a; --line:#342d25;
+  --accent:#d9a066; --accent-2:#b98448; --accent-soft:#3a2b1c; --on-accent:#1d150c;
+  --pearl-1:#f6efe4; --pearl-2:#cbbca8; --pearl-3:#6f6152; --me:#3a3026;
+  --danger:#e07a6e; --danger-soft:#3b211e; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#141210; --paper:#1f1b17; --fg:#efe7db; --muted:#a3988a; --line:#342d25;
+  --accent:#d9a066; --accent-2:#b98448; --accent-soft:#3a2b1c; --on-accent:#1d150c;
+  --pearl-1:#f6efe4; --pearl-2:#cbbca8; --pearl-3:#6f6152; --me:#3a3026;
+  --danger:#e07a6e; --danger-soft:#3b211e; color-scheme:dark;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-block:12px 16px;gap:14px}
+.screen{display:flex;flex-direction:column;gap:14px;flex:1}
+h1{font-size:1.35rem;margin:0;text-wrap:balance}
+h2{font-size:1.15rem;margin:0;text-wrap:balance}
+.lead{margin:0;color:var(--muted)}
+.say{font-family:var(--voice);font-style:italic;font-size:1.08rem;margin:0;white-space:pre-line}
+.eyebrow{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.proposed{font-size:.68rem;font-weight:700;letter-spacing:.06em;color:var(--accent);border:1px solid var(--accent-2);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+/* Жемчужная кнопка */
+.pearl{font:inherit;font-weight:600;color:#2a251f;border:0;border-radius:999px;padding:13px 20px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:radial-gradient(120% 140% at 30% 20%,var(--pearl-1) 0%,var(--pearl-2) 55%,var(--pearl-3) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 6px rgba(120,90,60,.18),0 3px 10px rgba(80,55,30,.14)}
+.pearl.gold{color:#2a1a0b;background:radial-gradient(120% 140% at 30% 20%,#f3d3a6 0%,var(--accent-2) 45%,var(--accent) 100%)}
+.pearl svg{width:22px;height:22px;flex:none}
+.pearl:focus-visible,.chip:focus-visible,.tile:focus-visible,.bead:focus-visible{outline:3px solid var(--accent-2);outline-offset:3px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.chip{font:inherit;font-size:.92rem;border:1px solid var(--line);background:var(--paper);color:var(--fg);border-radius:999px;padding:9px 14px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+/* Макет листа 1 */
+.mock{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.video{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.video img{width:100%;height:100%;object-fit:cover;opacity:.85}
+.video span{position:absolute;left:10px;bottom:8px;color:#fff;font-size:.78rem;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:999px}
+.plashka{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;color:var(--muted);font-size:.92rem}
+.plashka i{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,var(--pearl-1),var(--pearl-3))}
+.newmark{font-size:.75rem;color:var(--accent);text-align:center}
+/* Образ Сергия */
+.mirror{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px}
+.portrait{position:relative;width:150px;height:150px}
+.portrait img{width:100%;height:100%;border-radius:50%;object-fit:cover;position:relative;z-index:1;border:4px solid var(--paper)}
+.portrait::before{content:"";position:absolute;inset:-10px;border-radius:50%;background:conic-gradient(from 0deg,var(--accent-2),var(--pearl-1),var(--accent),var(--pearl-2),var(--accent-2));animation:breathe 10s ease-in-out infinite;opacity:.75}
+@keyframes breathe{0%,100%{transform:scale(.97)}40%{transform:scale(1.06)}}
+.tag{font-size:.75rem;color:var(--muted)}
+.bub{background:var(--paper);border:1px solid var(--line);border-radius:18px;border-top-left-radius:6px;padding:12px 14px}
+/* Кольцо */
+.ringwrap{display:grid;place-items:center;position:relative}
+svg.ring{width:100%;max-width:300px;aspect-ratio:1}
+.bead{cursor:pointer}
+.ringnum{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center}
+.ringnum b{font-size:3rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.ringnum span{display:block;font-size:.8rem;color:var(--muted)}
+.scale{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);gap:12px}
+.scale span{max-width:45%}
+.hold{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.msg{font-size:.85rem;color:var(--muted);text-align:center;min-height:1.3em}
+/* Плитки переходов */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{font:inherit;text-align:left;border:1px solid var(--line);background:var(--paper);color:var(--fg);border-radius:16px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,var(--pearl-1),var(--pearl-2) 60%,var(--pearl-3));color:var(--accent)}
+.tile .ic svg{width:18px;height:18px}
+.tile b{font-weight:600}
+.tile span{font-size:.8rem;color:var(--muted)}
+.tile.wide{grid-column:1/-1}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.card .src{font-size:.75rem;color:var(--muted)}
+/* Чат */
+.chat{display:flex;flex-direction:column;gap:10px;flex:1}
+.b{max-width:86%;padding:10px 13px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}
+.b.s{align-self:flex-start;border-top-left-radius:6px;font-family:var(--voice);font-style:italic;font-size:1.04rem}
+.b.me{align-self:flex-end;background:var(--me);border-color:transparent;border-top-right-radius:6px}
+.bar{display:flex;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px}
+.bar input{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font:inherit;padding:8px 10px;outline:none}
+.round{width:44px;height:44px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--accent);color:var(--on-accent)}
+.round.ghost{background:var(--accent-soft);color:var(--accent)}
+.round.rec{background:var(--danger);color:#fff}
+.round svg{width:22px;height:22px}
+.safety{background:var(--danger-soft);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.safety b{color:var(--danger)}
+.safety .num{font-size:1.6rem;font-weight:700;user-select:all}
+.breath{display:grid;place-items:center;min-height:260px}
+.breath i{display:block;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--pearl-1),var(--accent-2) 60%,var(--accent));transition:transform 5s ease-in-out;box-shadow:0 0 40px rgba(201,150,87,.35)}
+.breath i.in{transform:scale(1.55)}
+.back{align-self:flex-start;font:inherit;background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 0}
+.foot{font-size:.72rem;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){.portrait::before{animation:none}.breath i{transition:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-hearts" viewBox="0 0 32 32"><path d="M11.5 25.5S3 20 3 13.4C3 10.4 5.3 8 8.2 8c1.5 0 2.6.6 3.3 1.6C12.2 8.6 13.3 8 14.8 8 17.7 8 20 10.4 20 13.4c0 6.6-8.5 12.1-8.5 12.1z" fill="currentColor" opacity=".55"/><path d="M20.5 27S12 21.5 12 14.9c0-3 2.3-5.4 5.2-5.4 1.5 0 2.6.6 3.3 1.6.7-1 1.8-1.6 3.3-1.6 2.9 0 5.2 2.4 5.2 5.4C29 21.5 20.5 27 20.5 27z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1z M12 6v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-room" viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-geo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/><circle cx="12" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/><circle cx="8.5" cy="10" r="4" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/><circle cx="15.5" cy="14" r="4" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/></symbol>
+  <symbol id="i-tri" viewBox="0 0 24 24"><path d="M12 4l8 15H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="4" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6h16v10H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="app">
+
+<!-- 0. Где кнопка: лист 1 книги -->
+<section class="screen" id="v-home">
+  <div class="eyebrow">Книга · лист 1 · «Как вы себя сегодня чувствуете?»</div>
+  <div class="mock">
+    <div class="video"><img src="data:image/jpeg;base64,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" alt=""><span>▶ Видео-приветствие</span></div>
+    <button class="pearl gold" id="startTalk"><svg><use href="#i-hearts"/></svg>Начать общение</button>
+    <div class="newmark">новая кнопка <span class="proposed">PROPOSED</span> · остальное — как сейчас в книге</div>
+    <div class="plashka"><i></i>Хочу успокоиться</div>
+    <div class="plashka"><i></i>Хочу восстановиться</div>
+    <div class="plashka"><i></i>Хочу наполниться энергией</div>
+    <div class="plashka"><i></i>Мне нужна поддержка</div>
+  </div>
+</section>
+
+<!-- 1. Пространство общения -->
+<section class="screen" id="v-space" hidden>
+  <button class="back" data-go="home">‹ К книге</button>
+  <div class="mirror">
+    <div class="portrait"><img src="data:image/jpeg;base64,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" alt="Цифровой образ Сергия Логоса"></div>
+    <b>Сергий Логос</b><span class="tag">цифровая версия · отвечает программа</span>
+  </div>
+  <div class="bub"><p class="say">Здравствуйте! Я снова рад вас видеть.
+Я рядом, чтобы помочь вам немного лучше понять своё состояние, найти внутреннюю опору и подобрать подходящий способ позаботиться о себе.
+Я приготовил для вас простой тест. Можно начать с него — или просто поговорить.</p></div>
+  <div class="stack">
+    <button class="pearl gold" data-go="prep">Пройти тест</button>
+    <button class="pearl" data-go="chat">Начать диалог</button>
+  </div>
+</section>
+
+<!-- 2. Подготовка -->
+<section class="screen" id="v-prep" hidden>
+  <button class="back" data-go="space">‹ Назад</button>
+  <div class="eyebrow">Тест · шаг 1 из 3</div>
+  <div class="bub"><p class="say">Предлагаю на мгновение остановиться.
+Сделайте спокойный, комфортный вдох. И мягкий выдох.
+На выдохе обратите внимание на то, как вы себя чувствуете прямо сейчас.
+Не нужно ничего менять или специально добиваться определённого состояния.</p></div>
+  <button class="pearl gold" data-go="exhale">Сделать тест</button>
+</section>
+
+<!-- 3. Выдох в микрофон -->
+<section class="screen" id="v-exhale" hidden>
+  <div class="eyebrow">Тест · шаг 2 из 3 · ваше дыхание сейчас</div>
+  <p class="say">Поднесите телефон на расстояние ладони. Сделайте спокойный вдох — и мягко выдохните в сторону телефона. Не нужно стараться сильнее, пусть выдох будет свободным.</p>
+  <div class="ringwrap"><svg class="ring" id="ringEx" viewBox="0 0 300 300"></svg>
+    <div class="ringnum"><div><b id="exNum">0</b><span>секунд выдоха</span></div></div></div>
+  <div class="msg" id="exMsg"></div>
+  <div class="stack">
+    <button class="pearl gold hold" id="exBtn">Начать</button>
+    <button class="pearl" id="exNext" disabled>Дальше</button>
+  </div>
+</section>
+
+<!-- 4. Самооценка -->
+<section class="screen" id="v-rate" hidden>
+  <div class="eyebrow">Тест · шаг 3 из 3</div>
+  <h2>Как вы оцениваете своё состояние прямо сейчас?</h2>
+  <div class="ringwrap"><svg class="ring" id="ringRate" viewBox="0 0 300 300" role="group" aria-label="Оценка от 1 до 10"></svg>
+    <div class="ringnum"><div><b id="rateNum">—</b><span>коснитесь жемчужины</span></div></div></div>
+  <div class="scale"><span>1 — очень тяжело, почти нет сил</span><span style="text-align:right">10 — прекрасно, спокойно и свободно</span></div>
+  <button class="pearl gold" id="rateGo" disabled>Продолжить</button>
+</section>
+
+<!-- 5. Ответ по результату -->
+<section class="screen" id="v-result" hidden>
+  <div class="bub"><p class="say" id="resText"></p></div>
+  <div class="msg" id="resBreath"></div>
+  <div class="stack" id="resBtns"></div>
+</section>
+
+<!-- 6. Подышать вместе -->
+<section class="screen" id="v-breath" hidden>
+  <div class="eyebrow">Подышать вместе · по желанию</div>
+  <p class="say" id="brSay">Вдохните мягко, без усилия. Затем спокойно выдохните. Пусть дыхание остаётся естественным.</p>
+  <div class="breath"><i id="brBall"></i></div>
+  <div class="msg" id="brMsg">Если появится дискомфорт — остановитесь и вернитесь к обычному дыханию.</div>
+  <div class="stack"><button class="pearl" id="brStop">Достаточно</button></div>
+</section>
+
+<!-- 7. Куда дальше -->
+<section class="screen" id="v-routes" hidden>
+  <div class="bub"><p class="say">Вы сделали первый шаг — и первым шагом изменили своё состояние. Вы можете сделать ещё один шаг и выбрать то, что поможет вам сейчас.</p></div>
+  <div class="tiles">
+    <button class="tile" data-route="Все практики"><span class="ic"><svg><use href="#i-book"/></svg></span><b>Все практики</b><span>от новичка до мастера</span></button>
+    <button class="tile" data-route="С Сергием"><span class="ic"><svg><use href="#i-room"/></svg></span><b>С Сергием</b><span>комната практики</span></button>
+    <button class="tile" data-route="Геометрия"><span class="ic"><svg><use href="#i-geo"/></svg></span><b>Геометрия</b><span>сфера, Цветок жизни, Тор</span></button>
+    <button class="tile" data-route="Простые фигуры"><span class="ic"><svg><use href="#i-tri"/></svg></span><b>Простые фигуры</b><span>круг, квадрат, треугольник</span></button>
+    <button class="tile wide" data-go="chat"><span class="ic"><svg><use href="#i-chat"/></svg></span><b>Продолжить общение</b><span>голосом или текстом</span></button>
+  </div>
+  <div class="msg" id="routeMsg"></div>
+</section>
+
+<!-- 8. Карточка-мысль -->
+<section class="screen" id="v-card" hidden>
+  <div class="card"><div class="eyebrow" id="cardKind"></div><p class="say" id="cardText"></p><div class="src" id="cardSrc"></div></div>
+  <div class="stack">
+    <button class="pearl" id="cardMore">Другая мысль</button>
+    <button class="pearl gold" data-go="routes">Дальше</button>
+  </div>
+</section>
+
+<!-- 9. Диалог -->
+<section class="screen" id="v-chat" hidden>
+  <button class="back" data-go="space">‹ Назад</button>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <div class="chips" id="quick">
+    <button class="chip">Мне тревожно</button><button class="chip">Нет сил</button><button class="chip">Хочу поддержки</button><button class="chip">Мысль на сегодня</button><button class="chip">Хочу подышать</button>
+  </div>
+  <form class="bar" id="form" autocomplete="off">
+    <input id="msg" placeholder="Напишите или скажите" aria-label="Ваше сообщение">
+    <button type="button" class="round ghost" id="mic" aria-label="Сказать голосом"><svg><use href="#i-mic"/></svg></button>
+    <button type="submit" class="round" aria-label="Отправить"><svg><use href="#i-up"/></svg></button>
+  </form>
+  <div class="msg" id="chatHint"></div>
+</section>
+
+<!-- 10. Безопасность -->
+<section class="screen" id="v-safety" hidden>
+  <div class="bub"><p class="say">Спасибо, что сказали. Это важно не оставлять без живой помощи.</p></div>
+  <div class="safety">
+    <b>Если сейчас опасно — позвоните</b><span class="num">112</span>
+    <span>Цифровой Сергий не врач и не экстренная служба. Поговорите с близким человеком, врачом или психологом.</span>
+    <span>Психолог Алла: Telegram @Alla_PsiBalance</span>
+  </div>
+  <button class="pearl" data-go="chat">Вернуться</button>
+</section>
+
+<div class="foot">Демо раздела «Начать общение» · PROPOSED · тексты — черновик · не медицинская и не психологическая помощь</div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const VIEWS = ["home","space","prep","exhale","rate","result","breath","routes","card","chat","safety"];
+function show(v){ VIEWS.forEach(n => $("v-"+n).hidden = n !== v); window.scrollTo(0,0); if (v === "exhale") resetEx(); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) show(b.dataset.go); });
+$("startTalk").addEventListener("click", () => show("space"));
+
+// ---------- Кольцо из 10 жемчужин ----------
+const NS = "http://www.w3.org/2000/svg";
+function buildRing(svg, clickable, onPick){
+  const c = 150, R = 112, beads = [];
+  const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
+  const defs = el("defs", {});
+  defs.innerHTML = '<radialGradient id="pg' + svg.id + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="var(--pearl-1)"/><stop offset=".6" stop-color="var(--pearl-2)"/><stop offset="1" stop-color="var(--pearl-3)"/></radialGradient>' +
+    '<radialGradient id="gg' + svg.id + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fbe3bd"/><stop offset=".55" stop-color="var(--accent-2)"/><stop offset="1" stop-color="var(--accent)"/></radialGradient>';
+  el("circle", {cx:c, cy:c, r:R, fill:"none", stroke:"var(--line)", "stroke-width":2});
+  el("circle", {cx:c, cy:c, r:R - 26, fill:"none", stroke:"var(--line)", "stroke-width":1, "stroke-dasharray":"2 6"});
+  for (let i = 0; i < 40; i++) { const a = -Math.PI/2 + i * Math.PI/20, r1 = R + 16, r2 = R + (i % 4 ? 20 : 26);
+    el("line", {x1:c + r1*Math.cos(a), y1:c + r1*Math.sin(a), x2:c + r2*Math.cos(a), y2:c + r2*Math.sin(a), stroke:"var(--accent-2)", "stroke-width": i % 4 ? 1 : 2, opacity:.55}); }
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI/2 + i * Math.PI/5, x = c + R*Math.cos(a), y = c + R*Math.sin(a);
+    const g = el("g", {class: clickable ? "bead" : "", tabindex: clickable ? 0 : -1, role: clickable ? "button" : "presentation", "aria-label": clickable ? "Оценка " + (i+1) : ""});
+    const b = document.createElementNS(NS, "circle"); b.setAttribute("cx", x); b.setAttribute("cy", y); b.setAttribute("r", 15); b.setAttribute("fill", "url(#pg" + svg.id + ")"); b.setAttribute("stroke", "var(--pearl-3)"); b.setAttribute("stroke-width", ".8");
+    const t = document.createElementNS(NS, "text"); t.setAttribute("x", x); t.setAttribute("y", y + 4.5); t.setAttribute("text-anchor", "middle"); t.setAttribute("font-size", "12"); t.setAttribute("font-weight", "600"); t.setAttribute("fill", "var(--muted)"); t.textContent = i + 1;
+    g.append(b, t);
+    if (clickable) { g.addEventListener("click", () => onPick(i + 1)); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(i + 1); } }); }
+    beads.push({b, t});
+  }
+  return n => beads.forEach((o, i) => { const on = i < n; o.b.setAttribute("fill", on ? "url(#gg" + svg.id + ")" : "url(#pg" + svg.id + ")"); o.t.setAttribute("fill", on ? "#fff" : "var(--muted)"); });
+}
+
+// ---------- Тест выдоха: микрофон, иначе удержание кнопки ----------
+const setEx = buildRing($("ringEx"), false);
+let ex = {best:0, cur:0, tries:0, mode:null, stream:null, ctx:null, raf:0, holdT:0};
+function resetEx(){ stopMic(); ex.mode = null; $("exBtn").hidden = false; ex.best = 0; ex.tries = 0; setEx(0); $("exNum").textContent = "0"; $("exMsg").textContent = "Три выдоха — возьмём лучший. Можно пропустить."; $("exBtn").textContent = "Начать"; $("exNext").disabled = false; $("exNext").textContent = "Пропустить"; }
+function exResult(sec){
+  ex.tries++; ex.best = Math.max(ex.best, sec);
+  const n = Math.min(10, Math.round(ex.best)); setEx(n); $("exNum").textContent = n;
+  $("exMsg").textContent = "Выдох " + sec.toFixed(1).replace(".", ",") + " с. " + (ex.tries < 3 ? "Ещё раз, когда будете готовы." : "Готово.");
+  $("exNext").textContent = "Дальше";
+}
+async function startMic(){
+  try {
+    ex.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+  } catch (e) { return false; }
+  ex.ctx = new (window.AudioContext || window.webkitAudioContext)(); await ex.ctx.resume();
+  const an = ex.ctx.createAnalyser(); an.fftSize = 2048; ex.ctx.createMediaStreamSource(ex.stream).connect(an);
+  const buf = new Float32Array(an.fftSize); const t0 = performance.now(); const cal = []; let floor = null, sm = 0, on = false, st = 0;
+  $("exMsg").textContent = "Тишина… настраиваемся";
+  const loop = () => {
+    an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i]*buf[i];
+    sm = sm*0.8 + Math.sqrt(s/buf.length)*0.2; const now = performance.now();
+    if (floor === null) { cal.push(sm); if (now - t0 > 1800) { cal.sort((a,b)=>a-b); floor = Math.max(cal[cal.length>>1], 0.0005); $("exMsg").textContent = "Теперь мягкий выдох в сторону телефона"; } }
+    else {
+      const lvl = sm/floor;
+      if (!on && lvl > 3.5) { on = true; st = now; }
+      if (on) { const d = (now - st)/1000; setEx(Math.min(10, Math.floor(d) + 1)); $("exNum").textContent = Math.min(10, Math.floor(d)); }
+      if (on && lvl < 2.2) { on = false; const d = (now - st)/1000; if (d > 0.4) exResult(d); else setEx(Math.round(ex.best)); }
+    }
+    ex.raf = requestAnimationFrame(loop);
+  };
+  loop(); return true;
+}
+function stopMic(){ cancelAnimationFrame(ex.raf); if (ex.stream) ex.stream.getTracks().forEach(t => t.stop()); if (ex.ctx) ex.ctx.close(); ex.stream = ex.ctx = null; }
+// удержание: держите кнопку, пока выдыхаете
+function holdDown(e){ if (ex.mode !== "hold") return; e.preventDefault(); ex.holdT = performance.now(); $("exBtn").textContent = "Выдыхайте…";
+  const tick = () => { if (!ex.holdT) return; const d = (performance.now() - ex.holdT)/1000; setEx(Math.min(10, Math.floor(d) + 1)); $("exNum").textContent = Math.min(10, Math.floor(d)); ex.raf = requestAnimationFrame(tick); }; tick(); }
+function holdUp(e){ if (ex.mode !== "hold" || !ex.holdT) return; e.preventDefault(); cancelAnimationFrame(ex.raf); const d = (performance.now() - ex.holdT)/1000; ex.holdT = 0; $("exBtn").textContent = "Удерживайте и выдыхайте"; if (d > 0.4) exResult(d); }
+$("exBtn").addEventListener("click", async () => {
+  if (ex.mode) return;
+  $("exBtn").disabled = true;
+  const ok = navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? await startMic() : false;
+  $("exBtn").disabled = false;
+  if (ok) { ex.mode = "mic"; $("exBtn").hidden = true; }
+  else { ex.mode = "hold"; $("exBtn").textContent = "Удерживайте и выдыхайте"; $("exMsg").textContent = "Микрофон здесь недоступен. Удерживайте кнопку, пока длится выдох."; }
+});
+$("exBtn").addEventListener("pointerdown", holdDown); $("exBtn").addEventListener("pointerup", holdUp); $("exBtn").addEventListener("pointerleave", holdUp);
+$("exNext").addEventListener("click", () => { stopMic(); ex.mode = null; $("exBtn").hidden = false; show("rate"); });
+
+// ---------- Самооценка ----------
+let rate = 0;
+const setRate = buildRing($("ringRate"), true, n => { rate = n; setRate(n); $("rateNum").textContent = n; $("rateGo").disabled = false; });
+$("rateGo").addEventListener("click", () => result(rate));
+
+// ---------- Четыре сценария (тексты — из промпта, PROPOSED) ----------
+const SC = {
+  a:{text:"Спасибо, что поделились своим состоянием.\nПохоже, сейчас вам непросто. Не нужно требовать от себя слишком многого.\nДавайте немного побудем здесь вместе. Если вам комфортно, попробуем спокойно подышать.",
+     btns:[["Подышать вместе","breath","gold"],["Рассказать, что меня беспокоит","chat:Хочу рассказать, что меня беспокоит"],["Пропустить","routes"]]},
+  b:{text:"Спасибо за вашу оценку.\nИногда нам достаточно небольшой паузы, чтобы вернуться к себе.\nПредлагаю уделить несколько минут дыханию и немного разгрузить внимание.",
+     btns:[["Подышать вместе","breath","gold"],["Выбрать практику","routes"],["Поговорить","chat:"],["Получить поддержку","card:support"]]},
+  c:{text:"Хорошо, что вы замечаете своё состояние.\nПопробуйте сохранить это ощущение. Можно сделать несколько спокойных вдохов и выдохов, почувствовать тело и окружающее пространство.",
+     btns:[["Подышать вместе","breath","gold"],["Выбрать практику","routes"],["Получить мудрость дня","card:wisdom"],["Продолжить общение","chat:"]]},
+  d:{text:"Прекрасно, что сейчас вы чувствуете себя хорошо.\nЗапомните это состояние. Полезно замечать моменты, когда нам спокойно, радостно и легко.",
+     btns:[["Получить позитивную установку","card:belief","gold"],["Мудрость дня","card:wisdom"],["Подышать вместе","breath"],["Завершить","routes"]]}
+};
+function result(n){
+  const k = n <= 3 ? "a" : n <= 6 ? "b" : n <= 8 ? "c" : "d";
+  $("resText").textContent = SC[k].text;
+  $("resBreath").textContent = ex.best ? "Ваш выдох сейчас — " + Math.min(10, Math.round(ex.best)) + " из 10 делений. После практики можно сравнить." : "";
+  const box = $("resBtns"); box.textContent = "";
+  SC[k].btns.forEach(([label, act, cls]) => { const b = document.createElement("button"); b.className = "pearl" + (cls ? " " + cls : ""); b.textContent = label; b.addEventListener("click", () => act0(act)); box.append(b); });
+  show("result");
+}
+function act0(act){
+  if (act === "breath") return startBreath();
+  if (act.startsWith("card:")) return showCard(act.slice(5));
+  if (act.startsWith("chat:")) { show("chat"); greetChat(); const t = act.slice(5); if (t) send(t); return; }
+  show(act);
+}
+
+// ---------- Подышать вместе: «Просто наблюдать дыхание» 5·5 (из утверждённого перечня книги) ----------
+let brT = 0, brN = 0;
+function startBreath(){
+  show("breath"); brN = 0; const ball = $("brBall"); ball.classList.remove("in");
+  const lines = ["Вдохните мягко, без усилия.", "Затем спокойно выдохните.", "Пусть дыхание остаётся естественным.", "Можно сделать ещё несколько таких циклов."];
+  clearInterval(brT);
+  const step = () => { brN++; const inh = brN % 2 === 1; ball.classList.toggle("in", inh); $("brSay").textContent = lines[(brN - 1) % lines.length];
+    if (brN >= 8) { clearInterval(brT); setTimeout(() => breathDone(), 5000); } };
+  step(); brT = setInterval(step, 5000);
+}
+function breathDone(){ clearInterval(brT); if (!$("v-breath").hidden) show("routes"); }
+$("brStop").addEventListener("click", breathDone);
+
+// ---------- Переходы в существующие разделы ----------
+document.querySelector(".tiles").addEventListener("click", e => { const t = e.target.closest("[data-route]"); if (!t) return;
+  $("routeMsg").textContent = "В приложении здесь откроется раздел книги «" + t.dataset.route + "». В демо — только показ перехода."; });
+
+// ---------- Карточки-мысли: небольшой набор примеров из промпта ----------
+const CARDS = {
+  support:{kind:"Поддержка", src:"", items:["Не обязательно сейчас во всём разобраться. Можно начать с того, чтобы немного успокоиться.","Ваши чувства заслуживают внимания.","Не нужно справляться со всем одновременно.","Давайте попробуем разобраться постепенно."]},
+  wisdom:{kind:"Мудрость дня", src:"По мотивам даосской философии · современная формулировка", items:["Иногда лучший путь — перестать торопить события.","Вода не спорит с препятствием, она находит путь.","Природа не торопится, но всё совершается в своё время.","Мягкость не означает слабость."]},
+  belief:{kind:"Позитивная установка", src:"", items:["Маленький шаг — это тоже движение вперёд.","Вы можете двигаться в собственном ритме.","Каждый день может стать новой возможностью.","Спокойствие начинается с умения замечать себя."]}
+};
+let cardK = "belief", cardI = 0;
+function showCard(k){ cardK = k; cardI = Math.floor(Math.random()*CARDS[k].items.length); paintCard(); show("card"); }
+function paintCard(){ const c = CARDS[cardK]; $("cardKind").textContent = c.kind; $("cardText").textContent = c.items[cardI]; $("cardSrc").textContent = c.src; }
+$("cardMore").addEventListener("click", () => { cardI = (cardI + 1) % CARDS[cardK].items.length; paintCard(); });
+
+// ---------- Диалог ----------
+const chat = $("chat"); let history = [], greeted = false, sampler = null, dict = null;
+if (window.claude && claude.use) {
+  claude.use("sample").then(s => sampler = s).catch(() => {});
+  claude.use("dictation").then(d => { dict = d; if (d) wireDict(d); }).catch(() => {});
+}
+function bub(text, who){ const d = document.createElement("div"); d.className = "b " + (who === "me" ? "me" : "s"); d.textContent = text; chat.append(d); d.scrollIntoView({block:"end", behavior:"smooth"}); return d; }
+function greetChat(){ if (greeted) return; greeted = true; const g = "Я вас слушаю. О чём вам хочется поговорить?"; bub(g, "s"); history.push({role:"assistant", content:g}); }
+const DANGER = /(не хочу жить|покончить|суицид|убить себя|навредить себе|причинить вред|порезать себя|боль в груди|давит в груди|не могу дышать|задыха)/i;
+const RULES = [
+  [/(тревог|тревож|паник|страх|боюсь|волну)/i, "Тревога бывает очень утомительной. Не нужно сразу с ней справляться — можно начать с одного спокойного выдоха. Хотите, подышим вместе минуту, или расскажете, что тревожит?"],
+  [/(нет сил|устал|выгор|вял)/i, "Похоже, вы очень устали. Сейчас не время требовать от себя большего. Может быть, подойдёт небольшая пауза — пять спокойных минут для себя?"],
+  [/(поддерж|одинок|грустн|плохо)/i, "Я рядом. Ваши чувства заслуживают внимания. Расскажите, если хочется, — что сейчас с вами происходит?"],
+  [/(мысль|мудрост|установк)/i, "Вот мысль на сегодня: «Маленький шаг — это тоже движение вперёд». Хотите ещё одну или поговорим о вашем?"],
+  [/(подыш|дыхан)/i, "С удовольствием. Сделаем вместе несколько спокойных вдохов и выдохов — без усилия."],
+  [/(обид|неприятн|ссор|конфликт)/i, "Это может сильно задевать. Хотите сначала рассказать, что случилось, или сначала немного успокоиться?"],
+  [/(хорошо|отлично|прекрасно|рад)/i, "Как хорошо это слышать. Что сегодня помогает вам чувствовать себя так?"]
+];
+const SYS = "Ты — цифровая версия Сергия Логоса, автора системы «Азбука здорового дыхания». Ты программа, а не живой Сергий, и не скрываешь этого, если спросят. " +
+ "Обращайся только на «вы». Отвечай коротко: 1–3 предложения. Спокойно, уважительно, тепло, без назидания, без лекций и без шаблонных мотивационных фраз. " +
+ "Сначала выслушай; если ситуация сложная — уточни, какая поддержка нужна: поговорить, совет или просто поддерживающая мысль. При усталости не мотивируй работать больше — предложи отдых и маленький шаг. " +
+ "Дыхание предлагай только добровольно и мягко: спокойный вдох, мягкий выдох, без усилия, без задержек; никогда не требуй глубокого вдоха и не назначай ритм. " +
+ "Ты не врач и не психотерапевт: без диагнозов, лечения и обещаний исцеления. Не приписывай цитаты Лао-цзы, Будде и другим; если делишься мыслью по мотивам философии — так и скажи. " +
+ "Если человек пишет о мыслях о самоубийстве, вреде себе или другим, о непосредственной опасности, боли в груди или удушье — ответь одной фразой с заботой и попроси позвонить 112 или обратиться к близким, врачу или психологу. " +
+ "Можно предложить перейти в разделы приложения: «Все практики», «С Сергием», «Геометрия», «Простые фигуры».";
+let busy = false;
+async function send(text){
+  if (busy || !text) return; busy = true; bub(text, "me"); history.push({role:"user", content:text});
+  if (DANGER.test(text)) { busy = false; show("safety"); return; }
+  if (/(подыш|подышать)/i.test(text)) { bub(RULES[4][1], "s"); busy = false; setTimeout(startBreath, 1600); return; }
+  const d = bub("…", "s");
+  let reply = null;
+  if (sampler) {
+    try {
+      let h = history.slice(-12); while (h.length && h[0].role === "user") h = h.slice(1);
+      const msgs = [{role:"user", content:SYS + "\n\nНачинаем разговор."}].concat(h[0] && h[0].role === "assistant" ? h : [{role:"assistant", content:"Я вас слушаю."}].concat(h));
+      const r = await sampler(msgs, {modelTier:"quick", cache:false, onText:({text}) => { d.textContent = text; }});
+      reply = (r && r.text || "").trim();
+    } catch (e) { reply = null; }
+  }
+  if (!reply) { reply = "Спасибо, что поделились. Расскажите чуть больше — я вас слушаю."; for (const [re, t] of RULES) if (re.test(text)) { reply = t; break; } }
+  d.textContent = reply; history.push({role:"assistant", content:reply}); busy = false;
+}
+$("form").addEventListener("submit", e => { e.preventDefault(); const t = $("msg").value.trim(); $("msg").value = ""; send(t); });
+$("quick").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) send(b.textContent); });
+let micText = "";
+function wireDict(d){
+  d.onPartial(({text}) => { if (text) $("msg").value = (micText + " " + text).trim(); });
+  d.onFinal(({text}) => { micText = (micText + text).trim(); $("msg").value = micText; });
+  d.onState(({state, reason}) => { $("mic").classList.toggle("rec", state !== "idle");
+    $("chatHint").textContent = state === "listening" ? "Слушаю… нажмите ещё раз, чтобы закончить" : "";
+    if (state === "idle" && (reason === "stopped" || reason === "viewer_stopped") && $("msg").value.trim()) $("form").requestSubmit(); });
+}
+// Без Claude (страница на GitHub): распознавание речи самого браузера
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
+function browserMic(){
+  if (rec) { rec.stop(); return; }
+  rec = new SR(); rec.lang = "ru-RU"; rec.interimResults = true; rec.continuous = false;
+  $("msg").value = ""; $("mic").classList.add("rec"); $("chatHint").textContent = "Слушаю… говорите";
+  rec.onresult = e => { let t = ""; for (const r of e.results) t += r[0].transcript; $("msg").value = t; };
+  rec.onerror = e => { $("chatHint").textContent = e.error === "not-allowed" ? "Микрофон не разрешён — напишите текстом." : "Не расслышал — попробуйте ещё раз или напишите."; };
+  rec.onend = () => { $("mic").classList.remove("rec"); rec = null; if ($("msg").value.trim()) { $("chatHint").textContent = ""; $("form").requestSubmit(); } };
+  try { rec.start(); } catch (e) { rec = null; $("mic").classList.remove("rec"); }
+}
+$("mic").addEventListener("click", () => {
+  if (!dict && SR) { browserMic(); return; }
+  if (!dict) { $("chatHint").textContent = "Голосовой ввод здесь недоступен — напишите текстом. В приложении будет кнопка, как в Telegram."; return; }
+  if (dict.active()) { dict.stop(); return; }
+  micText = ""; $("msg").value = "";
+  dict.start({language:"ru"}).catch(err => { if (!err || err.code !== "stopped") $("chatHint").textContent = "Не получилось включить микрофон — напишите текстом."; });
+});
+document.querySelector('[data-go="chat"]') && document.querySelectorAll('[data-go="chat"]').forEach(b => b.addEventListener("click", greetChat));
+})();
+</script>
+</body></html>
