@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>Азбука, вариант 2 · общение</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>Азбука, вариант 2 · общение</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -1599,9 +1599,22 @@ paint(); window.__azbBridge={go:n=>go(n),openCat:()=>{const w=$("w-cat");if(w)w.
 #obsh .ob-ghost{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;gap:10px}
 #obsh .ob-ghost > *{animation:obDis .7s ease-in forwards}
 @keyframes obDis{to{opacity:0;filter:blur(8px);transform:translateY(-18px) scale(.94);letter-spacing:.25em}}
-#obsh .ob-in{animation:obIn .45s ease-out both}
-@keyframes obIn{from{opacity:0;transform:translateY(10px)}}
-#obsh .ob-nav{display:flex;justify-content:space-between;gap:8px}
+#obsh .ob-in{animation:obIn .45s ease-out}
+@keyframes obIn{from{transform:translateY(12px) scale(.98)}}
+#obsh .ob-talk{position:relative;flex:1 1 auto;min-height:0;display:flex}
+#obsh .ob-talk .ob-chat{padding:0 34px}
+#obsh .ob-side{position:absolute;top:calc(50% - 28px);width:30px;height:56px;border-radius:12px;font-size:22px;z-index:2;padding:0}
+#obsh .ob-side.l{left:0}#obsh .ob-side.r{right:0}
+#obsh .ob-side:disabled{opacity:0;pointer-events:none}
+#obsh .ob-vw{flex:1;display:none;align-items:center;justify-content:center;gap:3px;height:40px}
+#obsh .ob-vw i{display:block;width:3px;height:8px;border-radius:2px;background:#6f8a63;animation:obVw .9s ease-in-out infinite}
+#obsh .ob-vw i:nth-child(2n){animation-delay:.15s}#obsh .ob-vw i:nth-child(3n){animation-delay:.3s}#obsh .ob-vw i:nth-child(5n){animation-delay:.45s}
+@keyframes obVw{50%{height:26px}}
+#obsh .ob-bar.recording textarea{display:none}
+#obsh .ob-bar.recording .ob-vw{display:flex}
+#obsh ::selection{background:transparent}
+#obsh *{-webkit-touch-callout:none}
+#obsh textarea{-webkit-user-select:text;user-select:text}
 #obsh .ob-navb{width:auto;height:34px;padding:0 12px;font-size:13px;font-weight:600}
 #obsh .ob-navb:disabled{opacity:.35}
 #obsh .btn.live:hover{transform:none}
@@ -1640,15 +1653,17 @@ paint(); window.__azbBridge={go:n=>go(n),openCat:()=>{const w=$("w-cat");if(w)w.
 <div class="ob-top"><button class="ob-sm" id="obClose" aria-label="Закрыть">×</button></div>
 
 <section class="ob-v" id="ob-chat">
- <div class="ob-nav" id="obNav" hidden><button class="ob-sm ob-navb" id="obPrev">‹ Шаг назад</button><button class="ob-sm ob-navb" id="obNextPg">Вперёд ›</button></div>
- <div class="ob-chat" id="obChat" aria-live="polite"></div>
- <button class="btn live ob-btn test" id="obTestBtn"><span class="ob-jw"><svg><use href="#ob-i-sph"/></svg></span>Пройти тест</button>
+ <div class="ob-talk"><button class="ob-sm ob-side l" id="obPrev" aria-label="Предыдущий диалог" disabled>‹</button>
+  <div class="ob-chat" id="obChat" aria-live="polite"></div>
+  <button class="ob-sm ob-side r" id="obNextPg" aria-label="Следующий диалог" disabled>›</button></div>
  <form class="ob-bar" id="obForm" autocomplete="off">
   <textarea id="obMsg" rows="2" placeholder="Скажите или напишите, как вы сейчас себя чувствуете" aria-label="Ваше сообщение"></textarea>
+  <div class="ob-vw" aria-label="Идёт запись"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <button type="button" class="ob-sm rnd" id="obMic" aria-label="Сказать голосом"><svg><use href="#ob-i-mic"/></svg></button>
   <button type="submit" class="ob-sm g rnd" aria-label="Отправить"><svg><use href="#ob-i-up"/></svg></button>
  </form>
  <div class="ob-msg" id="obHint"></div>
+ <button class="btn live ob-btn test" id="obTestBtn"><span class="ob-jw"><svg><use href="#ob-i-sph"/></svg></span>Пройти тест</button>
 </section>
 
 <section class="ob-v" id="ob-test" hidden>
@@ -1710,7 +1725,7 @@ function rowEl(it){ const row = document.createElement("div"); row.className = "
   const d = document.createElement("div"); d.className = "ob-b " + (it.me ? "me" : "s"); const tx = document.createElement("span"); tx.textContent = it.text; d.append(tx);
   if (it.voice) { const v = document.createElement("div"); v.className = "ob-voice"; v.innerHTML = '<button class="ob-sm g rnd" aria-label="Прослушать">▶</button><span class="ob-wv"></span><span>0:03</span><button class="ob-sm ob-aa">Аа</button>'; d.append(v); }
   row.append(d); return {row, d:tx}; }
-function navUpd(){ q("obNav").hidden = pages.length < 2; q("obPrev").disabled = cur <= 0; q("obNextPg").disabled = cur >= pages.length - 1; }
+function navUpd(){ q("obPrev").disabled = cur <= 0; q("obNextPg").disabled = cur >= pages.length - 1; }
 function dissolve(){ const kids = [...chat.children].filter(n => !n.classList.contains("ob-ghost")); if (!kids.length) return;
   const g = document.createElement("div"); g.className = "ob-ghost"; kids.forEach(k => g.append(k)); chat.append(g); setTimeout(() => g.remove(), 750); }
 function drawOffer(list){ const o = document.createElement("div"); o.className = "ob-offer ob-in";
@@ -1818,15 +1833,15 @@ async function startMic(){
   try { ex.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); } catch (e) { return false; }
   ex.ctx = new (window.AudioContext || window.webkitAudioContext)(); await ex.ctx.resume();
   const an = ex.ctx.createAnalyser(); an.fftSize = 2048; ex.ctx.createMediaStreamSource(ex.stream).connect(an);
-  const buf = new Float32Array(an.fftSize), t0 = performance.now(), cal = []; let fl = null, sm = 0, on = false, st = 0, quiet = 0, prev = performance.now();
+  const buf = new Float32Array(an.fftSize), t0 = performance.now(), cal = []; let fl = null, sm = 0, on = false, st = 0, quiet = 0, pre = 0, prev = performance.now();
   q("obTestMsg").textContent = "Секунду тишины — настраиваемся…";
   const tick = () => { an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i]; sm = sm * .85 + Math.sqrt(s / buf.length) * .15; const now = performance.now(), dt = Math.min(.05, (now - prev) / 1000); prev = now;
     if (fl === null) { cal.push(sm); if (now - t0 > 1200) { cal.sort((a, b) => a - b); fl = Math.max(cal[cal.length >> 1], .0004); q("obTestMsg").textContent = "Глубокий вдох… и подуйте на одуванчик"; } }
-    else { const l = sm / fl, f = Math.max(0, Math.min(1, (l - 2) / 18));
-      if (!on && l > 3.2) { on = true; st = now; quiet = 0; }
+    else { const l = sm / fl, f = Math.max(0, Math.min(1, (l - 4) / 24));
+      if (!on) { if (l > 6) { if (!pre) pre = now; if (now - pre > 250) { on = true; st = pre; quiet = 0; } } else pre = 0; }
       if (on) { wind = Math.max(wind, f); energy += (.35 + f) * dt; const d = (now - st) / 1000; q("obTestVal").innerHTML = "<b>" + blown + " из " + N + "</b>семян · " + d.toFixed(1).replace(".", ",") + " с";
         if (blown >= N) { finishTest(d); return; }
-        if (l < 1.7) { if (!quiet) quiet = now; if (now - quiet > 900) { on = false; const dd = (quiet - st) / 1000; if (dd >= 1.5) { finishTest(dd); return; } q("obTestMsg").textContent = "Совсем коротко — попробуйте ещё раз, медленно и до конца."; } } else quiet = 0; } }
+        if (l < 2.5) { if (!quiet) quiet = now; if (now - quiet > 900) { on = false; const dd = (quiet - st) / 1000; if (dd >= 1.5) { finishTest(dd); return; } q("obTestMsg").textContent = "Совсем коротко — попробуйте ещё раз, медленно и до конца."; } } else quiet = 0; } }
     ex.raf = requestAnimationFrame(tick); };
   tick(); return true;
 }
@@ -1844,16 +1859,19 @@ function warmUp(){
     const lab = inh ? "Вдох" : "Выдох"; if (lab !== lastLab) { lastLab = lab; q("obTestVal").innerHTML = "<b>" + lab + "</b>"; } warmRaf = requestAnimationFrame(tick); };
   tick();
 }
-q("obTestBtn").addEventListener("click", warmUp);
+q("obTestBtn").addEventListener("click", () => { warmUp(); lockGo(); });
 q("obNext").addEventListener("click", () => show("routes"));
-const go = q("obTestGo");
+const go = q("obTestGo"); let goLock = 0;
+function lockGo(){ goLock = performance.now() + 800; }
 go.addEventListener("click", async () => {
-  if (go.dataset.warm) { toDand(); return; }
+  if (performance.now() < goLock) return;
+  if (go.dataset.warm) { lockGo(); toDand(); return; }
   if (ex.mode) return; go.disabled = true; const ok = navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? await startMic() : false; go.disabled = false;
+  lockGo();
   if (ok) { ex.mode = "mic"; go.hidden = true; startLoop(); }
   else { ex.mode = "hold"; go.textContent = "Держите кнопку, пока дуете"; q("obTestMsg").textContent = "Этот браузер не дал доступ к микрофону. Пока — удерживайте кнопку на время выдоха."; startLoop(); }
 });
-go.addEventListener("pointerdown", e => { if (ex.mode !== "hold") return; e.preventDefault(); ex.holdT = performance.now(); let prev = ex.holdT;
+go.addEventListener("pointerdown", e => { if (ex.mode !== "hold" || performance.now() < goLock) return; e.preventDefault(); ex.holdT = performance.now(); let prev = ex.holdT;
   const tick = () => { if (!ex.holdT) return; const now = performance.now(), dt = Math.min(.05, (now - prev) / 1000); prev = now; wind = .7; energy += 1.0 * dt; const d = (now - ex.holdT) / 1000;
     q("obTestVal").innerHTML = "<b>" + blown + " из " + N + "</b>семян · " + d.toFixed(1).replace(".", ",") + " с"; if (blown >= N) { ex.holdT = 0; finishTest(d); return; } ex.raf = requestAnimationFrame(tick); }; tick(); });
 const up = e => { if (ex.mode !== "hold" || !ex.holdT) return; e.preventDefault(); const d = (performance.now() - ex.holdT) / 1000; ex.holdT = 0; energy = Math.max(energy, d); if (d >= 1.5) finishTest(d); else q("obTestMsg").textContent = "Совсем коротко — попробуйте ещё раз, медленно и до конца."; };
@@ -1923,14 +1941,15 @@ q("obForm").addEventListener("submit", e => { e.preventDefault(); const t = q("o
 q("obMsg").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); q("obForm").requestSubmit(); } });
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null, micT = "";
 function wireDict(dd){ dd.onPartial(({text}) => { if (text) q("obMsg").value = (micT + " " + text).trim(); }); dd.onFinal(({text}) => { micT = (micT + text).trim(); q("obMsg").value = micT; });
-  dd.onState(({state, reason}) => { q("obMic").classList.toggle("rec", state !== "idle"); q("obHint").textContent = state === "listening" ? "Слушаю… нажмите ещё раз, чтобы закончить" : ""; if (state === "idle" && (reason === "stopped" || reason === "viewer_stopped") && q("obMsg").value.trim()) q("obForm").requestSubmit(); }); }
+  dd.onState(({state, reason}) => { recUI(state !== "idle"); if (state === "idle" && (reason === "stopped" || reason === "viewer_stopped") && q("obMsg").value.trim()) q("obForm").requestSubmit(); }); }
 let recOn = false, recText = "";
-function brMic(){ if (recOn) { recOn = false; if (rec) rec.stop(); return; } recOn = true; recText = ""; q("obMsg").value = ""; q("obMic").classList.add("rec"); q("obHint").textContent = "Слушаю — говорите сколько хотите. Нажмите микрофон, когда закончите."; startRec(); }
+function recUI(on){ q("obForm").classList.toggle("recording", on); q("obMic").classList.toggle("rec", on); q("obHint").textContent = on ? "Слушаю — говорите сколько хотите. Нажмите микрофон, когда закончите." : ""; }
+function brMic(){ if (recOn) { recOn = false; if (rec) rec.stop(); return; } recOn = true; recText = ""; q("obMsg").value = ""; recUI(true); startRec(); }
 function startRec(){ rec = new SR(); rec.lang = "ru-RU"; rec.interimResults = true; rec.continuous = true;
   let base = recText; rec.onresult = e => { let fin = "", tmp = ""; for (const x of e.results) { if (x.isFinal) fin += x[0].transcript; else tmp += x[0].transcript; } recText = (base + " " + fin).trim(); q("obMsg").value = (recText + " " + tmp).trim(); };
-  rec.onerror = e => { if (e.error === "no-speech" || e.error === "aborted") return; recOn = false; q("obHint").textContent = "Не получилось распознать речь (код: " + e.error + ")"; };
-  rec.onend = () => { rec = null; if (recOn) { try { startRec(); } catch (e2) { recOn = false; } return; } q("obMic").classList.remove("rec"); if (q("obMsg").value.trim()) { q("obHint").textContent = ""; q("obForm").requestSubmit(); } };
-  try { rec.start(); } catch (e) { rec = null; recOn = false; q("obMic").classList.remove("rec"); } }
+  rec.onerror = e => { if (e.error === "no-speech" || e.error === "aborted") return; recOn = false; recUI(false); q("obHint").textContent = "Не получилось распознать речь (код: " + e.error + ")"; };
+  rec.onend = () => { rec = null; if (recOn) { try { startRec(); } catch (e2) { recOn = false; recUI(false); } return; } recUI(false); if (q("obMsg").value.trim()) q("obForm").requestSubmit(); };
+  try { rec.start(); } catch (e) { rec = null; recOn = false; recUI(false); } }
 q("obMic").addEventListener("click", () => {
   if (dict) { if (dict.active()) { dict.stop(); return; } micT = ""; q("obMsg").value = ""; dict.start({language:"ru"}).catch(err => { if (!err || err.code !== "stopped") q("obHint").textContent = "Не получилось включить микрофон (код: " + (err && err.code) + ")."; }); return; }
   if (SR) { brMic(); return; }
