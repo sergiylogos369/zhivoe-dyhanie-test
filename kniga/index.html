@@ -1689,30 +1689,41 @@ const PRACT = [["Хотите пойти дальше?", () => show("routes"), 1
 
 // ---------- Тест: сфера + выдох в микрофон ----------
 const sph = q("obSph"), sx = sph.getContext("2d"); let lvl = 0, glow = 0, sRaf = 0;
+let secNow = 0, rings = [];
+const LV = d => 1 - Math.exp(-d / 9);           // растёт, пока хватает лёгких, плавно замедляясь
+function setSec(d){ secNow = d; lvl = LV(d); const n = Math.floor(d / 5), now = performance.now(); while (rings.length < n) rings.push({k: rings.length + 1, t: now}); }
 function drawSphere(){
-  const W = sph.width, c = W / 2; sx.clearRect(0, 0, W, W);
-  const r = W * (.22 + .14 * lvl), t = performance.now() / 1000;
-  // ореол и кольцо-ориентир
-  const h = sx.createRadialGradient(c, c, r * .7, c, c, r * 1.9); h.addColorStop(0, "rgba(142,168,131," + (.28 + .25 * glow) + ")"); h.addColorStop(1, "rgba(142,168,131,0)");
-  sx.fillStyle = h; sx.beginPath(); sx.arc(c, c, r * 1.9, 0, 7); sx.fill();
-  sx.strokeStyle = "rgba(95,122,85,.35)"; sx.lineWidth = 2; sx.setLineDash([3, 9]); sx.beginPath(); sx.arc(c, c, W * .4, 0, 7); sx.stroke(); sx.setLineDash([]);
-  // жемчужная сфера
+  const W = sph.width, c = W / 2, now = performance.now(), t = now / 1000; sx.clearRect(0, 0, W, W);
+  const r = W * (.16 + .2 * lvl);
+  // ореол
+  const h = sx.createRadialGradient(c, c, r * .7, c, c, r * 1.8); h.addColorStop(0, "rgba(142,168,131," + (.25 + .25 * glow) + ")"); h.addColorStop(1, "rgba(142,168,131,0)");
+  sx.fillStyle = h; sx.beginPath(); sx.arc(c, c, r * 1.8, 0, 7); sx.fill();
+  // кольца-достижения: 5, 10, 15, 20 с …
+  rings.forEach(g => { const R = Math.min(W * .49, W * (.38 + .028 * (g.k - 1))), a = Math.min(1, (now - g.t) / 650);
+    if (a < 1) { // «хлопок»: кольцо вылетает из шарика, вспыхивает и встаёт на место
+      const rr = r + (R - r) * (1 - Math.pow(1 - a, 3));
+      sx.strokeStyle = "rgba(255,255,255," + (1 - a) * .9 + ")"; sx.lineWidth = 10 * (1 - a) + 2; sx.beginPath(); sx.arc(c, c, rr + 14 * a, 0, 7); sx.stroke();
+      for (let i = 0; i < 14; i++) { const an = i / 14 * Math.PI * 2 + g.k, pr = rr + 26 * a; sx.fillStyle = "rgba(196,162,94," + (1 - a) + ")"; sx.beginPath(); sx.arc(c + pr * Math.cos(an), c + pr * Math.sin(an), 4 * (1 - a) + 1, 0, 7); sx.fill(); } }
+    const gr = sx.createLinearGradient(c - R, c - R, c + R, c + R); gr.addColorStop(0, "#d9c38c"); gr.addColorStop(.5, "#8ea883"); gr.addColorStop(1, "#c4a25e");
+    sx.strokeStyle = gr; sx.globalAlpha = Math.min(1, a * 1.2) * .9; sx.lineWidth = 4; sx.beginPath(); sx.arc(c, c, R, 0, 7); sx.stroke();
+    sx.globalAlpha = Math.min(1, a); sx.fillStyle = "#5f7a55"; sx.font = "600 22px system-ui, sans-serif"; sx.textAlign = "center";
+    const an = -Math.PI / 2 + (g.k - 1) * .5; sx.fillText(g.k * 5 + " с", c + (R + 0) * Math.cos(an) , c + (R + 0) * Math.sin(an) - 10); sx.globalAlpha = 1; });
+  // жемчужный шарик
   const g = sx.createRadialGradient(c - r * .35, c - r * .4, r * .08, c, c, r);
   g.addColorStop(0, "#ffffff"); g.addColorStop(.35, "#eef3e8"); g.addColorStop(.75, "#a9bf9c"); g.addColorStop(1, "#5f7a55");
   sx.fillStyle = g; sx.beginPath(); sx.arc(c, c, r, 0, 7); sx.fill();
-  // мягкий перелив
-  const s2 = sx.createLinearGradient(c - r, c - r, c + r, c + r); const k = (Math.sin(t * .8) + 1) / 2;
+  const s2 = sx.createLinearGradient(c - r, c - r, c + r, c + r), k = (Math.sin(t * .8) + 1) / 2;
   s2.addColorStop(Math.max(0, k - .2), "rgba(255,255,255,0)"); s2.addColorStop(k, "rgba(255,255,255,.28)"); s2.addColorStop(Math.min(1, k + .2), "rgba(255,255,255,0)");
   sx.fillStyle = s2; sx.beginPath(); sx.arc(c, c, r, 0, 7); sx.fill();
   sRaf = requestAnimationFrame(drawSphere);
 }
 const ex = {stream:null, ctx:null, raf:0, mode:null, best:0, holdT:0};
 function stopMic(){ cancelAnimationFrame(ex.raf); cancelAnimationFrame(sRaf); if (ex.stream) ex.stream.getTracks().forEach(x => x.stop()); if (ex.ctx) ex.ctx.close(); ex.stream = ex.ctx = null; ex.mode = null; }
-function resetTest(){ stopMic(); ex.best = 0; lvl = 0; glow = 0; q("obTestVal").innerHTML = "<b>—</b>секунд выдоха"; q("obTestMsg").textContent = ""; q("obTestGo").hidden = false; q("obTestGo").textContent = "Начать"; q("obRes").hidden = true; q("obNext").hidden = true; drawSphere(); }
+function resetTest(){ stopMic(); ex.best = 0; lvl = 0; glow = 0; secNow = 0; rings = []; q("obTestVal").innerHTML = "<b>—</b>секунд выдоха"; q("obTestMsg").textContent = ""; q("obTestGo").hidden = false; q("obTestGo").textContent = "Начать"; q("obRes").hidden = true; q("obNext").hidden = true; drawSphere(); }
 // Сначала дышим вместе: сфера плавно дышит 2 цикла (вдох 4 с, выдох 6 с), затем — шарик
 let warmT = 0, warmRaf = 0;
 function warmUp(){
-  show("test"); stopMic(); clearTimeout(warmT); cancelAnimationFrame(warmRaf); drawSphere();
+  show("test"); stopMic(); clearTimeout(warmT); cancelAnimationFrame(warmRaf); rings = []; secNow = 0; q("obRes").hidden = true; q("obNext").hidden = true; drawSphere();
   q("obTestSay").textContent = "Прежде чем пройти тест, давайте подышим вместе.";
   q("obTestVal").innerHTML = "<b>Вдох</b>"; q("obTestMsg").textContent = "Дышите вместе со сферой, мягко, без усилия.";
   const go = q("obTestGo"); go.hidden = false; go.textContent = "Я готов — к тесту"; go.dataset.warm = "1";
@@ -1724,17 +1735,18 @@ function warmUp(){
   tick();
 }
 function toBalloon(){ cancelAnimationFrame(warmRaf); const go = q("obTestGo"); delete go.dataset.warm; resetTest();
-  q("obTestSay").textContent = "А теперь давайте надуем шарик. Сделайте глубокий вдох — и на выдохе выдохните в микрофон телефона. Держите телефон на расстоянии вытянутой ладони."; }
+  q("obTestSay").textContent = "А теперь давайте надуем шарик. Сделайте глубокий вдох — и на выдохе выдохните в микрофон телефона. Держите телефон на расстоянии вытянутой ладони. Каждые 5 секунд выдоха — новое кольцо."; }
 q("obTestBtn").addEventListener("click", warmUp);
 function finishTest(sec){
   stopMic(); const s = (Math.round(sec * 10) / 10).toString().replace(".", ",");
   const base = sec < 3 ? "Ваш выдох сейчас " + s + " с. Это нормальное начало — со временем выдох станет длиннее и спокойнее."
     : sec < 6 ? "Ваш выдох сейчас " + s + " с — ровный и спокойный."
     : "Ваш выдох сейчас " + s + " с — длинный и спокойный. Прекрасно!";
-  q("obResT").textContent = base + " Вы молодец, у вас здорово получается!";
+  const n = Math.floor(sec / 5), rg = n === 0 ? "" : " Шарик набрал " + n + (n === 1 ? " кольцо" : n < 5 ? " кольца" : " колец") + ".";
+  q("obResT").textContent = base + rg + " Вы молодец, у вас здорово получается!";
   q("obTestVal").innerHTML = "<b>" + s + "</b>секунд выдоха";
   q("obRes").hidden = false; q("obNext").hidden = false; q("obTestGo").hidden = true;
-  q("obTestMsg").textContent = ""; lvl = Math.min(1, sec / 10); drawSphere();
+  q("obTestMsg").textContent = ""; setSec(sec); drawSphere();
   q("obRes").scrollIntoView({block:"end", behavior:"smooth"});
 }
 q("obNext").addEventListener("click", () => show("routes"));
@@ -1748,8 +1760,8 @@ async function startMic(){
     if (fl === null) { cal.push(sm); if (now - t0 > 1200) { cal.sort((a, b) => a - b); fl = Math.max(cal[cal.length >> 1], .0004); q("obTestMsg").textContent = "Глубокий вдох… и надувайте шарик выдохом"; } }
     else { const l = sm / fl; glow = Math.min(1, Math.log(Math.max(1, l)) / Math.log(40));
       if (!on && l > 3.2) { on = true; st = now; quiet = 0; }
-      if (on) { const d = (now - st) / 1000; lvl = Math.min(1, d / 10); q("obTestVal").innerHTML = "<b>" + d.toFixed(1).replace(".", ",") + "</b>секунд выдоха";
-        if (l < 1.7) { if (!quiet) quiet = now; if (now - quiet > 900) { on = false; const dd = (quiet - st) / 1000; if (dd >= 1.5) { finishTest(dd); return; } lvl = 0; q("obTestMsg").textContent = "Выдох получился совсем коротким — попробуйте ещё раз, медленно и до конца."; } } else quiet = 0; } }
+      if (on) { const d = (now - st) / 1000; setSec(d); q("obTestVal").innerHTML = "<b>" + d.toFixed(1).replace(".", ",") + "</b>секунд выдоха";
+        if (l < 1.7) { if (!quiet) quiet = now; if (now - quiet > 900) { on = false; const dd = (quiet - st) / 1000; if (dd >= 1.5) { finishTest(dd); return; } setSec(0); rings = []; q("obTestMsg").textContent = "Выдох получился совсем коротким — попробуйте ещё раз, медленно и до конца."; } } else quiet = 0; } }
     ex.raf = requestAnimationFrame(loop); };
   loop(); return true;
 }
@@ -1760,8 +1772,8 @@ go.addEventListener("click", async () => {
   if (ok) { ex.mode = "mic"; go.hidden = true; }
   else { ex.mode = "hold"; go.textContent = "Держите кнопку, пока выдыхаете"; q("obTestMsg").textContent = "Этот браузер не дал доступ к микрофону. Пока — удерживайте кнопку на время выдоха."; }
 });
-go.addEventListener("pointerdown", e => { if (ex.mode !== "hold") return; e.preventDefault(); ex.holdT = performance.now(); const tick = () => { if (!ex.holdT) return; const d = (performance.now() - ex.holdT) / 1000; lvl = Math.min(1, d / 10); glow = .6; q("obTestVal").innerHTML = "<b>" + d.toFixed(1).replace(".", ",") + "</b>секунд выдоха"; ex.raf = requestAnimationFrame(tick); }; tick(); });
-const up = e => { if (ex.mode !== "hold" || !ex.holdT) return; e.preventDefault(); const d = (performance.now() - ex.holdT) / 1000; ex.holdT = 0; if (d >= 1.5) finishTest(d); else q("obTestMsg").textContent = "Совсем коротко — попробуйте ещё раз, медленно и до конца."; };
+go.addEventListener("pointerdown", e => { if (ex.mode !== "hold") return; e.preventDefault(); ex.holdT = performance.now(); const tick = () => { if (!ex.holdT) return; const d = (performance.now() - ex.holdT) / 1000; setSec(d); glow = .6; q("obTestVal").innerHTML = "<b>" + d.toFixed(1).replace(".", ",") + "</b>секунд выдоха"; ex.raf = requestAnimationFrame(tick); }; tick(); });
+const up = e => { if (ex.mode !== "hold" || !ex.holdT) return; e.preventDefault(); const d = (performance.now() - ex.holdT) / 1000; ex.holdT = 0; if (d >= 1.5) finishTest(d); else { setSec(0); rings = []; } if (d < 1.5) q("obTestMsg").textContent = "Совсем коротко — попробуйте ещё раз, медленно и до конца."; };
 go.addEventListener("pointerup", up); go.addEventListener("pointerleave", up);
 
 // ---------- Дыхание по фигурам: Куб Метатрона, квадрат, треугольник ----------
