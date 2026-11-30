@@ -113,7 +113,8 @@ textarea{width:100%;min-height:120px;font:12px/1.4 ui-monospace,Menlo,Consolas,m
 <!-- 4. Камера и пульс -->
 <section class="card" id="c-ppg">
   <div class="head"><div><h2>4. Пульс пальцем на камере</h2><p>Нажмите «Начать» и мягко, без нажима, закройте подушечкой пальца основную заднюю камеру и вспышку. Сидите спокойно 30 секунд.</p></div><span class="chip" id="s-ppg">не проверено</span></div>
-  <div class="row"><button id="ppgBtn">Начать</button><button class="sec" id="ppgStop" disabled>Стоп</button><video id="ppgVideo" playsinline muted autoplay></video></div>
+  <div class="row"><button id="ppgBtn">Начать</button><button class="sec" id="ppgNext" disabled>Другая камера</button><button class="sec" id="ppgStop" disabled>Стоп</button><video id="ppgVideo" playsinline muted autoplay></video></div>
+  <div class="msg" id="ppgCam"></div>
   <canvas class="wave" id="ppgWave"></canvas>
   <div class="stats">
     <div class="stat"><span class="big" id="ppgBpm">—</span><span class="unit">ударов в минуту</span></div>
@@ -343,19 +344,69 @@ function drawWave(canvas, data, color, marks) {
   let stream = null, track = null, running = false, torchOn = false;
   const small = document.createElement("canvas"); small.width = 32; small.height = 24; const sc = small.getContext("2d", {willReadFrequently:true});
   let ts = [], raw = [], fingerFrames = 0, frames = 0, tStart = 0;
+  const next = $("ppgNext"), camMsg = $("ppgCam");
+  let cams = [], camIdx = -1, camLabel = "";
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  function stopStream() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = track = null; video.srcObject = null; torchOn = false; }
+  async function openCam(deviceId) {
+    stopStream();
+    const v = {width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:30}};
+    if (deviceId) v.deviceId = {exact:deviceId}; else v.facingMode = {ideal:"environment"};
+    stream = await navigator.mediaDevices.getUserMedia({video:v, audio:false});
+    track = stream.getVideoTracks()[0]; camLabel = track.label || "камера";
+    video.srcObject = stream; try { await video.play(); } catch (e) {}
+    await sleep(600);
+    torchOn = await tryTorch();
+  }
+  async function tryTorch() {
+    if (!track) return false;
+    const isOn = () => { try { return !!(track.getSettings && track.getSettings().torch); } catch (e) { return false; } };
+    const apply = async () => { try { await track.applyConstraints({advanced:[{torch:true}]}); } catch (e) {} await sleep(150); return isOn(); };
+    let caps = {}; try { caps = track.getCapabilities ? track.getCapabilities() : {}; } catch (e) {}
+    if (caps.torch && await apply()) return true;
+    // На части Android вспышка появляется только после запроса возможностей фото
+    if (window.ImageCapture) { try { await new ImageCapture(track).getPhotoCapabilities(); } catch (e) {} if (await apply()) return true; }
+    return caps.torch ? await apply() : false;
+  }
+  async function listBackCams() {
+    try {
+      const all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+      const back = all.filter(d => /back|rear|environment|задн|основн/i.test(d.label));
+      return back.length ? back : all;
+    } catch (e) { return []; }
+  }
+  function showCam() {
+    $("ppgTorch").textContent = torchOn ? "да" : "нет";
+    camMsg.textContent = "Камера: " + camLabel + (cams.length > 1 ? " (" + (camIdx + 1) + " из " + cams.length + ")" : "");
+    msg.textContent = torchOn ? "Вспышка включена. Закройте пальцем камеру и вспышку." : "Вспышка не включилась. Нажмите «Другая камера» или закройте камеру пальцем у яркой лампы.";
+  }
+  function resetBuf() { ts = []; raw = []; fingerFrames = 0; frames = 0; tStart = performance.now(); }
   async function start() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setStatus("ppg", "bad", "нет камеры"); msg.textContent = "Браузер не даёт доступ к камере."; return; }
     btn.disabled = true; msg.textContent = "Разрешите доступ к камере…";
-    try { stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}, width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:30}}, audio:false}); }
+    try { await openCam(null); }
     catch (e) { btn.disabled = false; setStatus("ppg", "bad", "отказ", e.name); msg.textContent = "Доступ к камере не получен (" + e.name + ")."; return; }
-    track = stream.getVideoTracks()[0]; video.srcObject = stream; try { await video.play(); } catch (e) {}
-    torchOn = false;
-    try { const caps = track.getCapabilities ? track.getCapabilities() : {}; if (caps.torch) { await track.applyConstraints({advanced:[{torch:true}]}); torchOn = true; } } catch (e) { torchOn = false; }
-    $("ppgTorch").textContent = torchOn ? "да" : "нет";
-    ts = []; raw = []; fingerFrames = 0; frames = 0; tStart = performance.now(); running = true; stop.disabled = false;
-    msg.textContent = torchOn ? "Вспышка включена. Закройте пальцем камеру и вспышку." : "Вспышку браузер не включает. Закройте камеру пальцем у яркой лампы или окна.";
+    cams = await listBackCams();
+    const curId = track && track.getSettings ? track.getSettings().deviceId : null;
+    camIdx = Math.max(0, cams.findIndex(c => c.deviceId === curId));
+    if (!torchOn && cams.length > 1) {
+      msg.textContent = "Ищем камеру со вспышкой…";
+      for (let i = 0; i < cams.length && !torchOn; i++) {
+        if (i === camIdx) continue;
+        try { await openCam(cams[i].deviceId); if (torchOn) camIdx = i; } catch (e) {}
+      }
+      if (!torchOn) { try { await openCam(cams[camIdx].deviceId); } catch (e) {} }
+    }
+    resetBuf(); running = true; stop.disabled = false; next.disabled = cams.length < 2; showCam();
     schedule();
   }
+  async function nextCam() {
+    if (cams.length < 2) return;
+    next.disabled = true; running = false; camIdx = (camIdx + 1) % cams.length;
+    try { await openCam(cams[camIdx].deviceId); } catch (e) { msg.textContent = "Эта камера не открылась (" + e.name + ")."; }
+    resetBuf(); running = true; next.disabled = false; showCam(); schedule();
+  }
+  next.addEventListener("click", nextCam);
   function schedule() { if (!running) return; if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(frame); else requestAnimationFrame(frame); }
   function frame() {
     if (!running) return;
@@ -363,7 +414,7 @@ function drawWave(canvas, data, color, marks) {
       sc.drawImage(video, 0, 0, 32, 24); const d = sc.getImageData(0, 0, 32, 24).data; let r = 0, g = 0, b = 0;
       for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
       const px = d.length / 4; r /= px; g /= px; b /= px; frames++;
-      const finger = r > 40 && r > 1.7 * g && r > 1.7 * b; if (finger) fingerFrames++;
+      const finger = torchOn ? (r > 40 && r > 1.7 * g && r > 1.7 * b) : (r > 15 && r > 1.4 * g && r > 1.4 * b); if (finger) fingerFrames++;
       $("ppgFinger").textContent = finger ? "да" : "нет";
       const now = performance.now(); ts.push(now); raw.push(-r);
       while (ts.length && now - ts[0] > 20000) { ts.shift(); raw.shift(); }
@@ -396,15 +447,15 @@ function drawWave(canvas, data, color, marks) {
     $("ppgBpm").textContent = bpm ? Math.round(bpm) : "—";
     const fingerShare = frames ? fingerFrames / frames : 0;
     if (!finger) msg.textContent = "Палец не закрывает камеру полностью. Попробуйте другую камеру, если их несколько.";
-    else if (bpm) { msg.textContent = "Пульс читается. Сверьте с пульсом на запястье за 15 секунд × 4."; setStatus("ppg", "ok", "работает", "пульс " + Math.round(bpm) + ", вспышка " + (torchOn ? "да" : "нет") + ", " + Math.round(fps) + " кадр/с"); }
+    else if (bpm) { msg.textContent = "Пульс читается. Сверьте с пульсом на запястье за 15 секунд × 4."; setStatus("ppg", "ok", "работает", "пульс " + Math.round(bpm) + ", вспышка " + (torchOn ? "да" : "нет") + ", " + Math.round(fps) + " кадр/с, камера " + (camIdx + 1) + "/" + cams.length); }
     else msg.textContent = "Держите палец неподвижно, без нажима… (" + Math.round(fps) + " кадров/с)";
-    if (!bpm && (ts[n - 1] - tStart) > 30000 && res.ppg.state !== "ok") setStatus("ppg", "warn", "пульс не пойман", "вспышка " + (torchOn ? "да" : "нет") + ", палец " + Math.round(fingerShare * 100) + "% кадров, " + Math.round(fps) + " кадр/с");
+    if (!bpm && (ts[n - 1] - tStart) > 30000 && res.ppg.state !== "ok") setStatus("ppg", "warn", "пульс не пойман", "вспышка " + (torchOn ? "да" : "нет") + ", палец " + Math.round(fingerShare * 100) + "% кадров, " + Math.round(fps) + " кадр/с, камера " + (camIdx + 1) + "/" + cams.length);
   }
   async function end() {
     running = false;
     if (track && torchOn) { try { await track.applyConstraints({advanced:[{torch:false}]}); } catch (e) {} }
-    if (stream) stream.getTracks().forEach(t => t.stop()); stream = track = null; video.srcObject = null;
-    btn.disabled = false; stop.disabled = true;
+    const wasTorch = torchOn; stopStream(); torchOn = wasTorch;
+    btn.disabled = false; stop.disabled = true; next.disabled = true;
     if (res.ppg.state === "") setStatus("ppg", "warn", "пульс не пойман", "вспышка " + (torchOn ? "да" : "нет"));
   }
   btn.addEventListener("click", start); stop.addEventListener("click", end);
