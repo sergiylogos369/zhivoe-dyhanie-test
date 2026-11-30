@@ -1590,7 +1590,22 @@ paint(); window.__azbBridge={go:n=>go(n),openCat:()=>{const w=$("w-cat");if(w)w.
 #obsh .ob-stage canvas{width:100%;max-width:340px;aspect-ratio:1}
 #ob-test{gap:8px!important}
 #ob-test .ob-stage{min-height:0;flex:0 0 auto}
-#ob-test .ob-stage canvas{width:auto;height:min(40vh,340px);max-width:100%}
+#ob-test .ob-stage canvas{width:auto;height:min(36vh,300px);height:min(36svh,300px);max-width:100%}
+#ob-test{overflow:hidden}
+#obsh .ob-app{overscroll-behavior:contain}
+#obsh #obTestSay{min-height:104px;display:flex;align-items:center;transition:opacity .3s ease;font-size:15px;line-height:1.4}
+#obsh .ob-slot{min-height:56px;display:flex;flex-direction:column}
+#obsh .ob-chat{position:relative}
+#obsh .ob-ghost{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;gap:10px}
+#obsh .ob-ghost > *{animation:obDis .7s ease-in forwards}
+@keyframes obDis{to{opacity:0;filter:blur(8px);transform:translateY(-18px) scale(.94);letter-spacing:.25em}}
+#obsh .ob-in{animation:obIn .45s ease-out both}
+@keyframes obIn{from{opacity:0;transform:translateY(10px)}}
+#obsh .ob-nav{display:flex;justify-content:space-between;gap:8px}
+#obsh .ob-navb{width:auto;height:34px;padding:0 12px;font-size:13px;font-weight:600}
+#obsh .ob-navb:disabled{opacity:.35}
+#obsh .btn.live:hover{transform:none}
+@media (prefers-reduced-motion:reduce){#obsh .ob-ghost > *,#obsh .ob-in{animation:none}}
 #ob-test .ob-say{font-size:15px}
 #obTestVal{min-height:48px}
 #ob-test .ob-b{font-size:15px;padding:9px 12px}
@@ -1618,10 +1633,8 @@ paint(); window.__azbBridge={go:n=>go(n),openCat:()=>{const w=$("w-cat");if(w)w.
 <div class="ob-top"><button class="ob-sm" id="obClose" aria-label="Закрыть">×</button></div>
 
 <section class="ob-v" id="ob-chat">
- <div class="ob-chat" id="obChat" aria-live="polite">
-  <div class="ob-row"><img class="ob-av" alt="Сергий Логос"><div class="ob-b s">Здравствуйте! Снова рад вас видеть.
-   <div class="ob-voice"><button class="ob-sm g rnd" aria-label="Прослушать">▶</button><span class="ob-wv"></span><span>0:03</span><button class="ob-sm ob-aa">Аа</button></div></div></div>
- </div>
+ <div class="ob-nav" id="obNav" hidden><button class="ob-sm ob-navb" id="obPrev">‹ Шаг назад</button><button class="ob-sm ob-navb" id="obNextPg">Вперёд ›</button></div>
+ <div class="ob-chat" id="obChat" aria-live="polite"></div>
  <button class="btn live ob-btn test" id="obTestBtn"><span class="ob-jw"><svg><use href="#ob-i-sph"/></svg></span>Пройти тест</button>
  <form class="ob-bar" id="obForm" autocomplete="off">
   <textarea id="obMsg" rows="2" placeholder="Скажите или напишите, как вы сейчас себя чувствуете" aria-label="Ваше сообщение"></textarea>
@@ -1632,13 +1645,13 @@ paint(); window.__azbBridge={go:n=>go(n),openCat:()=>{const w=$("w-cat");if(w)w.
 </section>
 
 <section class="ob-v" id="ob-test" hidden>
- <p class="ob-say" id="obTestSay">Прежде чем пройти тест, давайте подышим вместе.</p>
+ <div class="ob-row"><img class="ob-av" alt=""><div class="ob-b s" id="obTestSay">Прежде чем пройти тест, давайте подышим вместе.</div></div>
  <div class="ob-stage"><canvas id="obSph" width="680" height="680" aria-hidden="true"></canvas></div>
  <div class="ob-big" id="obTestVal"><b>—</b>секунд выдоха</div>
  <div class="ob-msg" id="obTestMsg"></div>
- <div class="ob-row" id="obRes" hidden><img class="ob-av" alt=""><div class="ob-b s" id="obResT"></div></div>
- <button class="btn live ob-btn hold" id="obTestGo">Начать</button>
- <button class="btn live ob-btn" id="obNext" hidden>Готовы пойти дальше?</button>
+ <div id="obRes" hidden><div id="obResT"></div></div>
+ <div class="ob-slot"><button class="btn live ob-btn hold" id="obTestGo">Начать</button>
+ <button class="btn live ob-btn" id="obNext" hidden>Готовы пойти дальше?</button></div>
 </section>
 
 <section class="ob-v" id="ob-fig" hidden>
@@ -1680,18 +1693,28 @@ q("obEntryPh").src = ph; OB.querySelectorAll(".ob-av").forEach(i => i.src = ph);
 q("obEntry").addEventListener("click", () => { OB.hidden = false; show("chat"); });
 q("obClose").addEventListener("click", () => { show("chat"); OB.hidden = true; });
 OB.addEventListener("click", e => { const b = e.target.closest("[data-ob]"); if (b) show(b.dataset.ob); });
-let back1 = false; q("obBackChat").addEventListener("click", () => { show("chat"); if (!back1) { back1 = true; bub("Готов продолжить общение.", false); } });
+q("obBackChat").addEventListener("click", () => { show("chat"); newPage(); bub("Готов продолжить общение.", false); });
 OB.querySelector(".ob-tiles").addEventListener("click", e => { const t = e.target.closest("[data-route]"); if (!t) return; OB.hidden = true; const B = window.__azbBridge; if (!B) return; try { t.dataset.route === "cat" ? B.openCat() : B.startRoom(t.dataset.route); } catch (err) {} });
 
 // ---------- Чат ----------
-const chat = q("obChat");
-function bub(text, me){ const row = document.createElement("div"); row.className = "ob-row";
-  if (!me) { const im = document.createElement("img"); im.className = "ob-av"; im.alt = ""; im.src = ph; row.append(im); }
-  const d = document.createElement("div"); d.className = "ob-b " + (me ? "me" : "s"); d.textContent = text; row.append(d);
-  if (me) row.style.justifyContent = "flex-end"; chat.append(row); row.scrollIntoView({block:"end", behavior:"smooth"}); return d; }
-function offer(list){ const o = document.createElement("div"); o.className = "ob-offer";
-  list.forEach(([l, fn, g]) => { const b = document.createElement("button"); b.className = "btn live ob-btn" + (g ? "" : " alt"); b.textContent = l; b.addEventListener("click", fn); o.append(b); });
-  chat.append(o); o.scrollIntoView({block:"end", behavior:"smooth"}); }
+const chat = q("obChat"), pages = []; let cur = -1;
+function rowEl(it){ const row = document.createElement("div"); row.className = "ob-row";
+  if (!it.me) { const im = document.createElement("img"); im.className = "ob-av"; im.alt = ""; im.src = ph; row.append(im); } else row.style.justifyContent = "flex-end";
+  const d = document.createElement("div"); d.className = "ob-b " + (it.me ? "me" : "s"); const tx = document.createElement("span"); tx.textContent = it.text; d.append(tx);
+  if (it.voice) { const v = document.createElement("div"); v.className = "ob-voice"; v.innerHTML = '<button class="ob-sm g rnd" aria-label="Прослушать">▶</button><span class="ob-wv"></span><span>0:03</span><button class="ob-sm ob-aa">Аа</button>'; d.append(v); }
+  row.append(d); return {row, d:tx}; }
+function navUpd(){ q("obNav").hidden = pages.length < 2; q("obPrev").disabled = cur <= 0; q("obNextPg").disabled = cur >= pages.length - 1; }
+function dissolve(){ const kids = [...chat.children].filter(n => !n.classList.contains("ob-ghost")); if (!kids.length) return;
+  const g = document.createElement("div"); g.className = "ob-ghost"; kids.forEach(k => g.append(k)); chat.append(g); setTimeout(() => g.remove(), 750); }
+function drawOffer(list){ const o = document.createElement("div"); o.className = "ob-offer ob-in";
+  list.forEach(([l, fn, g]) => { const b = document.createElement("button"); b.className = "btn live ob-btn" + (g ? "" : " alt"); b.textContent = l; b.addEventListener("click", fn); o.append(b); }); chat.append(o); }
+function renderPage(i){ const p = pages[i]; p.items.forEach(it => { const r = rowEl(it); r.row.classList.add("ob-in"); chat.append(r.row); r.d.__item = it; }); if (p.offer) drawOffer(p.offer); navUpd(); }
+function newPage(){ dissolve(); pages.push({items:[], offer:null}); cur = pages.length - 1; navUpd(); }
+function bub(text, me, voice){ const it = {text, me, voice}; pages[cur].items.push(it); const r = rowEl(it); r.row.classList.add("ob-in"); chat.append(r.row); r.d.__item = it; return r.d; }
+function offer(list){ pages[cur].offer = list; drawOffer(list); }
+q("obPrev").addEventListener("click", () => { if (cur > 0) { dissolve(); cur--; renderPage(cur); } });
+q("obNextPg").addEventListener("click", () => { if (cur < pages.length - 1) { dissolve(); cur++; renderPage(cur); } });
+newPage(); bub("Здравствуйте! Снова рад вас видеть.", false, true);
 const PRACT = [["Готовы пойти дальше?", () => show("routes"), 1]];
 
 // ---------- Разминка со сферой и тест «Одуванчик» ----------
@@ -1772,6 +1795,7 @@ function toDand(){
   q("obTestSay").hidden = false; q("obTestSay").textContent = "А теперь сдуйте одуванчик. Сделайте глубокий вдох — и на выдохе подуйте в микрофон телефона. Держите телефон на расстоянии вытянутой ладони.";
   q("obTestVal").innerHTML = "<b>0 из " + N + "</b>семян"; q("obTestMsg").textContent = ""; startLoop();
 }
+function fadeSay(txt){ const el = q("obTestSay"); el.style.opacity = 0; setTimeout(() => { el.textContent = txt; el.style.opacity = 1; }, 320); }
 function finishTest(sec){
   stopMic(); wind = Math.max(wind, .6); release(); startLoop(); const pct = Math.round(blown / N * 100), s = sec.toFixed(1).replace(".", ",");
   q("obTestVal").innerHTML = "<b>" + blown + " из " + N + "</b>семян · выдох " + s + " с";
@@ -1779,9 +1803,9 @@ function finishTest(sec){
     : pct >= 60 ? "Большая часть одуванчика улетела. Дыхание ровное и спокойное — у вас хороший внутренний ресурс."
     : pct >= 25 ? "Часть семян улетела. Дыхание сейчас немного сдержанное — так бывает при усталости или напряжении."
     : "Улетело совсем немного. Похоже, сейчас внутри много напряжения — это нормально, с этим можно мягко поработать.";
-  q("obResT").textContent = state + " Вы молодец, у вас здорово получается!";
-  q("obRes").hidden = false; q("obTestGo").hidden = true; q("obTestMsg").textContent = ""; q("obTestSay").hidden = true;
-  nextT = setTimeout(() => { q("obNext").hidden = false; q("obNext").scrollIntoView({block:"end", behavior:"smooth"}); }, 5000);
+  fadeSay(state + " Вы молодец, у вас здорово получается!");
+  q("obTestGo").hidden = true; q("obTestMsg").textContent = "";
+  nextT = setTimeout(() => { q("obNext").hidden = false; }, 5000);
 }
 async function startMic(){
   try { ex.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); } catch (e) { return false; }
@@ -1880,12 +1904,12 @@ const RULES = [
 const SYS = "Ты — цифровая версия Сергия Логоса, автора «Азбуки здорового дыхания». Ты программа, а не живой Сергий. Обращайся на «вы». Отвечай коротко: 1–2 предложения, тепло, без лекций и шаблонных фраз. Дыхание предлагай мягко и добровольно, без задержек. Без диагнозов, лечения и обещаний исцеления. При мыслях о самоубийстве, вреде себе, боли в груди или удушье — одной фразой с заботой попроси позвонить 112 или обратиться к близким, врачу или психологу.";
 let busy = false;
 async function send(t){
-  if (busy || !t) return; busy = true; bub(t, true); hist.push({role:"user", content:t});
+  if (busy || !t) return; busy = true; newPage(); bub(t, true); hist.push({role:"user", content:t});
   if (DANGER.test(t)) { busy = false; show("safety"); return; }
   const d = bub("…", false); let r = null;
   if (sampler) { try { const res = await sampler([{role:"user", content:SYS + "\n\nНачинаем."}].concat(hist.slice(-12)), {modelTier:"quick", cache:false, onText:({text}) => { d.textContent = text; }}); r = (res && res.text || "").trim(); } catch (e) { r = null; } }
   if (!r) { r = "Спасибо, что поделились. Расскажите чуть больше — я вас слушаю."; for (const [re, s] of RULES) if (re.test(t)) { r = s; break; } }
-  d.textContent = r; hist.push({role:"assistant", content:r}); busy = false;
+  d.textContent = r; if (d.__item) d.__item.text = r; hist.push({role:"assistant", content:r}); busy = false;
   if (RULES.some(([re]) => re.test(t))) offer(PRACT);
 }
 q("obForm").addEventListener("submit", e => { e.preventDefault(); const t = q("obMsg").value.trim(); q("obMsg").value = ""; send(t); });
