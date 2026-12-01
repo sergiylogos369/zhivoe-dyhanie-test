@@ -1654,6 +1654,16 @@ paint(); window.__azbBridge={go:n=>go(n),openCat:()=>{const w=$("w-cat");if(w)w.
 #obsh .hold{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 </style>
 <style>
+/* ===== v6 ===== */
+/* одуванчик: постоянная высота блоков — ничего не прыгает, цифры одной ширины */
+#ob-test #obTestVal{height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;line-height:1.2}
+#ob-test #obTestVal b{font-variant-numeric:tabular-nums}
+#ob-test #obTestVal.cd b{font-size:46px;line-height:1}
+#ob-test #obTestVal.go b{font-size:38px;color:#4f6a46;line-height:1}
+#ob-test #obTestMsg{height:2.9em;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35}
+#ob-test #obLvl{flex:none}
+#ob-test #obLvl[hidden]{display:block!important;visibility:hidden}
+#ob-test .ob-slot{min-height:56px;flex:none}
 /* ===== v5 ===== */
 /* 1) кнопки и текст книги не выделяются долгим касанием (Android: синие ручки, «Копировать / Выбрать все / Веб-поиск») */
 html,body{-webkit-tap-highlight-color:transparent}
@@ -1895,19 +1905,23 @@ async function startMic(){
   const buf = new Float32Array(an.fftSize), lv = q("obLvl"), bar = lv.firstElementChild; lv.hidden = false;
   const MINT = .012; // абсолютный минимум порога: тихая комната сама счёт не запускает
   let sm = 0, cal = [], calT = performance.now(), floor = null, T = MINT, on = false, st = 0, above = 0, quiet = 0, prev = performance.now(), t0 = performance.now(), fb = false;
-  q("obTestMsg").textContent = "Секунду тишины — настраиваемся…";
+  const vEl = q("obTestVal"); let cdLast = null;
+  const cdShow = n => { vEl.className = "ob-big cd"; vEl.innerHTML = "<b>" + n + "</b>тишина — не дуйте"; };
+  const goShow = () => { vEl.className = "ob-big go"; vEl.innerHTML = "<b>Дуйте!</b>медленно и до конца"; };
+  q("obTestMsg").textContent = "Сделайте глубокий вдох и держите телефон перед собой"; cdShow(3);
   const tick = () => { an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
     const rms = Math.sqrt(s / buf.length); sm = sm * .6 + rms * .4; const now = performance.now(), dt = Math.min(.05, (now - prev) / 1000); prev = now;
-    if (floor === null) { cal.push(sm);
-      if (now - calT > 1400) { cal.sort((a, b) => a - b); const med = cal[cal.length >> 1];
-        if (med > .03) { q("obTestMsg").textContent = "Слишком шумно или дыхание попало на микрофон. Подождите и не дуйте — настраиваюсь заново…"; cal = []; calT = now + 800; }
-        else { floor = med; T = Math.max(floor * 4, MINT); q("obTestMsg").textContent = "Глубокий вдох… и подуйте на одуванчик"; t0 = now; } } }
+    if (floor === null) { const el = now - calT, left = Math.max(1, Math.ceil((3000 - el) / 1000));
+      if (el >= 0) { if (left !== cdLast) { cdLast = left; cdShow(left); } if (el > 700) cal.push(sm); }
+      if (el > 3000) { cal.sort((a, b) => a - b); const med = cal.length ? cal[cal.length >> 1] : 0;
+        if (med > .03) { q("obTestMsg").textContent = "Шумно или дыхание попало на микрофон. Ещё раз — тишина…"; cal = []; calT = now + 600; cdLast = null; }
+        else { floor = med; T = Math.max(floor * 4, MINT); goShow(); q("obTestMsg").textContent = "Подуйте на одуванчик — долго и плавно"; t0 = now; } } }
     else {
       bar.style.width = Math.min(100, sm / (T * 3) * 100) + "%";
       if (!on) { floor = floor * .995 + Math.min(sm, T) * .005; T = Math.max(floor * 4, MINT);
         if (sm > T) { if (!above) above = now; if (now - above > 220) { on = true; st = above; quiet = 0; } } else above = 0; }
       if (on) { const f = Math.max(0, Math.min(1, (sm - T) / (T * 6))); wind = Math.max(wind, f); energy += (.35 + f) * dt; const d = (now - st) / 1000;
-        q("obTestVal").innerHTML = "<b>" + blown + " из " + N + "</b>семян · " + d.toFixed(1).replace(".", ",") + " с";
+        vEl.className = "ob-big"; q("obTestVal").innerHTML = "<b>" + blown + " из " + N + "</b>семян · " + d.toFixed(1).replace(".", ",") + " с";
         if (blown >= N) { finishTest(d); return; }
         if (sm < T * .55) { if (!quiet) quiet = now; if (now - quiet > 900) { on = false; above = 0; const dd = (quiet - st) / 1000; if (dd >= 1.5) { finishTest(dd); return; } q("obTestMsg").textContent = "Совсем коротко — попробуйте ещё раз, медленно и до конца."; } } else quiet = 0; }
       else if (!fb && now - t0 > 9000) { fb = true; q("obTestMsg").textContent = "Не слышу выдоха. Подуйте ближе к микрофону — или удерживайте кнопку, пока дуете."; const g = q("obTestGo"); g.hidden = false; g.disabled = false; g.textContent = "Держите, пока дуете"; ex.mode = "hold"; }
