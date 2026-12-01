@@ -787,15 +787,15 @@ body{background:#eee8dc!important}
     <section class="sheet off-r" data-s="5">
       <div class="half a"><h2>Я рядом</h2><p class="big">Спасибо, что вы здесь. Иногда бывает непросто, и это нормально.</p></div>
       <div class="half b"><div class="acc">
-        <div class="ac"><button class="ach" aria-expanded="false"><span class="ic"><span data-ic="heart"></span></span>Медитативная саморегуляция с Сергием<span class="chev" aria-hidden="true">▾</span></button><div class="acb"><div><div class="tin" style="padding:2px 12px 16px"><div class="vm" data-vm="support"></div></div></div></div></div>
+        <div class="ac gr"><button class="ach" aria-expanded="false"><span class="ic"><span data-ic="heart"></span></span>Медитативная саморегуляция с Сергием<span class="chev" aria-hidden="true">▾</span></button><div class="acb"><div><div class="tin" style="padding:2px 12px 16px"><div class="vm" data-vm="support"></div></div></div></div></div>
+        <div class="ac gr"><button class="ach" aria-expanded="false"><span class="ic"><span data-ic="smile"></span></span>Поддержка рядом<span class="chev" aria-hidden="true">▾</span></button><div class="acb"><div><div class="tin" style="padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px">
+          <p>Иногда очень помогает просто поговорить — с близким человеком, другом или специалистом: врачом или психологом.</p>
+          <a class="alla" id="supContact" href="https://t.me/Alla_PsiBalance" target="_blank" rel="noopener"><span class="alla-ph" id="allaPh" aria-hidden="true">А</span><span class="alla-t"><b>Психолог Алла</b><small>Написать в Telegram · @Alla_PsiBalance</small></span><i aria-hidden="true">›</i></a></div></div></div></div>
         <div class="ac"><button class="ach" aria-expanded="false"><span class="ic"><span data-ic="breeze"></span></span>Подышать вместе минуту<span class="chev" aria-hidden="true">▾</span></button><div class="acb"><div><div class="tiles">
           <p class="acnote">Без задержек и усилий. Остановиться можно в любой момент.</p>
           <button class="tile" data-soft="natural"><span data-ic="eyewave"></span>Просто наблюдать дыхание</button><button class="tile" data-soft="exhale46"><span data-ic="exhale"></span>Мягкий длинный выдох</button></div></div></div></div>
         <div class="ac"><button class="ach" aria-expanded="false"><span class="ic"><span data-ic="sunrise"></span></span>Вдохновляющие слова<span class="chev" aria-hidden="true">▾</span></button><div class="acb"><div><div class="tin" style="padding:2px 16px 14px;display:flex;flex-direction:column;gap:8px">
           <p>Вы не обязаны справляться со всем в одиночку.</p><p>Сейчас достаточно просто дышать.</p><p>Каждый выдох — немного места для себя.</p></div></div></div></div>
-        <div class="ac"><button class="ach" aria-expanded="false"><span class="ic"><span data-ic="smile"></span></span>Поддержка рядом<span class="chev" aria-hidden="true">▾</span></button><div class="acb"><div><div class="tin" style="padding:2px 16px 14px;display:flex;flex-direction:column;gap:8px">
-          <p>Иногда очень помогает просто поговорить — с близким человеком, другом или специалистом: врачом или психологом.</p>
-          <p id="supContact">Психолог Алла: <b>@Alla_PsiBalance</b></p></div></div></div></div>
         <div class="ac"><button class="ach" aria-expanded="false" data-back1="1"><span class="ic"><span data-ic="again"></span></span>Вернуться к выбору состояния<span class="chev" aria-hidden="true">›</span></button><div class="acb"><div></div></div></div>
       </div></div>
     </section>
@@ -1703,6 +1703,34 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </style>
 
 
+
+<style>
+/* ===== v7 ===== */
+/* «Я рядом»: зелёные плашки */
+.sheet[data-s="5"] .ac.gr{background:var(--gb-bg)!important;border:1px solid rgba(40,56,38,.32)!important;box-shadow:0 1px 2px rgba(30,45,28,.14),0 5px 12px rgba(30,45,28,.18),0 16px 30px -12px rgba(30,45,28,.5)!important}
+.sheet[data-s="5"] .ac.gr>.ach{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.22)}
+.sheet[data-s="5"] .ac.gr>.ach .chev{color:#fff!important;opacity:.9}
+.sheet[data-s="5"] .ac.gr>.ach .ic{background:rgba(255,255,255,.94)!important;color:#4f6a46!important;box-shadow:0 1px 3px rgba(0,0,0,.18)!important}
+.sheet[data-s="5"] .ac.gr .acb{background:#fbfcf7}
+.sheet[data-s="5"] .ac.gr .acb p{color:var(--ink)}
+/* психолог Алла — отдельная кнопка с фото */
+.alla{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;text-decoration:none;color:#fff;background:var(--gb-bg);border:1px solid rgba(40,56,38,.3);box-shadow:0 1px 2px rgba(30,45,28,.14),0 5px 12px rgba(30,45,28,.18);touch-action:manipulation}
+.alla:active{filter:brightness(.94)}
+.alla-ph{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 22px var(--font);color:#4f6a46;background:#e8efe0 center/cover no-repeat;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.alla-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.alla-t b{font-size:16px}
+.alla-t small{font-size:12.5px;opacity:.88;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alla i{margin-left:auto;font-style:normal;font-size:24px;opacity:.9}
+/* тесты: две кнопки, свеча, живот */
+#obsh .ob-slot{gap:10px}
+#obsh .ob-slot .ob-btn + .ob-btn{margin-top:0}
+#ob-belly .ob-stage{min-height:0;flex:0 0 auto}
+#ob-belly .ob-stage canvas{width:100%;height:auto;aspect-ratio:680/360;max-width:440px}
+#ob-belly #obBVal{height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+#ob-belly #obBVal.cd b{font-size:46px;line-height:1}
+#ob-belly #obBMsg{height:2.9em;display:flex;align-items:center;justify-content:center;text-align:center}
+#ob-belly .ob-b{font-size:15px;padding:9px 12px}
+</style>
 <div id="obsh" hidden role="dialog" aria-label="Начать общение"><div class="ob-app">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="ob-i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -1732,7 +1760,18 @@ input,textarea{-webkit-user-select:text;user-select:text}
  <div class="ob-msg" id="obTestMsg"></div>
  <div id="obRes" hidden><div id="obResT"></div></div>
  <div class="ob-slot"><button class="ob-g ob-btn hold" id="obTestGo">Начать</button>
- <button class="ob-g ob-btn" id="obNext" hidden>Готовы пойти дальше?</button></div>
+ <button class="ob-g ob-btn" id="obCandle" hidden>Подуть на свечу</button>
+ <button class="ob-g ob-btn" id="obBellyGo" hidden>Готовы пойти дальше?</button>
+ <button class="ob-p ob-btn" id="obNext" hidden>Перейти дальше</button></div>
+</section>
+
+<section class="ob-v" id="ob-belly" hidden>
+ <div class="ob-row"><img class="ob-av" alt=""><div class="ob-b s" id="obBSay">Дыхание животом. Лягте на спину и положите телефон экраном вверх на живот, чуть ниже пупка. Дышите спокойно, животом. Я посчитаю ваши вдохи за 30 секунд — начало и конец почувствуете по вибрации.</div></div>
+ <div class="ob-stage"><canvas id="obBC" width="680" height="360" aria-hidden="true"></canvas></div>
+ <div class="ob-big" id="obBVal"><b>—</b>вдохов в минуту</div>
+ <div class="ob-msg" id="obBMsg"></div>
+ <div class="ob-slot"><button class="ob-g ob-btn" id="obBGo">Начать</button>
+ <button class="ob-g ob-btn" id="obBNext" hidden>Готовы пойти дальше?</button></div>
 </section>
 
 <section class="ob-v" id="ob-fig" hidden>
@@ -1767,8 +1806,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 "use strict";
 const q = id => document.getElementById(id);
 const OB = q("obsh"); if (!OB) return;
-const VW = ["chat","test","fig","routes","safety"];
-function show(v){ VW.forEach(n => q("ob-"+n).hidden = n !== v); OB.querySelector(".ob-app").scrollTop = 0; if (v !== "test") { stopMic(); cancelAnimationFrame(warmRaf); cancelAnimationFrame(sRaf); } if (v !== "fig") stopFig(); }
+const VW = ["chat","test","fig","routes","safety","belly"];
+function show(v){ VW.forEach(n => q("ob-"+n).hidden = n !== v); OB.querySelector(".ob-app").scrollTop = 0; if (v !== "test") { stopMic(); cancelAnimationFrame(warmRaf); cancelAnimationFrame(sRaf); } if (v !== "fig") stopFig(); if (v !== "belly" && typeof stopBelly === "function") stopBelly(); }
 const ph = (document.querySelector(".vid img") || {}).src || "";
 q("obEntryPh").src = ph; OB.querySelectorAll(".ob-av").forEach(i => i.src = ph);
 q("obEntry").addEventListener("click", () => { OB.hidden = false; show("chat"); toEnd(); });
@@ -1822,7 +1861,7 @@ function drawSphere(){
   sx.fillStyle = s2; sx.beginPath(); sx.arc(c, c, r, 0, 7); sx.fill();
 }
 // --- одуванчик: объёмный шар семян (по золотому углу), у каждого — стебелёк и пушистый зонтик ---
-const N = 120; let seeds = [], wind = 0, energy = 0, blown = 0, lastT = 0, spin = 0;
+const N = 120; let windT = 0, seeds = [], wind = 0, energy = 0, blown = 0, lastT = 0, spin = 0;
 function makeSeeds(){ seeds = []; const ga = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), ph = i * ga;
     seeds.push({ux:r * Math.cos(ph), uy:y, uz:r * Math.sin(ph), x:0, y:0, vx:0, vy:0, rot:0, free:false, order:Math.random(), ph:Math.random() * 6}); }
@@ -1849,7 +1888,7 @@ function drawDand(){
   release();
   const cs = Math.cos(spin), sn = Math.sin(spin);
   const P = seeds.filter(s => !s.free).map(s => { const x = s.ux * cs - s.uz * sn, z = s.ux * sn + s.uz * cs; return {s, x, y:s.uy, z}; }).sort((a, b) => a.z - b.z);
-  const half = arr => arr.forEach(({s, x, y, z}) => { const d = (z + 1) / 2, sway = Math.sin(now / 260 + s.ph) * (9 * wind) * d;
+  const half = arr => arr.forEach(({s, x, y, z}) => { const d = (z + 1) / 2, sway = Math.sin(now / 650 + s.ph) * (6 * wind) * d;
     const ex2 = cx + x * R * 1.05 + sway, ey = cy + y * R * 1.05, al = .25 + .7 * d;
     sx.strokeStyle = "rgba(205,212,195," + (al * .8) + ")"; sx.lineWidth = .8; sx.beginPath(); sx.moveTo(cx + x * R * .14, cy + y * R * .14); sx.lineTo(ex2, ey); sx.stroke();
     pappus(ex2, ey, Math.atan2(ey - cy, ex2 - cx), R * (.3 + .12 * d), al, 9); });
@@ -1865,12 +1904,12 @@ function drawDand(){
     s.x += s.vx * dt; s.y += s.vy * dt; s.rot = Math.sin(now / 700 + s.ph) * .35;
     if (s.x > W + 30) { s.x = -30; s.y = W * (.08 + .85 * Math.random()); s.vx = 20 + 20 * Math.random(); } if (s.y < -30) s.y = W + 20; if (s.y > W + 30) s.y = -20;
     flyer(s); });
-  wind *= .92;
+  wind += (windT - wind) * .07; windT *= .97;
 }
 function release(){ const W = sph.width, cx = W * .5, cy = W * .36, R = W * .2, target = Math.min(N, Math.floor(N * Math.min(1, energy / 7)));
   for (let i = 0; i < target; i++) if (!seeds[i].free) { const s = seeds[i]; s.free = true; s.x = cx + s.ux * R * 1.2; s.y = cy + s.uy * R * 1.2; s.vx = 60 + 140 * Math.random() + 120 * wind; s.vy = -40 - 80 * Math.random(); }
   blown = seeds.filter(s => s.free).length; }
-function loop(){ MODEV === "warm" ? drawSphere() : drawDand(); sRaf = requestAnimationFrame(loop); }
+function loop(){ MODEV === "warm" ? drawSphere() : MODEV === "candle" ? drawCandle() : drawDand(); sRaf = requestAnimationFrame(loop); }
 function startLoop(){ cancelAnimationFrame(sRaf); lastT = 0; loop(); }
 
 // --- микрофон ---
@@ -1880,22 +1919,68 @@ function stopMic(){ const lvEl = q("obLvl"); if (lvEl) lvEl.hidden = true; cance
 function secTxt(d){ return "<b>" + d.toFixed(1).replace(".", ",") + "</b>секунд выдоха"; }
 function toDand(){
   cancelAnimationFrame(warmRaf); stopMic(); MODEV = "dand"; makeSeeds(); wind = 0; energy = 0; blown = 0;
-  const go = q("obTestGo"); delete go.dataset.warm; go.hidden = false; go.textContent = "Начать"; q("obRes").hidden = true; q("obNext").hidden = true;
+  const go = q("obTestGo"); delete go.dataset.warm; go.hidden = false; go.textContent = "Начать"; q("obRes").hidden = true; q("obNext").hidden = true; q("obCandle").hidden = true; q("obBellyGo").hidden = true;
   q("obTestSay").hidden = false; q("obTestSay").textContent = "А теперь сдуйте одуванчик. Сделайте глубокий вдох — и на выдохе подуйте в микрофон телефона. Держите телефон на расстоянии вытянутой ладони.";
   q("obTestVal").innerHTML = "<b>0 из " + N + "</b>семян"; q("obTestMsg").textContent = ""; startLoop();
 }
 function fadeSay(txt){ const el = q("obTestSay"); el.style.opacity = 0; setTimeout(() => { el.textContent = txt; el.style.opacity = 1; }, 320); }
+function valHtml(d){ const s = d.toFixed(1).replace(".", ",");
+  if (MODEV === "candle") { const p = Math.min(1, energy / CEN); return p >= 1 ? "<b>Погасла</b>выдох " + s + " с" : "<b>Пламя " + Math.round(100 - p * 100) + "%</b>выдох " + s + " с"; }
+  return "<b>" + blown + " из " + N + "</b>семян · " + s + " с"; }
 function finishTest(sec){
-  stopMic(); wind = Math.max(wind, .6); release(); startLoop(); const pct = Math.round(blown / N * 100), s = sec.toFixed(1).replace(".", ",");
-  q("obTestVal").innerHTML = "<b>" + blown + " из " + N + "</b>семян · выдох " + s + " с";
+  stopMic(); windT = Math.max(windT, .6); if (MODEV !== "candle") release(); startLoop(); const s = sec.toFixed(1).replace(".", ",");
+  q("obTestGo").hidden = true; q("obTestMsg").textContent = "";
+  if (MODEV === "candle") { const p = Math.min(1, energy / CEN); q("obTestVal").className = "ob-big"; q("obTestVal").innerHTML = valHtml(sec);
+    if (p >= 1) { fadeSay("Свеча погасла! Сильный ровный выдох — у вас хороший запас дыхания. Вы молодец!");
+      nextT = setTimeout(() => { q("obBellyGo").hidden = false; q("obNext").hidden = false; }, 2500); }
+    else { fadeSay(p >= .5 ? "Пламя сильно качнулось, но устояло. Ещё раз: глубокий вдох и долгий ровный выдох." : "Пламя почти не дрогнуло. Попробуйте ещё раз — ближе к микрофону, ровно и до конца.");
+      const g = q("obTestGo"); nextT = setTimeout(() => { g.hidden = false; g.disabled = false; g.textContent = "Попробовать ещё раз"; g.dataset.retry = "1"; q("obNext").hidden = false; }, 1500); }
+    return; }
+  const pct = Math.round(blown / N * 100);
+  q("obTestVal").className = "ob-big"; q("obTestVal").innerHTML = "<b>" + blown + " из " + N + "</b>семян · выдох " + s + " с";
   const state = pct >= 95 ? "Вы сдули весь одуванчик! Длинный свободный выдох — признак спокойствия и хороших сил."
     : pct >= 60 ? "Большая часть одуванчика улетела. Дыхание ровное и спокойное — у вас хороший внутренний ресурс."
     : pct >= 25 ? "Часть семян улетела. Дыхание сейчас немного сдержанное — так бывает при усталости или напряжении."
     : "Улетело совсем немного. Похоже, сейчас внутри много напряжения — это нормально, с этим можно мягко поработать.";
   fadeSay(state + " Вы молодец, у вас здорово получается!");
-  q("obTestGo").hidden = true; q("obTestMsg").textContent = "";
-  nextT = setTimeout(() => { q("obNext").hidden = false; }, 5000);
+  nextT = setTimeout(() => { q("obCandle").hidden = false; q("obNext").hidden = false; }, 2500);
 }
+// --- свеча ---
+const CEN = 4.5; let smoke = [], outAt = 0;
+function toCandle(){
+  cancelAnimationFrame(warmRaf); stopMic(); MODEV = "candle"; windT = 0; wind = 0; energy = 0; blown = 0; smoke = []; outAt = 0;
+  const g = q("obTestGo"); delete g.dataset.warm; delete g.dataset.retry; g.hidden = false; g.disabled = false; g.textContent = "Начать";
+  ["obRes","obNext","obCandle","obBellyGo"].forEach(id => q(id).hidden = true);
+  q("obTestSay").hidden = false; q("obTestSay").style.opacity = 1; q("obTestSay").textContent = "Теперь задуйте свечу. Сделайте глубокий вдох и подуйте ровно и сильно — так, чтобы пламя погасло.";
+  q("obTestVal").className = "ob-big"; q("obTestVal").innerHTML = "<b>Пламя 100%</b>свеча горит"; q("obTestMsg").textContent = ""; startLoop();
+}
+function drawCandle(){
+  const W = sph.width, cx = W * .5, base = W * .95, top = W * .56, cw = W * .14, now = performance.now();
+  wind += (windT - wind) * .07; windT *= .97;
+  const p = Math.min(1, energy / CEN); blown = Math.round(N * p); const alive = p < 1; if (!alive && !outAt) outAt = now;
+  sx.clearRect(0, 0, W, W);
+  if (alive) { const gl = sx.createRadialGradient(cx, top - W * .1, 4, cx, top - W * .1, W * .42); gl.addColorStop(0, "rgba(255,214,140," + (.42 * (1 - p)) + ")"); gl.addColorStop(1, "rgba(255,214,140,0)"); sx.fillStyle = gl; sx.fillRect(0, 0, W, W); }
+  // тело свечи
+  const bg = sx.createLinearGradient(cx - cw, 0, cx + cw, 0); bg.addColorStop(0, "#e6dcc8"); bg.addColorStop(.45, "#fbf6ea"); bg.addColorStop(1, "#d8ccb3");
+  sx.fillStyle = bg; sx.beginPath(); sx.moveTo(cx - cw, top); sx.lineTo(cx - cw, base); sx.quadraticCurveTo(cx, base + W * .03, cx + cw, base); sx.lineTo(cx + cw, top); sx.closePath(); sx.fill();
+  sx.fillStyle = "#f3ead8"; sx.beginPath(); sx.ellipse(cx, top, cw, W * .028, 0, 0, 7); sx.fill();
+  sx.fillStyle = "rgba(200,180,140,.5)"; sx.beginPath(); sx.ellipse(cx, top, cw * .55, W * .014, 0, 0, 7); sx.fill();
+  // фитиль
+  sx.strokeStyle = "#3a3128"; sx.lineWidth = 4; sx.lineCap = "round"; sx.beginPath(); sx.moveTo(cx, top); sx.quadraticCurveTo(cx + 2, top - W * .02, cx + (alive ? 0 : 4), top - W * .04); sx.stroke();
+  if (alive) {
+    const fl = Math.sin(now / 110) * .05 + Math.sin(now / 47) * .03, H = W * .2 * (1 - .5 * p) * (1 - .3 * wind) * (1 + fl * (1 + 3 * wind)), bend = wind * W * .07 + Math.sin(now / 160) * W * .004 * (1 + 4 * wind), wx = cx, wy = top - W * .035;
+    const tx = wx + bend, ty = wy - H, fw = W * .045 * (1 - .3 * p);
+    const fg = sx.createRadialGradient(wx + bend * .3, wy - H * .25, 2, wx + bend * .5, wy - H * .45, H * .75);
+    fg.addColorStop(0, "rgba(255,255,240,.98)"); fg.addColorStop(.35, "rgba(255,225,130,.95)"); fg.addColorStop(.75, "rgba(245,150,60,.75)"); fg.addColorStop(1, "rgba(230,110,40,0)");
+    sx.fillStyle = fg; sx.beginPath(); sx.moveTo(wx - fw, wy); sx.bezierCurveTo(wx - fw * 1.4, wy - H * .45, tx - fw * .2, ty + H * .25, tx, ty); sx.bezierCurveTo(tx + fw * .2, ty + H * .25, wx + fw * 1.4, wy - H * .45, wx + fw, wy); sx.quadraticCurveTo(wx, wy + fw * .9, wx - fw, wy); sx.fill();
+    sx.fillStyle = "rgba(90,120,200,.35)"; sx.beginPath(); sx.ellipse(wx, wy - fw * .2, fw * .55, fw * .7, 0, 0, 7); sx.fill();
+  } else {
+    if (now - outAt < 5000 && Math.random() < .5) smoke.push({x:cx + 4, y:top - W * .045, vx:(Math.random() - .5) * 10, a:.5, r:3});
+    smoke.forEach(s => { s.y -= .9; s.x += s.vx * .02 + Math.sin(s.y / 18) * .6; s.a *= .985; s.r += .12; sx.fillStyle = "rgba(150,150,150," + s.a * .5 + ")"; sx.beginPath(); sx.arc(s.x, s.y, s.r, 0, 7); sx.fill(); });
+    smoke = smoke.filter(s => s.a > .03);
+  }
+}
+
 async function startMic(){
   q("obTestMsg").textContent = "Разрешите доступ к микрофону…";
   try { ex.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); } catch (e) { return false; }
@@ -1920,8 +2005,8 @@ async function startMic(){
       bar.style.width = Math.min(100, sm / (T * 3) * 100) + "%";
       if (!on) { floor = floor * .995 + Math.min(sm, T) * .005; T = Math.max(floor * 4, MINT);
         if (sm > T) { if (!above) above = now; if (now - above > 220) { on = true; st = above; quiet = 0; } } else above = 0; }
-      if (on) { const f = Math.max(0, Math.min(1, (sm - T) / (T * 6))); wind = Math.max(wind, f); energy += (.35 + f) * dt; const d = (now - st) / 1000;
-        vEl.className = "ob-big"; q("obTestVal").innerHTML = "<b>" + blown + " из " + N + "</b>семян · " + d.toFixed(1).replace(".", ",") + " с";
+      if (on) { const f = Math.max(0, Math.min(1, (sm - T) / (T * 6))); windT = Math.max(windT * .9, f); energy += (.35 + f) * dt; const d = (now - st) / 1000;
+        vEl.className = "ob-big"; q("obTestVal").innerHTML = valHtml(d);
         if (blown >= N) { finishTest(d); return; }
         if (sm < T * .55) { if (!quiet) quiet = now; if (now - quiet > 900) { on = false; above = 0; const dd = (quiet - st) / 1000; if (dd >= 1.5) { finishTest(dd); return; } q("obTestMsg").textContent = "Совсем коротко — попробуйте ещё раз, медленно и до конца."; } } else quiet = 0; }
       else if (!fb && now - t0 > 9000) { fb = true; q("obTestMsg").textContent = "Не слышу выдоха. Подуйте ближе к микрофону — или удерживайте кнопку, пока дуете."; const g = q("obTestGo"); g.hidden = false; g.disabled = false; g.textContent = "Держите, пока дуете"; ex.mode = "hold"; }
@@ -1933,7 +2018,7 @@ async function startMic(){
 let warmRaf = 0;
 function warmUp(){
   show("test"); stopMic(); cancelAnimationFrame(warmRaf); MODEV = "warm"; startLoop();
-  q("obRes").hidden = true; q("obNext").hidden = true;
+  q("obRes").hidden = true; q("obNext").hidden = true; q("obCandle").hidden = true; q("obBellyGo").hidden = true;
   q("obTestSay").hidden = false; q("obTestSay").textContent = "Прежде чем пройти тест, давайте подышим вместе.";
   q("obTestMsg").textContent = "Дышите вместе со сферой, мягко, без усилия.";
   const go = q("obTestGo"); go.hidden = false; go.textContent = "Я готов — к тесту"; go.dataset.warm = "1";
@@ -1946,20 +2031,81 @@ function warmUp(){
 q("obTestBtn").addEventListener("click", () => { warmUp(); lockGo(); });
 q("obNext").addEventListener("click", () => show("routes"));
 const go = q("obTestGo"); let goLock = 0;
-function lockGo(){ goLock = performance.now() + 800; }
+function lockGo(){ goLock = performance.now() + 450; }
 go.addEventListener("click", async () => {
   if (performance.now() < goLock) return;
   if (go.dataset.warm) { lockGo(); toDand(); return; }
+  if (go.dataset.retry) { lockGo(); toCandle(); return; }
   if (ex.mode) return; go.disabled = true; const ok = navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? await startMic() : false; go.disabled = false;
   lockGo();
   if (ok) { ex.mode = "mic"; go.hidden = true; startLoop(); }
   else { ex.mode = "hold"; go.textContent = "Держите кнопку, пока дуете"; q("obTestMsg").textContent = "Этот браузер не дал доступ к микрофону. Пока — удерживайте кнопку на время выдоха."; startLoop(); }
 });
 go.addEventListener("pointerdown", e => { if (ex.mode !== "hold" || performance.now() < goLock) return; e.preventDefault(); ex.holdT = performance.now(); let prev = ex.holdT;
-  const tick = () => { if (!ex.holdT) return; const now = performance.now(), dt = Math.min(.05, (now - prev) / 1000); prev = now; wind = .7; energy += 1.0 * dt; const d = (now - ex.holdT) / 1000;
-    q("obTestVal").innerHTML = "<b>" + blown + " из " + N + "</b>семян · " + d.toFixed(1).replace(".", ",") + " с"; if (blown >= N) { ex.holdT = 0; finishTest(d); return; } ex.raf = requestAnimationFrame(tick); }; tick(); });
+  const tick = () => { if (!ex.holdT) return; const now = performance.now(), dt = Math.min(.05, (now - prev) / 1000); prev = now; windT = .7; energy += 1.0 * dt; const d = (now - ex.holdT) / 1000;
+    q("obTestVal").innerHTML = valHtml(d); if (blown >= N) { ex.holdT = 0; finishTest(d); return; } ex.raf = requestAnimationFrame(tick); }; tick(); });
 const up = e => { if (ex.mode !== "hold" || !ex.holdT) return; e.preventDefault(); const d = (performance.now() - ex.holdT) / 1000; ex.holdT = 0; energy = Math.max(energy, d); if (d >= 1.5) finishTest(d); else q("obTestMsg").textContent = "Совсем коротко — попробуйте ещё раз, медленно и до конца."; };
 go.addEventListener("pointerup", up); go.addEventListener("pointerleave", up);
+
+
+// ---------- Тест «Дыхание животом»: телефон на животе, датчик движения ----------
+q("obCandle").addEventListener("click", () => { if (performance.now() < goLock) return; lockGo(); toCandle(); });
+q("obBellyGo").addEventListener("click", () => { show("belly"); bellyReset(); });
+q("obBNext").addEventListener("click", () => show("routes"));
+OB.querySelectorAll("#ob-belly .ob-av").forEach(i => i.src = ph);
+const bc = q("obBC"), bx = bc.getContext("2d"); const BS = {on:false, t0:0, raf:0, raw:[], f:[], base:null, sm:null, mean:{}, vars:{}, ch:null, n:0, up:false, last:0, rec:false, cdT:0};
+function bellyReset(){ stopBelly(); q("obBVal").className = "ob-big"; q("obBVal").innerHTML = "<b>—</b>вдохов в минуту"; q("obBMsg").textContent = ""; q("obBGo").hidden = false; q("obBGo").textContent = "Начать"; q("obBNext").hidden = true; bDraw(); }
+function onMotion(e){ const g = e.accelerationIncludingGravity; if (g && g.x != null) BS.raw.push({t:performance.now(), x:g.x, y:g.y, z:g.z}); }
+function onOrient(e){ if (e.beta != null) BS.raw.push({t:performance.now(), b:e.beta, g:e.gamma}); }
+function stopBelly(){ BS.on = false; cancelAnimationFrame(BS.raf); window.removeEventListener("devicemotion", onMotion); window.removeEventListener("deviceorientation", onOrient); }
+function vib(p){ try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+function beep(){ try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 660; g.gain.setValueAtTime(.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(.2, c.currentTime + .03); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + .6); o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + .65); setTimeout(() => c.close(), 900); } catch (e) {} }
+function bDraw(){ const W = bc.width, H = bc.height; bx.clearRect(0, 0, W, H);
+  bx.strokeStyle = "rgba(108,128,100,.25)"; bx.lineWidth = 2; bx.beginPath(); bx.moveTo(20, H / 2); bx.lineTo(W - 20, H / 2); bx.stroke();
+  const pts = BS.f.slice(-600); if (pts.length < 2) return; let mx = 1e-6; pts.forEach(p => mx = Math.max(mx, Math.abs(p.v)));
+  const t1 = pts[pts.length - 1].t, span = 15000;
+  bx.strokeStyle = "#5d7455"; bx.lineWidth = 4; bx.lineJoin = "round"; bx.beginPath();
+  pts.forEach((p, i) => { const x = W - 20 - (t1 - p.t) / span * (W - 40), y = H / 2 - p.v / mx * H * .38; i ? bx.lineTo(x, y) : bx.moveTo(x, y); }); bx.stroke(); }
+// выбор оси с наибольшим «дыханием» + фильтр: убираем медленный дрейф и мелкую дрожь
+function bStep(){ const now = performance.now();
+  const add = BS.raw.splice(0); add.forEach(s => { const keys = Object.keys(s).filter(k => k !== "t");
+    keys.forEach(k => { const m = BS.mean[k] == null ? s[k] : BS.mean[k]; BS.mean[k] = m + (s[k] - m) * .01; const d = s[k] - BS.mean[k]; BS.vars[k] = (BS.vars[k] || 0) * .995 + d * d * .005; });
+    if (!BS.ch || (BS.vars[BS.ch] || 0) < Math.max(...keys.map(k => BS.vars[k] || 0)) * .5) BS.ch = keys.reduce((a, k) => (BS.vars[k] || 0) > (BS.vars[a] || 0) ? k : a, keys[0]);
+    if (s[BS.ch] != null) { const d = s[BS.ch] - BS.mean[BS.ch]; BS.sm = BS.sm == null ? d : BS.sm + (d - BS.sm) * .12; BS.f.push({t:s.t, v:BS.sm}); } });
+  if (BS.f.length > 1200) BS.f.splice(0, BS.f.length - 1200);
+  if (BS.rec && BS.f.length > 20) { const win = BS.f.filter(p => p.t > now - 8000), sd = Math.sqrt(win.reduce((a, p) => a + p.v * p.v, 0) / Math.max(1, win.length)), th = sd * .35, v = BS.f[BS.f.length - 1].v;
+    if (sd > 1e-4) { if (!BS.up && v > th && now - BS.last > 1500) { BS.up = true; BS.n++; BS.last = now; } else if (BS.up && v < -th) BS.up = false; } }
+}
+function bTick(){ if (!BS.on) return; const now = performance.now(); bStep(); bDraw();
+  if (!BS.rec) { const left = Math.ceil((BS.cdT - now) / 1000); if (left > 0) { q("obBVal").className = "ob-big cd"; q("obBVal").innerHTML = "<b>" + left + "</b>положите телефон и расслабьтесь"; }
+    else { BS.rec = true; BS.t0 = now; BS.n = 0; BS.up = false; vib(250); beep(); q("obBMsg").textContent = "Дышите животом — спокойно и естественно"; } }
+  else { const el = (now - BS.t0) / 1000, left = Math.max(0, 30 - el);
+    q("obBVal").className = "ob-big"; q("obBVal").innerHTML = "<b>" + BS.n + " " + (BS.n % 10 === 1 && BS.n % 100 !== 11 ? "вдох" : BS.n % 10 >= 2 && BS.n % 10 <= 4 && (BS.n % 100 < 10 || BS.n % 100 >= 20) ? "вдоха" : "вдохов") + "</b>осталось " + Math.ceil(left) + " с";
+    if (left <= 0) { bFinish(); return; } }
+  BS.raf = requestAnimationFrame(bTick); }
+function bFinish(){ stopBelly(); vib([150, 120, 150]); beep();
+  const got = BS.raw.length || BS.f.length > 30, bpm = BS.n * 2;
+  q("obBVal").className = "ob-big"; q("obBVal").innerHTML = got && BS.n >= 2 ? "<b>" + bpm + "</b>вдохов в минуту" : "<b>—</b>вдохов в минуту";
+  const t = !(got && BS.n >= 2) ? "Не удалось уловить движение живота. Проверьте, что телефон лежит на животе, и попробуйте ещё раз."
+    : bpm <= 6 ? "Очень медленное, глубокое дыхание — состояние глубокого покоя."
+    : bpm <= 12 ? "Спокойное ровное дыхание животом. Хороший ритм для отдыха и восстановления."
+    : bpm <= 18 ? "Дыхание немного частое. Попробуйте удлинить выдох — живот будет двигаться мягче."
+    : "Дыхание частое и поверхностное. Так бывает при напряжении — давайте подышим медленнее вместе.";
+  const say = q("obBSay"); say.style.opacity = 0; setTimeout(() => { say.textContent = t + " Это не медицинское измерение — просто подсказка для себя."; say.style.opacity = 1; }, 300);
+  q("obBMsg").textContent = ""; q("obBGo").hidden = false; q("obBGo").textContent = "Ещё раз"; q("obBNext").hidden = false; }
+q("obBGo").addEventListener("click", async () => {
+  if (performance.now() < goLock) return; lockGo();
+  const DM = window.DeviceMotionEvent, DO = window.DeviceOrientationEvent;
+  if (!DM && !DO) { q("obBMsg").textContent = "На этом устройстве нет датчика движения — тест работает на телефоне."; return; }
+  let denied = false; // не обрываем: на Android данные часто идут и без явного «разрешено»
+  try { if (DM && typeof DM.requestPermission === "function") { const r = await DM.requestPermission(); if (r !== "granted") denied = true; } } catch (e) { denied = true; }
+  try { if (DO && typeof DO.requestPermission === "function") await DO.requestPermission(); } catch (e) {}
+  stopBelly(); Object.assign(BS, {on:true, raw:[], f:[], mean:{}, vars:{}, ch:null, sm:null, n:0, up:false, last:0, rec:false, cdT:performance.now() + 5000});
+  window.addEventListener("devicemotion", onMotion); window.addEventListener("deviceorientation", onOrient);
+  q("obBGo").hidden = true; q("obBNext").hidden = true; q("obBMsg").textContent = "Через 5 секунд начнётся — почувствуете вибрацию";
+  setTimeout(() => { if (BS.on && !BS.raw.length && !BS.f.length) { stopBelly(); q("obBGo").hidden = false; q("obBGo").textContent = "Начать"; q("obBVal").className = "ob-big"; q("obBVal").innerHTML = "<b>—</b>вдохов в минуту";
+    q("obBMsg").textContent = denied ? "Нужен доступ к датчику движения — разрешите его в настройках сайта и нажмите «Начать»." : "Датчик не отвечает. Если это компьютер — откройте страницу на телефоне."; } }, 2500);
+  BS.raf = requestAnimationFrame(bTick); });
 
 // ---------- Дыхание по фигурам: Куб Метатрона, квадрат, треугольник ----------
 const fc = q("obFig"), fx = fc.getContext("2d"); let F = null, fRaf = 0;
