@@ -1705,6 +1705,23 @@ input,textarea{-webkit-user-select:text;user-select:text}
 
 
 <style>
+/* ===== v13 ===== */
+/* экран теста: всё постоянной высоты — ничего не прыгает */
+#ob-test{gap:8px!important;overflow-y:auto!important;overscroll-behavior:contain}
+#ob-test > .ob-row{flex:none;height:132px;align-items:center}
+#ob-test #obTestSay{height:124px!important;min-height:0!important;overflow:hidden;font-size:14.5px!important;line-height:1.38}
+#ob-test .ob-stage{flex:none!important;height:min(31svh,270px);min-height:0}
+#ob-test #obTestVal{flex:none}
+#ob-test #obLvl{flex:none;height:6px}
+#ob-test #obTestMsg{flex:none}
+#ob-test #obRes{display:none!important}
+#ob-test .ob-slot{flex:none!important;height:124px!important;min-height:0!important;display:flex;flex-direction:column;justify-content:flex-start;gap:10px}
+#ob-test .ob-slot .ob-btn{flex:none;height:54px;min-height:54px!important}
+#obsh .ob-btn,#obsh .ob-sm{transform:none!important;transition:filter .15s!important;animation:none!important}
+/* значки на кнопках выбора — жемчужные кружки, как в книге */
+#obsh .ob-ic{background:linear-gradient(118deg,rgba(255,255,255,0) 18%,rgba(255,236,244,.55) 34%,rgba(255,255,252,.95) 44%,rgba(226,240,255,.6) 52%,rgba(255,255,255,0) 66%),radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#f4f7ee 0%,#d6e0cb 100%)!important;color:#4f6a46!important;border:0!important;
+ box-shadow:inset 0 0 0 1.3px rgba(92,114,84,.42),inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -2px 3px rgba(70,90,62,.20),0 3px 8px rgba(15,25,12,.35),0 1px 2px rgba(15,25,12,.28)!important}
+#obsh .ob-ic img{width:calc(100% - 6px);height:calc(100% - 6px);border-radius:50%}
 /* ===== v11 ===== */
 /* значки на зелёных плашках «Я рядом» — жемчужные, с тенью */
 .sheet[data-s="5"] .acc .ac.gr>.ach .ic{background:linear-gradient(118deg,rgba(255,255,255,0) 18%,rgba(255,236,244,.55) 34%,rgba(255,255,252,.95) 44%,rgba(226,240,255,.6) 52%,rgba(255,255,255,0) 66%),radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 60%),linear-gradient(180deg,#f4f7ee 0%,#d6e0cb 100%)!important;color:#4f6a46!important;
@@ -1813,17 +1830,21 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <section class="ob-v" id="ob-belly" hidden>
  <div class="ob-row"><img class="ob-av" alt=""><div class="ob-b s" id="obBSay">Дыхание животом. Лягте на спину и положите телефон на живот, чуть ниже пупка. На вдохе живот поднимает телефон, на выдохе опускает. 30 секунд — начало и конец по вибрации.</div></div>
  <svg class="bel-fig" viewBox="0 0 320 132" aria-hidden="true">
-  <line x1="8" y1="104" x2="312" y2="104" stroke="#c7d2bd" stroke-width="2"/>
-  <circle cx="40" cy="80" r="14" fill="#dfe8d6" stroke="#6f8a63" stroke-width="2"/>
-  <path d="M54 84 Q70 70 112 70 L132 70 L132 100 L54 100 Z" fill="#dfe8d6" stroke="#6f8a63" stroke-width="2" stroke-linejoin="round"/>
-  <path class="bel-dia" d="M66 96 Q96 74 128 96" fill="none" stroke="#b4493e" stroke-width="2" stroke-dasharray="4 3"/>
-  <path class="bel-belly" d="M130 100 L130 82 Q167 64 204 82 L204 100 Z" fill="#cfe0c3" stroke="#6f8a63" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M202 100 L202 80 L232 84 L232 100 Z" fill="#dfe8d6" stroke="#6f8a63" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M232 92 L300 94 M232 98 L298 100" stroke="#6f8a63" stroke-width="5" stroke-linecap="round"/>
-  <g class="bel-phone"><rect x="150" y="66" width="34" height="7" rx="2" fill="#3c4a39"/></g>
-  <text class="bel-tin" x="160" y="124" text-anchor="middle" font-size="12" fill="#4f6a46" font-weight="700">Вдох — живот поднимается, диафрагма опускается</text>
-  <text class="bel-tout" x="160" y="124" text-anchor="middle" font-size="12" fill="#4f6a46" font-weight="700">Выдох — живот мягко опускается</text>
-  <text x="100" y="62" text-anchor="middle" font-size="10" fill="#b4493e">диафрагма</text>
+  <line x1="6" y1="108" x2="314" y2="108" stroke="#c7d2bd" stroke-width="2"/>
+  <path d="M14 98 Q14 80 30 78 Q42 78 44 90 L44 104 Q30 108 16 104 Z" fill="#5a4636"/>
+  <circle cx="32" cy="93" r="12" fill="#e8c9a8" stroke="#b89878" stroke-width="1.2"/>
+  <path d="M43 96 L54 95 L54 103 L43 104 Z" fill="#e8c9a8"/>
+  <path d="M52 106 L52 90 Q58 82 76 81 Q100 80 120 86 L120 106 Z" fill="#cfd6c8" stroke="#8a9a80" stroke-width="1.5" stroke-linejoin="round"/>
+  <path class="bel-dia" d="M78 104 Q100 86 122 104" fill="none" stroke="#b4493e" stroke-width="2" stroke-dasharray="4 3"/>
+  <path class="bel-belly" d="M118 106 L118 86 Q148 74 178 88 L178 106 Z" fill="#dfe5d8" stroke="#8a9a80" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M176 106 L176 87 Q196 84 224 90 L290 95 Q298 96 298 101 L298 106 Z" fill="#3c4a39" stroke="#2c3829" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M290 96 L296 84 Q300 82 302 86 L300 104 L292 104 Z" fill="#e8c9a8" stroke="#b89878" stroke-width="1"/>
+  <path d="M58 104 Q110 110 168 104" fill="none" stroke="#e8c9a8" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="172" cy="103" rx="5" ry="3" fill="#e8c9a8"/>
+  <g class="bel-phone"><rect x="133" y="71" width="30" height="7" rx="2" fill="#3c4a39"/><rect x="135" y="72.5" width="26" height="4" rx="1" fill="#6f8a63"/></g>
+  <text class="bel-tin" x="160" y="126" text-anchor="middle" font-size="12" fill="#4f6a46" font-weight="700">Вдох — живот поднимается, диафрагма опускается</text>
+  <text class="bel-tout" x="160" y="126" text-anchor="middle" font-size="12" fill="#4f6a46" font-weight="700">Выдох — живот мягко опускается</text>
+  <text x="100" y="78" text-anchor="middle" font-size="10" fill="#b4493e">диафрагма</text>
  </svg>
  <div class="ob-stage"><canvas id="obBC" width="680" height="360" aria-hidden="true"></canvas></div>
  <div class="ob-big" id="obBVal"><b>—</b>вдохов в минуту</div>
@@ -1931,7 +1952,7 @@ function drawSphere(){
   sx.fillStyle = s2; sx.beginPath(); sx.arc(c, c, r, 0, 7); sx.fill();
 }
 // --- одуванчик: объёмный шар семян (по золотому углу), у каждого — стебелёк и пушистый зонтик ---
-const N = 120; let dEx = 0, dMax = 0, windT = 0, seeds = [], wind = 0, energy = 0, blown = 0, lastT = 0, spin = 0;
+const N = 120; /* v12 */ let cEx = 0, dEx = 0, dMax = 0, windT = 0, seeds = [], wind = 0, energy = 0, blown = 0, lastT = 0, spin = 0;
 function makeSeeds(){ seeds = []; const ga = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), ph = i * ga;
     seeds.push({ux:r * Math.cos(ph), uy:y, uz:r * Math.sin(ph), x:0, y:0, vx:0, vy:0, rot:0, free:false, order:Math.random(), ph:Math.random() * 6}); }
@@ -1993,7 +2014,7 @@ function secTxt(d){ return "<b>" + d.toFixed(1).replace(".", ",") + "</b>сек�
 function toDand(){
   cancelAnimationFrame(warmRaf); stopMic(); MODEV = "dand"; dEx = 0; dMax = 0; makeSeeds(); wind = 0; energy = 0; blown = 0;
   const go = q("obTestGo"); delete go.dataset.warm; go.hidden = false; go.textContent = "Начать"; q("obRes").hidden = true; q("obNext").hidden = true; q("obCandle").hidden = true; q("obBellyGo").hidden = true;
-  q("obTestSay").hidden = false; q("obTestSay").textContent = "Сдуйте одуванчик — все 120 семян. Глубокий вдох — и долго подуйте в микрофон (он внизу телефона). Не получилось сразу — вдохните и подуйте ещё: можно в несколько выдохов.";
+  q("obTestSay").hidden = false; q("obTestSay").textContent = "Сдуйте все 120 семян. Глубокий вдох — и долго дуйте в микрофон внизу телефона. Можно в несколько выдохов.";
   q("obTestVal").innerHTML = "<b>0 из " + N + "</b>семян"; q("obTestMsg").textContent = ""; startLoop();
 }
 function fadeSay(txt){ const el = q("obTestSay"); el.style.opacity = 0; setTimeout(() => { el.textContent = txt; el.style.opacity = 1; }, 320); }
@@ -2004,7 +2025,7 @@ function finishTest(sec){
   stopMic(); windT = Math.max(windT, .6); if (MODEV !== "candle") release(); startLoop(); const s = sec.toFixed(1).replace(".", ",");
   q("obTestGo").hidden = true; q("obTestMsg").textContent = "";
   if (MODEV === "candle") { const p = Math.min(1, energy / CEN); q("obTestVal").className = "ob-big"; q("obTestVal").innerHTML = valHtml(sec);
-    if (p >= 1) { fadeSay("Свеча погасла! Сильный ровный выдох — у вас хороший запас дыхания. Вы молодец!");
+    if (p >= 1) { const n = Math.max(1, cEx), w = n === 1 ? "выдох" : n < 5 ? "выдоха" : "выдохов"; q("obTestVal").innerHTML = "<b>Погасла</b>" + n + " " + w; fadeSay(n === 1 ? "Свеча погасла с одного выдоха! Сильный ровный выдох — у вас хороший запас дыхания. Вы молодец!" : "Свеча погасла за " + n + " " + w + ". Хорошо! С практикой выдох станет сильнее и длиннее. Вы молодец!");
       nextT = setTimeout(() => { q("obBellyGo").hidden = false; q("obNext").hidden = false; }, 2500); }
     else { fadeSay(p >= .5 ? "Пламя сильно качнулось, но устояло. Ещё раз: глубокий вдох и долгий ровный выдох." : "Пламя почти не дрогнуло. Попробуйте ещё раз — ближе к микрофону, ровно и до конца.");
       const g = q("obTestGo"); nextT = setTimeout(() => { g.hidden = false; g.disabled = false; g.textContent = "Попробовать ещё раз"; g.dataset.retry = "1"; q("obNext").hidden = false; }, 1500); }
@@ -2021,7 +2042,7 @@ function finishTest(sec){
 // --- свеча ---
 const CEN = 4.5; let smoke = [], outAt = 0;
 function toCandle(){
-  cancelAnimationFrame(warmRaf); stopMic(); MODEV = "candle"; windT = 0; wind = 0; energy = 0; blown = 0; smoke = []; outAt = 0;
+  cancelAnimationFrame(warmRaf); stopMic(); MODEV = "candle"; cEx = 0; windT = 0; wind = 0; energy = 0; blown = 0; smoke = []; outAt = 0;
   const g = q("obTestGo"); delete g.dataset.warm; delete g.dataset.retry; g.hidden = false; g.disabled = false; g.textContent = "Начать";
   ["obRes","obNext","obCandle","obBellyGo"].forEach(id => q(id).hidden = true);
   q("obTestSay").hidden = false; q("obTestSay").style.opacity = 1; q("obTestSay").textContent = "Теперь задуйте свечу. Сделайте глубокий вдох и подуйте ровно и сильно — так, чтобы пламя погасло.";
@@ -2108,8 +2129,8 @@ async function startMic(){
         if (sm > T) { if (!above) above = now; if (now - above > 220) { on = true; fb = true; st = above; quiet = 0; } } else above = 0; }
       if (on) { const f = Math.max(0, Math.min(1, (sm - T) / (T * 3))); windT = Math.max(windT * .9, f); energy += (.35 + f) * dt; const d = (now - st) / 1000;
         vEl.className = "ob-big"; q("obTestVal").innerHTML = valHtml(d);
-        if (blown >= N) { if (MODEV === "dand") { dEx++; dMax = Math.max(dMax, d); } finishTest(MODEV === "dand" ? dMax : d); return; }
-        if (sm < T * .55) { if (!quiet) quiet = now; if (now - quiet > 900) { on = false; above = 0; const dd = (quiet - st) / 1000; if (MODEV === "dand") { if (dd >= .8) { dEx++; dMax = Math.max(dMax, dd); } if (blown >= N || dEx >= 6) { finishTest(dMax); return; } q("obTestMsg").textContent = dd < .8 ? "Совсем коротко — подуйте медленно и долго." : "Выдох " + dEx + " — хорошо! Осталось " + (N - blown) + " " + semW(N - blown) + ". Вдохните и подуйте ещё."; } else { if (dd >= 1.5) { finishTest(dd); return; } q("obTestMsg").textContent = "Совсем коротко — попробуйте ещё раз, медленно и до конца."; } } } else quiet = 0; }
+        if (blown >= N) { if (MODEV === "dand") { dEx++; dMax = Math.max(dMax, d); } else cEx++; finishTest(MODEV === "dand" ? dMax : d); return; }
+        if (sm < T * .55) { if (!quiet) quiet = now; if (now - quiet > 900) { on = false; above = 0; const dd = (quiet - st) / 1000; if (MODEV === "dand") { if (dd >= .8) { dEx++; dMax = Math.max(dMax, dd); } if (blown >= N || dEx >= 6) { finishTest(dMax); return; } q("obTestMsg").textContent = dd < .8 ? "Совсем коротко — подуйте медленно и долго." : "Выдох " + dEx + " — хорошо! Осталось " + (N - blown) + " " + semW(N - blown) + ". Вдохните и подуйте ещё."; } else { if (dd >= .6) cEx++; if (cEx >= 6) { finishTest(dd); return; } q("obTestMsg").textContent = dd < .6 ? "Совсем коротко — подуйте сильнее и дольше." : "Пламя держится (" + Math.round(100 - Math.min(1, energy / CEN) * 100) + "%) — вдохните и подуйте ещё."; } } } else quiet = 0; }
       else if (!fb && now - t0 > 9000) { fb = true; q("obTestMsg").textContent = ex.ctx && ex.ctx.state !== "running" ? "Микрофон не включился. Нажмите на экран и попробуйте ещё раз." : "Не слышу выдоха. Подуйте ближе к микрофону — он внизу телефона."; }
     }
     ex.raf = requestAnimationFrame(tick); };
