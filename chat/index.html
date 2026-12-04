@@ -2189,7 +2189,7 @@ const INFO = {
 function showInfo(k){ const el = q(k === "belly" ? "obBInfo" : "obInfo"); el.innerHTML = INFO[k]; el.hidden = false; el.scrollTop = 0; if (k !== "belly") q("ob-test").classList.add("ob-showinfo"); }
 function hideInfo(){ q("ob-test").classList.remove("ob-showinfo"); q("obInfo").hidden = true; }
 // --- свеча ---
-const CEN = 1.1; let smoke = [], outAt = 0;
+const CEN = 2.1; let smoke = [], outAt = 0;
 function toCandle(){
   cancelAnimationFrame(warmRaf); stopMic(); hideInfo(); setCap("Подуйте на пламя — ровно и сильно"); MODEV = "candle"; cEx = 0; windT = 0; wind = 0; energy = 0; blown = 0; smoke = []; outAt = 0;
   const g = q("obTestGo"); delete g.dataset.warm; delete g.dataset.retry; g.hidden = false; g.disabled = false; g.textContent = "Начать";
