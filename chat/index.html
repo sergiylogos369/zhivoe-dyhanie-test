@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>Азбука · книга с чатом Цифрового Сергия (проба)</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"></head><body><title>Азбука · книга с чатом Цифрового Сергия (проба)</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -1191,7 +1191,7 @@ document.querySelectorAll("[data-win]").forEach(b=>b.onclick=()=>{$("w-"+b.datas
 document.querySelectorAll(".sheetwin").forEach(w=>{w.querySelector(".x").onclick=()=>w.hidden=true;w.addEventListener("click",e=>{if(e.target===w)w.hidden=true})});
 /* аптечка */
 const STT={anxiety:["Тревога","Когда тревожно, помогает выдох длиннее вдоха: телу легче перейти в режим отдыха."],tension:["Напряжение, стресс","Напряжение держится в плечах и челюсти. Мягкий длинный выдох помогает их отпустить."],mood:["Хочу улучшить состояние","Лёгкое ровное дыхание и движение рук помогают вернуть ощущение пространства."],sleep:["Не могу уснуть","Перед сном важно замедлиться: длинный выдох и тишина готовят тело ко сну."],tired:["Нет сил","Когда нет сил, помогает спокойное носовое дыхание и мягкое раскрытие грудной клетки."],other:["Просто подышать","Начните с простого наблюдения за дыханием."],recover:["Хочу восстановиться","Ровный спокойный ритм помогает вернуться в равновесие."],energy:["Хочу зарядиться энергией","Начнём с ясного лёгкого носового дыхания."],focus:["Хочу сосредоточиться","Ровный счёт помогает собрать внимание."]};
-/* вариант 2: подбор для новых состояний — черновик, ждёт решения Сергия */RX.order.recover=RX.order.recover||["coh66","natural","exhale46","nose"];RX.order.energy=RX.order.energy||["nose","shoulders","natural"];RX.order.focus=RX.order.focus||["box","nose","coh66"];
+/* вариант 2: подбор для новых состояний — черновик, ждёт решения Сергия */RX.order.panic=RX.order.panic||["exhale46","sigh","natural","hum"];RX.order.recover=RX.order.recover||["coh66","natural","exhale46","nose"];RX.order.energy=RX.order.energy||["nose","shoulders","natural"];RX.order.focus=RX.order.focus||["box","nose","coh66"];
 const byId=id=>RX.practices.find(p=>p.id===id);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-st],[data-min],[data-fb],#again,#home,#sfy,#sfn");if(!b)return;
   if(b.dataset.st){stt=b.dataset.st;if(stt==="bad"||stt==="support"){go(5);return}
@@ -1487,8 +1487,8 @@ const IC={breeze:'<g fill="none" stroke="currentColor" stroke-width="1.8" stroke
  target:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
  clock:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 const svg=k=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
-const CATS=[{t:"Хочу успокоиться",ic:"yinyang",it:[["anxiety","Тревога","wave"],["tension","Напряжение","knot"],["mood","Хочу улучшить состояние","smile"]]},
- {t:"Хочу восстановиться",ic:"moon",it:[["sleep","Не могу уснуть","bed"],["tired","Нет сил","bat"],["recover","Хочу восстановиться","leaf"]]},
+const CATS=[{t:"Хочу успокоиться",ic:"yinyang",it:[["anxiety","Тревога","wave"],["panic","Панические атаки","wave"],["tension","Напряжение","knot"],["mood","Хочу улучшить состояние","smile"]]},
+ {t:"Хочу восстановиться",ic:"moon",it:[["sleep","Не могу уснуть","bed"],["tired","Нет сил","bat"],["recover","Нужно восстановление","leaf"]]},
  {t:"Хочу наполниться энергией",ic:"sun",it:[["energy","Хочу зарядиться энергией","sun"],["focus","Хочу сосредоточиться","target"],["minute","Просто подышать","clock"]]},
  {t:"Мне нужна поддержка",ic:"heart",soft:1,note:"Без задержек дыхания и бодрящих техник.",it:[["support","Открыть","heart"]]}];
 $("acc").innerHTML=CATS.map((c,i)=>'<div class="ac'+(c.soft?" soft":"")+'"><button class="ach" aria-expanded="false" aria-controls="acb'+i+'"><span class="ic">'+svg(c.ic)+'</span>'+c.t+'<span class="chev" aria-hidden="true">▾</span></button><div class="acb" id="acb'+i+'"><div><div class="tiles">'
@@ -1890,6 +1890,24 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #ob-belly #obBMsg{height:2.9em;display:flex;align-items:center;justify-content:center;text-align:center}
 #ob-belly .ob-b{font-size:15px;padding:9px 12px}
 </style>
+<style>
+/* ===== правки 04.12 (вечер) ===== */
+/* подпись — только в чате; на тестах и практиках кнопки видны целиком */
+#obsh:not([data-v="chat"]) .ob-foot{display:none!important}
+/* открыта клавиатура: прячем лишнее, строка ввода остаётся видна */
+#obsh.ob-kb #obTestBtn,#obsh.ob-kb .ob-foot,#obsh.ob-kb #obHint:empty{display:none!important}
+/* кнопка теста — как плитки выбора: жемчужный значок + две строки */
+#obsh #obTestBtn{justify-content:flex-start!important;gap:12px;padding:7px 14px 7px 8px!important;min-height:58px;text-align:left}
+#obsh #obTestBtn .ob-ic svg{width:26px;height:26px}
+#obsh .tb-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+#obsh .tb-t b{font-size:16.5px;line-height:1.1}
+#obsh .tb-t small{font:600 12px/1.15 var(--font);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* «Прослушать» на сообщениях */
+#obsh .ob-spk{border:0;background:rgba(108,128,100,.12);color:#4f6a46;width:28px;height:28px;border-radius:50%;font-size:14px;line-height:28px;padding:0;margin:4px 6px 0 0;cursor:pointer;vertical-align:middle}
+#obsh .ob-spk.on{background:#6f8a63;color:#fff}
+#obsh #obTestSay,#obsh #obBSay{position:relative;padding-right:40px!important}
+#obsh .ob-spk.abs{position:absolute;right:6px;bottom:6px;margin:0}
+</style>
 <div id="obsh" hidden role="dialog" aria-label="Начать общение"><div class="ob-app">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="ob-i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -1908,7 +1926,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <button type="submit" class="ob-sm g rnd" id="obSend" aria-label="Отправить" disabled><svg><use href="#ob-i-up"/></svg></button>
  </form>
  <div class="ob-msg" id="obHint"></div>
- <button class="ob-g ob-btn test" id="obTestBtn"><span class="ob-jw"><svg><use href="#ob-i-sph"/></svg></span>Пройти тест</button>
+ <button class="ob-g ob-btn test" id="obTestBtn"><span class="ob-ic tb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 22V13" stroke-width="1.8"/><path d="M12 19c-2-.3-3.4-1.4-4-3" stroke-width="1.5"/><path d="M12 9L18.0 9.0" stroke-width="1.1"/><path d="M12 9L16.2 13.2" stroke-width="1.1"/><path d="M12 9L12.0 15.0" stroke-width="1.1"/><path d="M12 9L7.8 13.2" stroke-width="1.1"/><path d="M12 9L6.0 9.0" stroke-width="1.1"/><path d="M12 9L7.8 4.8" stroke-width="1.1"/><path d="M12 9L12.0 3.0" stroke-width="1.1"/><path d="M12 9L16.2 4.8" stroke-width="1.1"/><circle cx="12" cy="9" r="1.7" fill="currentColor" stroke="none"/><circle cx="19.5" cy="4.5" r=".9" fill="currentColor" stroke="none"/><circle cx="21" cy="8" r=".7" fill="currentColor" stroke="none"/></svg></span><span class="tb-t"><b>Пройти тест дыхания</b><small>одуванчик · свеча · дыхание животом</small></span></button>
 </section>
 
 <section class="ob-v" id="ob-test" hidden>
@@ -1976,7 +1994,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 const q = id => document.getElementById(id);
 const OB = q("obsh"); if (!OB) return;
 const VW = ["chat","test","fig","routes","safety","belly","about"];
-function show(v){ VW.forEach(n => q("ob-"+n).hidden = n !== v); OB.querySelector(".ob-app").scrollTop = 0; if (v !== "test") { stopMic(); cancelAnimationFrame(warmRaf); cancelAnimationFrame(sRaf); } if (v !== "fig") stopFig(); if (v !== "belly" && typeof stopBelly === "function") stopBelly(); }
+function show(v){ OB.dataset.v = v; VW.forEach(n => q("ob-"+n).hidden = n !== v); OB.querySelector(".ob-app").scrollTop = 0; if (v !== "test") { stopMic(); cancelAnimationFrame(warmRaf); cancelAnimationFrame(sRaf); } if (v !== "fig") stopFig(); if (v !== "belly" && typeof stopBelly === "function") stopBelly(); }
 const ph = (document.querySelector(".vid img") || {}).src || "";
 q("obEntryPh").src = ph; OB.querySelectorAll(".ob-av").forEach(i => i.src = ph);
 q("obEntry").addEventListener("click", () => { OB.hidden = false; show("chat"); toEnd(); requestAnimationFrame(() => { try { autoGrow(); } catch (e) {} }); });
@@ -2021,7 +2039,7 @@ function offer(list){ const o = document.createElement("div"); o.className = "ob
   list.forEach(([l, fn, g]) => { const b = document.createElement("button"); b.className = "ob-btn " + (g ? "ob-g" : "ob-p"); b.textContent = l; b.addEventListener("click", fn); o.append(b); }); chat.append(o); prevRow = null; prevMe = null; toEnd(); }
 function newPage(){}
 bub("Здравствуйте! Снова рад вас видеть.", false, true);
-const QUICK = ["Тревожно", "Нет сил", "Не могу уснуть", "Напряжение", "Хочу спокойствия", "Подышать вместе"];
+const QUICK = ["Тревожно", "Панические атаки", "Нет сил", "Не могу уснуть", "Напряжение", "Хочу спокойствия", "Подышать вместе"];
 QUICK.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => send(t)); q("obQuick").append(b); });
 const PRACT = [["Готовы пойти дальше?", () => show("routes"), 1]];
 
@@ -2032,7 +2050,7 @@ function drawSphere(){
   sx.clearRect(0, 0, sph.width, sph.height); sx.save(); sx.translate((sph.width - sph.height) / 2, 0); const W = sph.height, c = W / 2, t = performance.now() / 1000;
   const r = W * (.18 + .17 * lvl);
   const h = sx.createRadialGradient(c, c, r * .7, c, c, r * 1.8); h.addColorStop(0, "rgba(142,168,131," + (.25 + .25 * glow) + ")"); h.addColorStop(1, "rgba(142,168,131,0)");
-  sx.fillStyle = h; sx.beginPath(); sx.arc(c, c, r * 1.8, 0, 7); sx.fill();
+  sx.fillStyle = h; sx.beginPath(); sx.arc(c, c, r * 1.8, 0, 7); sx.fill(); liveSphere(c, r, t, W);
   const g = sx.createRadialGradient(c - r * .35, c - r * .4, r * .08, c, c, r);
   g.addColorStop(0, "#ffffff"); g.addColorStop(.35, "#eef3e8"); g.addColorStop(.75, "#a9bf9c"); g.addColorStop(1, "#5f7a55");
   sx.fillStyle = g; sx.beginPath(); sx.arc(c, c, r, 0, 7); sx.fill();
@@ -2077,24 +2095,24 @@ function flyerFlat(s){ const up = s.rot - Math.PI / 2, bx = s.x - Math.cos(up) *
   sx.strokeStyle = "rgba(118,128,108,.85)"; sx.lineWidth = 1.2; sx.beginPath(); sx.moveTo(bx, by); sx.lineTo(s.x, s.y); sx.stroke();
   sx.fillStyle = "#8a7552"; sx.beginPath(); sx.ellipse(bx, by, 2.1, 4.4, s.rot, 0, 7); sx.fill(); tuft(s.x, s.y, up, 15, .9); }
 function drawDand(){
-  const W = sph.width, H = sph.height, cx = W * DCX, cy = H * DCY, R = H * DR, now = performance.now(), dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
-  spin += dt * (.6 * wind); sx.clearRect(0, 0, W, H); flatBg(W, H);
+  const W = sph.width, H = sph.height, cx0 = W * DCX, cy = H * DCY, R = H * DR, now = performance.now(), brz = breeze(now), cx = cx0 + headSpring(now, wind + brz, R), dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
+  spin += dt * (.6 * wind + .04); sx.clearRect(0, 0, W, H); flatBg(W, H); dandAir(W, H, now, wind + brz);
   sx.fillStyle = "#eef3e8"; sx.beginPath(); sx.arc(cx, cy + R * .25, R * 1.8, 0, 7); sx.fill();
   // луг
   sx.fillStyle = "#d4e4c6"; sx.strokeStyle = "#9bb98a"; sx.lineWidth = 2.5; sx.beginPath(); sx.moveTo(-4, H * .86); sx.bezierCurveTo(W * .3, H * .8, W * .7, H * .9, W + 4, H * .83); sx.lineTo(W + 4, H + 4); sx.lineTo(-4, H + 4); sx.closePath(); sx.fill(); sx.stroke();
   sx.strokeStyle = "#8fb27b"; sx.lineWidth = 2.4; sx.lineCap = "round";
-  [.07, .15, .24, .56, .66, .78, .87, .94].forEach((x, i) => { const bx = W * x, by = H * (.885 + .015 * Math.sin(i * 1.7)), sw = Math.sin(now / 900 + i) * 2 * (1 + 3 * wind);
+  [.07, .15, .24, .56, .66, .78, .87, .94].forEach((x, i) => { const bx = W * x, by = H * (.885 + .015 * Math.sin(i * 1.7)), sw = Math.sin(now / 900 + i) * 2 * (1 + 3 * (wind + brz));
     sx.beginPath(); sx.moveTo(bx, by); sx.quadraticCurveTo(bx - 3 + sw, by - 12, bx - 6 + sw * 1.5, by - 22); sx.moveTo(bx + 4, by); sx.quadraticCurveTo(bx + 6 + sw, by - 10, bx + 10 + sw * 1.5, by - 17); sx.stroke(); });
   // стебель и листья
-  leaf(cx - 3, H * .9, -1); leaf(cx + 3, H * .9, 1);
-  [["#5f7f4f", 9], ["#8db477", 5.5]].forEach(([c, w]) => { sx.strokeStyle = c; sx.lineWidth = w; sx.beginPath(); sx.moveTo(cx, cy + R * .12); sx.quadraticCurveTo(cx + 16, cy + (H * .9 - cy) * .55, cx, H * .9); sx.stroke(); });
+  leaf(cx0 - 3, H * .9, -1); leaf(cx0 + 3, H * .9, 1);
+  [["#5f7f4f", 9], ["#8db477", 5.5]].forEach(([c, w]) => { sx.strokeStyle = c; sx.lineWidth = w; sx.beginPath(); sx.moveTo(cx, cy + R * .12); sx.quadraticCurveTo(cx0 + 16 + (cx - cx0) * .5, cy + (H * .9 - cy) * .55, cx0, H * .9); sx.stroke(); });
   release();
   // пушистый шар: белый круг, тает по мере полёта семян
   const rem = 1 - blown / N;
   if (rem > 0) { sx.fillStyle = "rgba(255,255,255," + (.25 + .7 * rem) + ")"; sx.strokeStyle = "rgba(160,176,156," + (.15 + .6 * rem) + ")"; sx.lineWidth = 2; sx.beginPath(); sx.arc(cx, cy, R * 1.13, 0, 7); sx.fill(); sx.stroke(); }
   const cs = Math.cos(spin), sn = Math.sin(spin);
   const P = seeds.filter(s => !s.free).map(s => { const x = s.ux * cs - s.uz * sn, z = s.ux * sn + s.uz * cs; return {s, x, y:s.uy, z}; }).sort((a, b) => a.z - b.z);
-  P.forEach(({s, x, y, z}) => { const d = (z + 1) / 2, sw = Math.sin(now / 650 + s.ph) * 6 * wind * d, ex2 = cx + x * R + sw, ey = cy + y * R;
+  P.forEach(({s, x, y, z}) => { const d = (z + 1) / 2, sw = Math.sin(now / 650 + s.ph) * 6 * (wind + brz) * d, ex2 = cx + x * R + sw, ey = cy + y * R;
     sx.strokeStyle = "rgba(150,165,145," + (.3 + .5 * d) + ")"; sx.lineWidth = 1.3; sx.beginPath(); sx.moveTo(cx + x * R * .15, cy + y * R * .15); sx.lineTo(ex2, ey); sx.stroke();
     tuft(ex2, ey, Math.atan2(ey - cy, ex2 - cx), R * (.2 + .1 * d), .35 + .55 * d); });
   sx.fillStyle = "#d8c48c"; sx.strokeStyle = "#a28a57"; sx.lineWidth = 2; sx.beginPath(); sx.arc(cx, cy, R * .17, 0, 7); sx.fill(); sx.stroke();
@@ -2171,7 +2189,7 @@ const INFO = {
 function showInfo(k){ const el = q(k === "belly" ? "obBInfo" : "obInfo"); el.innerHTML = INFO[k]; el.hidden = false; el.scrollTop = 0; if (k !== "belly") q("ob-test").classList.add("ob-showinfo"); }
 function hideInfo(){ q("ob-test").classList.remove("ob-showinfo"); q("obInfo").hidden = true; }
 // --- свеча ---
-const CEN = 2.6; let smoke = [], outAt = 0;
+const CEN = 1.1; let smoke = [], outAt = 0;
 function toCandle(){
   cancelAnimationFrame(warmRaf); stopMic(); hideInfo(); setCap("Подуйте на пламя — ровно и сильно"); MODEV = "candle"; cEx = 0; windT = 0; wind = 0; energy = 0; blown = 0; smoke = []; outAt = 0;
   const g = q("obTestGo"); delete g.dataset.warm; delete g.dataset.retry; g.hidden = false; g.disabled = false; g.textContent = "Начать";
@@ -2201,9 +2219,16 @@ function drawCandle(){
   // фитиль
   const wy = wTop - 2; sx.strokeStyle = "#3d3428"; sx.lineWidth = 4; sx.beginPath(); sx.moveTo(cx, wy); sx.quadraticCurveTo(cx + 1, wy - 10, cx + (alive ? 0 : 5), wy - 18); sx.stroke();
   if (alive) {
-    const fk = Math.sin(now / 120) * .05 + Math.sin(now / 53) * .03 * (1 + 4 * wind), Hf = H * .21 * (1 - .4 * p) * (1 - .4 * wind) * (1 + fk), bend = wind * H * .16 + Math.sin(now / 95) * H * .012 * wind, fy = wy - 14, fw = H * .045 * (1 - .2 * p);
-    const tongue = (k, col, out) => { const hh = Hf * k, w = fw * k, tx = cx + bend * k, ty = fy - hh; sx.fillStyle = col; sx.beginPath(); sx.moveTo(cx - w, fy);
-      sx.bezierCurveTo(cx - w * 1.5, fy - hh * .45, tx - w * .25, ty + hh * .3, tx, ty); sx.bezierCurveTo(tx + w * .25, ty + hh * .3, cx + w * 1.5, fy - hh * .45, cx + w, fy); sx.quadraticCurveTo(cx, fy + w * 1.2, cx - w, fy); sx.closePath(); sx.fill();
+    const dt2 = Math.min(.05, (now - (fT || now)) / 1000); fT = now;
+    const nz = Math.sin(now / 170) * .05 + Math.sin(now / 61) * .03 + Math.sin(now / 37) * .015;
+    const tgt = Math.min(1.3, wind * 1.35) + nz * (1 + 4 * wind); fV += ((tgt - fLean) * 70 - fV * 8) * dt2; fLean += fV * dt2;
+    const fk = Math.sin(now / 90) * .06 + Math.sin(now / 41) * .04 * (1 + 3 * wind), sq = Math.min(1, wind);
+    const Hf = H * .22 * (1 - .45 * p) * (1 - .3 * sq) * (1 + fk), fy = wy - 14, fw = H * .046 * (1 - .25 * p) * (1 + .3 * sq), bend = fLean * Hf;
+    const tongue = (k, col, out) => { const hh = Hf * k, w = fw * k, L = fLean * hh, wav = Math.sin(now / 70 + k * 3) * hh * .07 * (.3 + wind);
+      const tx = cx + L * 1.15 + wav, ty = fy - hh * (1 - .3 * Math.min(1, Math.abs(fLean))), mx = cx + L * .45 - wav * .5, my = fy - hh * .5;
+      sx.fillStyle = col; sx.beginPath(); sx.moveTo(cx - w, fy);
+      sx.bezierCurveTo(cx - w * 1.55, fy - hh * .3, mx - w * .95, my, tx, ty); sx.bezierCurveTo(mx + w * .95, my, cx + w * 1.55, fy - hh * .3, cx + w, fy);
+      sx.quadraticCurveTo(cx, fy + w * 1.25, cx - w, fy); sx.closePath(); sx.fill();
       if (out) { sx.strokeStyle = out; sx.lineWidth = 2; sx.stroke(); } };
     tongue(1, "#f59a3c", "#d9772a"); tongue(.72, "#ffc94d"); tongue(.42, "#fff4cf");
     sx.fillStyle = "rgba(110,160,225,.55)"; sx.beginPath(); sx.ellipse(cx, fy + 2, fw * .5, fw * .45, 0, 0, 7); sx.fill();
@@ -2236,7 +2261,7 @@ async function startMic(){
         else { floor = med; T = Math.max(floor * 4, MINT); goShow(); q("obTestMsg").textContent = MODEV === "candle" ? "Подуйте на свечу — сильно и ровно" : "Подуйте на одуванчик — долго и плавно"; t0 = now; } } }
     else {
       bar.style.width = Math.min(100, sm / (T * 3) * 100) + "%";
-      if (!on) { floor = floor * .995 + Math.min(sm, T) * .005; T = Math.max(floor * 4, MINT);
+      if (!on) { windT = Math.max(windT * .92, Math.max(0, Math.min(.45, (sm - floor * 1.6) / (T * 2.2)))); floor = floor * .995 + Math.min(sm, T) * .005; T = Math.max(floor * 4, MINT);
         if (sm > T) { if (!above) above = now; if (now - above > 220) { on = true; fb = true; st = above; quiet = 0; } } else above = 0; }
       if (on) { const f = Math.max(0, Math.min(1, (sm - T) / (T * 3))); windT = Math.max(windT * .9, f); energy += (.35 + f) * dt; const d = (now - st) / 1000;
         vEl.className = "ob-big"; q("obTestVal").innerHTML = valHtml(d);
@@ -2420,6 +2445,55 @@ async function brainAsk(t){ const ctl = new AbortController(), to = setTimeout((
     const res = await r.json(); if (typeof res.left === "number") { BRAIN.left = res.left; brainFoot(); } return res; }
   finally { clearTimeout(to); } }
 let busy = false, lastSent = "", lastSentAt = 0;
+// ===== правки 04.12 (вечер) =====
+// живые сцены: ветерок, «пружина» головки одуванчика, пылинки, лепестки и частицы у сферы, пламя
+let fLean = 0, fV = 0, fT = 0, hdx = 0, hdv = 0, hdT = 0;
+function breeze(now){ return .05 + .045 * Math.sin(now / 2300) + .025 * Math.sin(now / 870 + 1.3); }
+function headSpring(now, w, R){ const dt = Math.min(.05, (now - (hdT || now)) / 1000); hdT = now; const tg = Math.min(1.2, w) * R * .32;
+  hdv += ((tg - hdx) * 30 - hdv * 5) * dt; hdx += hdv * dt; return hdx; }
+const MOTES = Array.from({length:22}, () => ({x:Math.random(), y:.05 + Math.random() * .75, r:1 + Math.random() * 2.2, ph:Math.random() * 6, sp:.008 + Math.random() * .02}));
+function dandAir(W, H, now, w){ const sg = sx.createRadialGradient(W * .82, H * .1, 4, W * .82, H * .1, H * .55);
+  sg.addColorStop(0, "rgba(255,226,150,.45)"); sg.addColorStop(1, "rgba(255,226,150,0)"); sx.fillStyle = sg; sx.fillRect(0, 0, W, H);
+  MOTES.forEach(m => { m.x += (m.sp + w * .05) * .016; if (m.x > 1.05) { m.x = -.05; m.y = .05 + Math.random() * .75; }
+    const yy = (m.y + Math.sin(now / 1700 + m.ph) * .03) * H, al = .25 + .25 * Math.sin(now / 900 + m.ph);
+    sx.fillStyle = "rgba(255,240,200," + al + ")"; sx.beginPath(); sx.arc(m.x * W, yy, m.r, 0, 7); sx.fill(); }); }
+const SPP = Array.from({length:40}, (_, i) => ({a:i * 2.39996, d:Math.random(), sp:.5 + Math.random(), sz:1.2 + Math.random() * 2.3, ph:Math.random() * 6}));
+function liveSphere(c, r, t, W){
+  sx.save(); sx.translate(c, c); sx.rotate(t * .08); sx.lineWidth = 1.6;
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, pr = r * (.62 + .1 * lvl); sx.strokeStyle = "rgba(111,150,95," + (.12 + .22 * lvl) + ")";
+    sx.beginPath(); sx.arc(Math.cos(a) * pr, Math.sin(a) * pr, pr, 0, 7); sx.stroke(); }
+  sx.restore();
+  SPP.forEach(s => { const a = s.a + t * .18 * s.sp, rad = r * (1.12 + (1 - lvl) * .95 * s.d) + Math.sin(t * 1.3 + s.ph) * r * .05;
+    const al = .25 + .45 * (1 - lvl * .6) * (.5 + .5 * Math.sin(t * 2 + s.ph));
+    sx.fillStyle = "rgba(160,205,135," + al + ")"; sx.beginPath(); sx.arc(c + Math.cos(a) * rad, c + Math.sin(a) * rad, s.sz, 0, 7); sx.fill(); }); }
+
+// клавиатура на телефоне: окно чата подстраивается под видимую часть экрана
+(function(){ const ta = q("obMsg"), vv = window.visualViewport;
+  const fit = () => { if (OB.hidden) return; if (vv) { OB.style.top = vv.offsetTop + "px"; OB.style.bottom = "auto"; OB.style.height = vv.height + "px"; }
+    if (document.activeElement === ta) { const ch = q("obChat"); ch.scrollTop = ch.scrollHeight; } };
+  if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+  ta.addEventListener("focus", () => { OB.classList.add("ob-kb"); setTimeout(fit, 60); setTimeout(fit, 350); });
+  ta.addEventListener("blur", () => { setTimeout(() => { if (document.activeElement !== ta) { OB.classList.remove("ob-kb"); fit(); } }, 200); });
+})();
+
+// «Прослушать»: голос браузера (пока не голос Сергия; эталонный голос — позже)
+const TTS = window.speechSynthesis; let spkBtn = null;
+function ruVoice(){ const vs = TTS ? TTS.getVoices().filter(v => /^ru/i.test(v.lang)) : []; return vs.find(v => /google/i.test(v.name)) || vs[0] || null; }
+function speak(text, btn){ if (!TTS) return; const was = spkBtn === btn; TTS.cancel(); if (spkBtn) spkBtn.classList.remove("on"); spkBtn = null; if (was) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/[▶•·]/g, " ")); u.lang = "ru-RU"; u.rate = .95; const v = ruVoice(); if (v) u.voice = v;
+  u.onend = u.onerror = () => { if (spkBtn === btn) { btn.classList.remove("on"); spkBtn = null; } }; spkBtn = btn; btn.classList.add("on"); TTS.speak(u); }
+function spkFor(el, getText, abs){ if (!TTS || !el || el.querySelector(":scope > .ob-spk")) return; const b = document.createElement("button"); b.type = "button";
+  b.className = "ob-spk" + (abs ? " abs" : ""); b.setAttribute("aria-label", "Прослушать"); b.textContent = "🔊";
+  b.addEventListener("click", e => { e.stopPropagation(); speak(getText(), b); }); abs ? el.append(b) : el.insertBefore(b, el.querySelector(".ob-t")); }
+if (TTS) { try { TTS.getVoices(); } catch (e) {}
+  new MutationObserver(() => q("obChat").querySelectorAll(".ob-row.bot:not(.typ) .ob-b.s").forEach(b => { if (b.querySelector(".ob-voice")) return;
+    spkFor(b, () => (b.firstChild && b.firstChild.textContent) || b.textContent); })).observe(q("obChat"), {childList:true, subtree:true});
+  OB.addEventListener("click", e => { const p = e.target.closest('.ob-voice button[aria-label="Прослушать"]'); if (p) { const b = p.closest(".ob-b"); speak(b.firstChild.textContent, p); } });
+  ["obTestSay", "obBSay"].forEach(id => { const el = q(id); const add = () => spkFor(el, () => Array.from(el.childNodes).filter(n => !(n.classList && n.classList.contains("ob-spk"))).map(n => n.textContent).join(" "), true);
+    add(); new MutationObserver(add).observe(el, {childList:true}); });
+  const ab = q("abCard"); new MutationObserver(() => spkFor(ab, () => ab.innerText.replace("🔊", ""), false)).observe(ab, {childList:true});
+  ["obClose"].forEach(id => q(id).addEventListener("click", () => TTS.cancel())); }
+
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function send(t){
   t = (t || "").replace(/\s+/g, " ").trim(); if (!t) return;
