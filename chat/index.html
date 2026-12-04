@@ -2431,6 +2431,7 @@ async function send(t){
   if (BRAIN.on) { try { const res = await brainAsk(t);
     if (res && res.answer) { r = res.answer; bst = res.state; }
     else if (res && res.limit) { r = "На сегодня развёрнутые ответы закончились: их " + BRAIN.limit + " в день. Завтра они снова будут доступны. А пока я рядом и могу подобрать для Вас дыхание."; bst = "limit"; }
+    else if (res && res.error) { r = "Простите, сейчас я не могу ответить подробно: связь с моей базой знаний временно недоступна. Могу предложить подходящее дыхание — нажмите «Готовы пойти дальше?»."; bst = "error"; }
   } catch (e) { r = null; } }
   if (!r && sampler) { try { const res = await sampler([{role:"user", content:SYS + "\n\nНачинаем."}].concat(hist.slice(-12)), {modelTier:"quick", cache:false}); r = (res && res.text || "").trim(); } catch (e) { r = null; } }
   if (!r) { await wait(650 + Math.random() * 500); if (hit) r = hit[1]; else { r = GEN[genI++ % GEN.length]; genN++; } }
