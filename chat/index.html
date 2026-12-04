@@ -2504,7 +2504,7 @@ async function send(t){
   typing(true); let r = null, hit = RULES.find(([re]) => re.test(t)), bst = null, bpr = null;
   if (BRAIN.on) { try { const res = await brainAsk(t);
     if (res && res.answer) { r = res.answer; bst = res.state; bpr = res.practices || []; }
-    else if (res && res.limit) { r = "На сегодня развёрнутые ответы закончились: их " + BRAIN.limit + " в день. Завтра они снова будут доступны. А пока я рядом и могу подобрать для Вас дыхание."; bst = "limit"; }
+    else if (res && res.limit) { r = "На сегодня развёрнутые ответы закончились: их " + BRAIN.limit + " в день. Завтра они снова будут доступны. А пока я рядом и могу подобрать для Вас дыхание. (код устройства: " + CLIENT + ")"; bst = "limit"; }
     else if (res && res.error) { r = "Простите, сейчас я не могу ответить подробно: связь с моей базой знаний временно недоступна. Могу предложить подходящее дыхание — нажмите «Готовы пойти дальше?»."; bst = "error"; }
   } catch (e) { r = null; } }
   if (!r && sampler) { try { const res = await sampler([{role:"user", content:SYS + "\n\nНачинаем."}].concat(hist.slice(-12)), {modelTier:"quick", cache:false}); r = (res && res.text || "").trim(); } catch (e) { r = null; } }
