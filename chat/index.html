@@ -2546,7 +2546,7 @@ const VOICE = {on:false, ok:false, ctx:null, el:null, url:null, btn:null, cur:nu
 try { VOICE.on = localStorage.getItem("dsl_voice") === "1"; } catch (e) {}
 function vtgUpdate(){ const b = q("obVoiceTg"); if (!b) return; b.hidden = !VOICE.ok; b.setAttribute("aria-pressed", VOICE.on ? "true" : "false"); b.querySelector(".vt-st").textContent = VOICE.on ? "вкл" : "выкл"; }
 function vctx(){ if (!VOICE.ctx) { try { VOICE.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } try { VOICE.ctx && VOICE.ctx.resume(); } catch (e) {} return VOICE.ctx; }
-function chainFor(el){ const c = vctx(); if (!c) return false; const src = c.createMediaElementSource(el), f = (t, fr, g, Q) => { const n = c.createBiquadFilter(); n.type = t; n.frequency.value = fr; if (g !== undefined) n.gain.value = g; if (Q) n.Q.value = Q; return n; };
+function chainFor(el){ return false; /* 05.12: эталонный голос без обработки */ const c = vctx(); if (!c) return false; const src = c.createMediaElementSource(el), f = (t, fr, g, Q) => { const n = c.createBiquadFilter(); n.type = t; n.frequency.value = fr; if (g !== undefined) n.gain.value = g; if (Q) n.Q.value = Q; return n; };
   const hp = f("highpass", 70), e1 = f("peaking", 110, 1.2, 1), e2 = f("peaking", 300, -2, 1.2), e3 = f("peaking", 3000, 1.5, 1), hs = f("highshelf", 9000, 2);
   const cp = c.createDynamicsCompressor(); cp.threshold.value = -24; cp.ratio.value = 2.2; cp.attack.value = .012; cp.release.value = .18; cp.knee.value = 6;
   const gn = c.createGain(); gn.gain.value = 1.35; src.connect(hp); hp.connect(e1); e1.connect(e2); e2.connect(e3); e3.connect(hs); hs.connect(cp); cp.connect(gn); gn.connect(c.destination); return true; }
