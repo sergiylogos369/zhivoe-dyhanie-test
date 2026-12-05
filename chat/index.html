@@ -2726,7 +2726,7 @@ function orbVoice(t){
 }
 function dot(g, x, y, r, c, a){ g.globalAlpha = Math.min(1, a); g.fillStyle = c; g.fillRect(x - r, y - r, r * 2, r * 2); }
 // ===== 05.12 вечер-2: два варианта поля (?orb=1 — дышащая мембрана из точек, ?orb=2 — мягкие оболочки) =====
-ORB.mode = (new URLSearchParams(location.search).get("orb") || "1"); ORB.bands = [0, 0, 0, 0, 0];
+ORB.mode = (new URLSearchParams(location.search).get("orb") || "6"); // 05.12: эталон — вариант 6 ORB.bands = [0, 0, 0, 0, 0];
 function orbBands(t){ const B = ORB.bands, sp = TALK.st === "speak";
   if (sp && ORB.an && ORB.fd) { const hz = (ORB.an.context.sampleRate / 2) / ORB.fd.length, ed = [80, 180, 400, 900, 2000, 5000];
     for (let k = 0; k < 5; k++) { let s = 0, n = 0; for (let i = Math.round(ed[k] / hz); i <= Math.round(ed[k + 1] / hz); i++) { s += ORB.fd[i]; n++; } const v = Math.min(1, s / Math.max(1, n) / (150 - k * 18)); B[k] += (v - B[k]) * (v > B[k] ? .4 : .09); } }
