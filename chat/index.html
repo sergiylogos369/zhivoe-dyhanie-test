@@ -2012,13 +2012,11 @@ h2.q1{display:none!important}
 #obsh #ob-test .ob-cap span{background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important;font:600 12.5px var(--font)!important;letter-spacing:.01em;color:#a69a7c!important}
 #obsh #ob-test #obTestVal{margin-top:6px!important}
 /* 05.12: значок теста — кардиограмма, тот же размер и толщина линии, что у остальных значков */
-#obEntryTest .ic svg{width:20px!important;height:20px!important}
-#obEntryTest .ic svg path.ekg{stroke-width:1.7!important}
 /* 05.12: все значки первой страницы — одна жемчужина: одинаковый объём, размер рисунка и толщина линии */
 #obEntryTest .ic{background:linear-gradient(118deg,rgba(255,255,255,0) 18%,rgba(255,236,244,.55) 34%,rgba(255,255,252,.95) 44%,rgba(226,240,255,.6) 52%,rgba(255,255,255,0) 66%),radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.85) 0%,rgba(255,255,255,0) 60%),linear-gradient(#eef3e6 0%,#d3dec8 100%)!important;box-shadow:inset 0 0 0 1.3px rgba(92,114,84,.42),inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -2px 3px rgba(70,90,62,.2),0 3px 7px rgba(52,66,48,.26),0 1px 2px rgba(52,66,48,.2)!important}
 #obEntry .ob-emic,.sheet[data-s="1"] .ac.soft>.ach .ic{background:linear-gradient(118deg,rgba(255,255,255,0) 18%,rgba(255,236,244,.5) 34%,rgba(255,255,255,1) 44%,rgba(226,240,255,.55) 52%,rgba(255,255,255,0) 66%),radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.9) 0%,rgba(255,255,255,0) 60%),linear-gradient(#ffffff 0%,#e3eadb 100%)!important;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.7),inset 0 -2px 3px rgba(70,90,62,.18),0 3px 7px rgba(30,45,28,.3),0 1px 2px rgba(30,45,28,.22)!important}
-.sheet[data-s="1"] .ach .ic svg,#obEntryTest .ic svg,#obEntry .ob-emic svg{width:21px!important;height:21px!important}
-.sheet[data-s="1"] .ach .ic svg :is(path,circle,line,polyline,ellipse),#obEntryTest .ic svg path,#obEntry .ob-emic svg :is(path,circle,line,rect){stroke-width:1.9px!important}
+#obEntryTest .ic svg{width:27px!important;height:27px!important}
+#obEntryTest .ic svg :is(path,circle){stroke-width:1.75!important}
 </style>
 <div id="obsh" hidden role="dialog" aria-label="Начать общение"><div class="ob-app">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2167,21 +2165,22 @@ const PRACT = [["Готовы пойти дальше?", () => show("routes"), 1
 // ---------- Разминка со сферой и тест «Одуванчик» ----------
 const sph = q("obSph"), sx = sph.getContext("2d"); let lvl = 0, glow = 0, sRaf = 0, MODEV = "warm";
 // --- сфера разминки ---
-function drawTorusG(){ // зелёный тор практики: точечные круги по кольцу, дышит вместе с человеком
+function drawTorusG(){ // зелёный тор практики: круги по кольцу чёткими линиями, на вдохе касается внешнего круга
   const W = sph.width, H = sph.height, cx = W / 2, cy = H / 2, t = performance.now() / 1000, L = lvl, TAU = Math.PI * 2;
   sx.clearRect(0, 0, W, H); flatBg(W, H);
-  const Rc = H * (.115 + .085 * L), r2 = Rc * (.78 + .2 * L), Rmax = Rc + r2;
-  const h = sx.createRadialGradient(cx, cy, Rc * .2, cx, cy, Rmax * 1.35); h.addColorStop(0, "rgba(150,196,128," + (.16 + .22 * L) + ")"); h.addColorStop(.6, "rgba(150,196,128," + (.07 + .1 * L) + ")"); h.addColorStop(1, "rgba(150,196,128,0)");
-  sx.fillStyle = h; sx.beginPath(); sx.arc(cx, cy, Rmax * 1.35, 0, TAU); sx.fill();
-  sx.fillStyle = "rgba(111,150,95,.22)"; for (let i = 0; i < 120; i++) { const a = i / 120 * TAU - t * .03; sx.beginPath(); sx.arc(cx + Math.cos(a) * H * .45, cy + Math.sin(a) * H * .45, 1.1, 0, TAU); sx.fill(); }
-  const ring = (n, Rr, rr, m, rot, c1, c2, al, ds) => { for (let i = 0; i < n; i++) { const a = i / n * TAU + rot, ox = cx + Math.cos(a) * Rr, oy = cy + Math.sin(a) * Rr, k = (Math.sin(a * 2 + t * .7) + 1) / 2;
-      sx.fillStyle = "rgba(" + c1.map((v, j) => Math.round(v + (c2[j] - v) * k)).join(",") + "," + al + ")"; sx.beginPath();
-      for (let j = 0; j < m; j++) { const b = j / m * TAU + rot * 2, px = ox + Math.cos(b) * rr, py = oy + Math.sin(b) * rr, d = ds * (.75 + .5 * (Math.sin(b - a) + 1) / 2); sx.moveTo(px + d, py); sx.arc(px, py, d, 0, TAU); }
-      sx.fill(); } };
-  ring(36, Rc, r2, 60, t * .05, [62, 112, 60], [132, 186, 104], (.58 + .34 * L).toFixed(3), 1.25 + .85 * L);
-  ring(24, Rc * .62, Rc * .42, 40, -t * .07, [79, 134, 72], [170, 205, 120], (.48 + .32 * L).toFixed(3), 1.05 + .6 * L);
-  ring(12, Rc * .22, Rc * .2, 24, t * .09, [190, 170, 90], [120, 170, 96], (.5 + .3 * L).toFixed(3), .8 + .4 * L);
-  sx.save(); sx.shadowColor = "rgba(160,210,120,.9)"; sx.shadowBlur = 10 + 14 * L; sx.fillStyle = "#cdb76a"; sx.beginPath(); sx.arc(cx, cy, 3 + 2 * L, 0, TAU); sx.fill(); sx.restore();
+  const RO = H * .455, E = RO * (.56 + .44 * L) - 1.5, d = E * .535, r = E * .465;
+  const h = sx.createRadialGradient(cx, cy, E * .1, cx, cy, RO * 1.08); h.addColorStop(0, "rgba(150,196,128," + (.1 + .2 * L) + ")"); h.addColorStop(.7, "rgba(150,196,128," + (.05 + .1 * L) + ")"); h.addColorStop(1, "rgba(150,196,128,0)");
+  sx.fillStyle = h; sx.beginPath(); sx.arc(cx, cy, RO * 1.08, 0, TAU); sx.fill();
+  sx.lineWidth = 1.6; sx.strokeStyle = "rgba(79,122,70," + (.45 + .4 * L) + ")"; sx.beginPath(); sx.arc(cx, cy, RO, 0, TAU); sx.stroke();
+  sx.lineWidth = .8; sx.strokeStyle = "rgba(79,122,70,.25)"; sx.beginPath(); sx.arc(cx, cy, RO + 5, 0, TAU); sx.stroke();
+  if (L > .9) { sx.save(); sx.shadowColor = "rgba(140,200,110,.9)"; sx.shadowBlur = 16 * (L - .9) * 10; sx.lineWidth = 2.2; sx.strokeStyle = "rgba(111,160,90," + ((L - .9) * 8) + ")"; sx.beginPath(); sx.arc(cx, cy, RO, 0, TAU); sx.stroke(); sx.restore(); }
+  const tor = (n, dd, rr, rot, col, al, lw) => { sx.lineWidth = lw; for (let i = 0; i < n; i++) { const a = i / n * TAU + rot, k = (Math.sin(a * 2 + t * .6) + 1) / 2;
+      sx.strokeStyle = "rgba(" + col[0].map((v, j) => Math.round(v + (col[1][j] - v) * k)).join(",") + "," + al + ")"; sx.beginPath(); sx.arc(cx + Math.cos(a) * dd, cy + Math.sin(a) * dd, rr, 0, TAU); sx.stroke(); } };
+  tor(36, d, r, t * .04, [[52, 98, 52], [104, 158, 86]], (.62 + .3 * L).toFixed(3), 1.05);
+  tor(24, d * .5, r * .5, -t * .06, [[92, 146, 80], [150, 196, 112]], (.5 + .3 * L).toFixed(3), .9);
+  const hole = Math.max(3, d - r); sx.lineWidth = 1.3; sx.strokeStyle = "rgba(62,110,60,.8)"; sx.beginPath(); sx.arc(cx, cy, hole * 1.9, 0, TAU); sx.stroke(); sx.beginPath(); sx.arc(cx, cy, hole * 1.2, 0, TAU); sx.stroke();
+  sx.fillStyle = "#fbfaf6"; sx.beginPath(); sx.arc(cx, cy, hole * 1.2 - .7, 0, TAU); sx.fill();
+  sx.save(); sx.shadowColor = "rgba(160,210,120,.9)"; sx.shadowBlur = 8 + 12 * L; sx.fillStyle = "#c9b464"; sx.beginPath(); sx.arc(cx, cy, 2.2 + 1.5 * L, 0, TAU); sx.fill(); sx.restore();
 }
 function drawSphere(){ return drawTorusG(); }
 function drawSphere0(){
@@ -2755,7 +2754,8 @@ function orbVoice(t){
 }
 function dot(g, x, y, r, c, a){ g.globalAlpha = Math.min(1, a); g.fillStyle = c; g.fillRect(x - r, y - r, r * 2, r * 2); }
 // ===== 05.12 вечер-2: два варианта поля (?orb=1 — дышащая мембрана из точек, ?orb=2 — мягкие оболочки) =====
-ORB.mode = (new URLSearchParams(location.search).get("orb") || "6"); // 05.12: эталон — вариант 6 ORB.bands = [0, 0, 0, 0, 0];
+ORB.mode = (new URLSearchParams(location.search).get("orb") || "6"); // 05.12: эталон — вариант 6
+ORB.bands = [0, 0, 0, 0, 0];
 function orbBands(t){ const B = ORB.bands, sp = TALK.st === "speak";
   if (sp && ORB.an && ORB.fd) { const hz = (ORB.an.context.sampleRate / 2) / ORB.fd.length, ed = [80, 180, 400, 900, 2000, 5000];
     for (let k = 0; k < 5; k++) { let s = 0, n = 0; for (let i = Math.round(ed[k] / hz); i <= Math.round(ed[k + 1] / hz); i++) { s += ORB.fd[i]; n++; } const v = Math.min(1, s / Math.max(1, n) / (150 - k * 18)); B[k] += (v - B[k]) * (v > B[k] ? .4 : .09); } }
@@ -2974,6 +2974,14 @@ window.__TALK = TALK; window.__tkAsk = tkAsk;
 function voiceOnOpen(){ VOICE.on = true; try { localStorage.setItem("dsl_voice", "1"); } catch (e) {} vctx(); vtgUpdate(); }
 VOICE.on = true; vtgUpdate();
 q("obEntry").addEventListener("click", voiceOnOpen);
+
+/* 05.12: варианты значка «Пройти тест дыхания» — &ic=1..4 */
+(function(){ const v = new URLSearchParams(location.search).get("ic") || "1", S = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">', I = {
+  "1": S + '<path d="M12 3.5v7.5M12 11c-.8 1-1.7 1.6-2.6 1.8M12 11c.8 1 1.7 1.6 2.6 1.8"/><path d="M9.6 7.2C7 6.8 4.3 10.4 4.3 15.2c0 2.8 1 4.3 2.6 4.3 1.9 0 3.1-1.3 3.1-3.7V9.4"/><path d="M14.4 7.2c2.6-.4 5.3 3.2 5.3 8 0 2.8-1 4.3-2.6 4.3-1.9 0-3.1-1.3-3.1-3.7V9.4"/></svg>',
+  "2": S + '<path d="M3 8.5h9.5a2.8 2.8 0 1 0-2.8-2.8"/><path d="M3 12.5h14a3 3 0 1 1-3 3"/><path d="M3 16.5h6"/></svg>',
+  "3": S + '<circle cx="12" cy="13.6" r="7.4"/><path d="M10 3.2h4M12 3.2v3"/><path d="M7.6 13.6c.9-1.7 1.9-1.7 2.8 0s1.9 1.7 2.8 0 1.9-1.7 2.8 0"/></svg>',
+  "4": S + '<path d="M2.8 17.8h3l1.6-2.8 1.9 4.4 2.9-10 2 5.6 1.6-2.9h1.6L21 6.2"/><path d="M17.4 6.2H21v3.6"/></svg>' };
+  const el = document.querySelector("#obEntryTest .ic"); if (el && I[v]) el.innerHTML = I[v]; })();
 
 window.__SVF = {"Здравствуйте! Рад вас видеть. Давайте сначала определим, что вам сейчас нужно. Выберите своё состояние, и я помогу подобрать подходящую практику.": "voice/s_df8417cba8.mp3", "Вот несколько вариантов. Нажмите на практику, чтобы прочитать о ней, и выберите ту, что вам ближе.": "voice/s_770ac3a090.mp3", "Вы завершили практику. Побудьте немного в этом состоянии и обратите внимание на свои ощущения. Вы нашли время для себя. Это уже шаг к равновесию. Как вы сейчас?": "voice/s_98d940b6c9.mp3", "Здесь будет короткая медитативная саморегуляция голосом Сергия. Устройтесь удобно, ничего не нужно делать — просто слушайте и дышите.": "voice/s_ded9968c99.mp3", "Хорошо. Давайте начнём спокойно. Я предложу вам несколько вариантов, а вы выберите тот, который вам сейчас подходит. Какое время вы готовы уделить себе?": "voice/s_e04b7dafb4.mp3", "Хорошо, что вы это заметили. Давайте вместе немного замедлимся. Какое время вы готовы уделить себе?": "voice/s_e8401c0be3.mp3", "Давайте добавим ясности и бодрости. Какое время вы готовы уделить себе?": "voice/s_568b71d2f1.mp3", "Соберём внимание. Это займёт совсем немного времени. Какое время вы готовы уделить себе?": "voice/s_10410f8eac.mp3", "Хорошо, просто подышим вместе. Время выбираете вы. Какое время вы готовы уделить себе?": "voice/s_303c1c12b4.mp3", "Хорошее желание. Давайте добавим немного лёгкости. Какое время вы готовы уделить себе?": "voice/s_1074f00b29.mp3", "Хорошо. Вернёмся в равновесие шаг за шагом. Какое время вы готовы уделить себе?": "voice/s_8633835f1f.mp3", "Давайте мягко подготовим тело ко сну. Какое время вы готовы уделить себе?": "voice/s_40948e5f9e.mp3", "Понимаю. Сейчас поможем телу немного отпустить напряжение. Какое время вы готовы уделить себе?": "voice/s_6c41b37bb4.mp3", "Бережём силы. Начнём спокойно, без усилия. Какое время вы готовы уделить себе?": "voice/s_ccecfd36d3.mp3"};
 
