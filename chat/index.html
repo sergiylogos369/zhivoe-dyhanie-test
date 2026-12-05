@@ -2633,7 +2633,7 @@ function voiceAudio(text){ return new Promise(async res => { stopVoice(); const 
   } catch (e) { res(false); } }); }
 function browserSay(text){ return new Promise(res => { if (!TTS) return res(); const u = new SpeechSynthesisUtterance(text.replace(/[▶•·]/g, " ")); u.lang = "ru-RU"; u.rate = .95; const v = ruVoice(); if (v) u.voice = v; u.onend = u.onerror = () => res(); TTS.cancel(); TTS.speak(u); }); }
 async function tkAnswer(ans, prs, st){
-  if (!TALK.on) return; q("tkTx").textContent = ans; q("tkTx").scrollTop = q("tkTx").scrollHeight; tkBtns(prs); const my = ++TALK.my; tkSet("speak", "Говорю… коснитесь шара, чтобы перебить");
+  if (!TALK.on) return; q("tkTx").textContent = ans; const tx = q("tkTx"); tx.scrollTop = tx.scrollHeight; requestAnimationFrame(() => { tx.scrollTop = tx.scrollHeight; }); if (prs && prs.length) tkBtns(prs); else if (/кнопк/i.test(ans)) { tkBtns([]); const x = document.createElement("button"); x.type = "button"; x.className = "ob-btn ob-g"; x.textContent = "▶ Подобрать практику"; x.addEventListener("click", () => { endTalk(); show("routes"); }); q("tkAct").append(x); } else tkBtns([]); const my = ++TALK.my; tkSet("speak", "Говорю… коснитесь шара, чтобы перебить");
   let ok = false; if (VOICE.ok && st !== "limit" && st !== "error") ok = await voiceAudio(ans);
   if (!ok && TALK.on && my === TALK.my) { if (VOICE.ok && st !== "limit" && st !== "error") q("tkSt").textContent = "Голос Сергия недоступен — читает голос браузера"; await browserSay(ans); }
   if (TALK.on && my === TALK.my && TALK.st === "speak") tkListen();
