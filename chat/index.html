@@ -1936,7 +1936,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* экран голосового разговора */
 #ob-talk{align-items:center;text-align:center;gap:12px;padding-top:4px}
 #ob-talk .tk-top{font:700 14px var(--font);color:#6e7868;letter-spacing:.02em}
-#ob-talk .tk-orb{flex:none;width:min(62vw,250px,31vh);aspect-ratio:1;margin:0 auto;flex:none;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;background:none}
+#ob-talk .tk-orb{flex:none;width:min(70vw,280px,34vh);aspect-ratio:1;margin:0 auto;flex:none;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;background:none}
 #ob-talk .tk-orb canvas{position:absolute;inset:0;width:100%;height:100%}
 #ob-talk .tk-st{font:700 19px/1.2 var(--font);color:#3c4a39;min-height:1.3em}
 #ob-talk .tk-tx{flex:1 1 auto;min-height:0;overflow-y:auto;width:100%;font-size:15.5px;line-height:1.42;color:#4a5846;padding:26px 6px 4px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%);scrollbar-width:none}
@@ -1956,7 +1956,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
 @media (max-height:620px){#ob-talk .tk-top{display:none}#ob-talk{gap:6px}}
 
 /* 05.12 ночь: поле, тор, кнопки */
-#ob-talk .tk-field{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:0;pointer-events:none}
 #ob-talk > :not(.tk-field){position:relative;z-index:1}
 #obsh[data-v="talk"] .ob-top{position:relative;z-index:2}
 #ob-talk .tk-act{max-height:min(112px,17vh);overflow-y:auto;flex:none}
@@ -1971,6 +1970,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .ob-etest{background:#fbf8f1!important;color:#3c4a39!important;border:1px solid rgba(108,128,100,.35)!important;box-shadow:0 2px 8px rgba(60,74,57,.08)!important}
 .ob-etest .ob-eic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#e6eedf;color:#4f6a46;flex:none}
 .ob-etest .ob-eic svg{width:22px;height:22px}
+
+#obsh .ob-vtg .vt-ic{display:inline-grid;place-items:center;opacity:1}
 </style>
 <div id="obsh" hidden role="dialog" aria-label="Начать общение"><div class="ob-app">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1978,7 +1979,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
  <symbol id="ob-i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="ob-i-sph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="8" ry="3.2" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".7"/><ellipse cx="12" cy="12" rx="3.2" ry="8" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".7"/></symbol>
 </svg>
-<div class="ob-top"><button type="button" class="ob-vtg" id="obVoiceTg" hidden aria-pressed="false" title="Озвучка ответов синтезированным голосом Сергия Логоса"><span class="vt-ic">🔊</span><span class="vt-tx">Голос Сергия</span><span class="vt-st">выкл</span></button><button class="ob-sm" id="obClose" aria-label="Закрыть">×</button></div>
+<div class="ob-top"><button type="button" class="ob-vtg" id="obVoiceTg" hidden aria-pressed="false" title="Озвучка ответов синтезированным голосом Сергия Логоса"><span class="vt-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11"/></svg></span><span class="vt-tx">Голос Сергия Логоса</span><span class="vt-st">выкл</span></button><button class="ob-sm" id="obClose" aria-label="Закрыть">×</button></div>
 
 <section class="ob-v" id="ob-chat">
  <div class="ob-chat" id="obChat" aria-live="polite"></div>
@@ -2033,7 +2034,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </section>
 
 <section class="ob-v" id="ob-talk" hidden>
- <canvas class="tk-field" id="tkField" aria-hidden="true"></canvas>
  <div class="tk-top">Голосовой разговор</div>
  <div class="tk-orb" id="tkOrb" data-s="idle" role="button" aria-label="Коснитесь, чтобы заговорить или перебить"><canvas id="tkCv"></canvas></div>
  <div class="tk-st" id="tkSt">Слушаю вас…</div>
@@ -2112,7 +2112,7 @@ function typing(on){ const old = chat.querySelector(".ob-row.typ");
 function offer(list){ const o = document.createElement("div"); o.className = "ob-offer";
   list.forEach(([l, fn, g]) => { const b = document.createElement("button"); b.className = "ob-btn " + (g ? "ob-g" : "ob-p"); b.textContent = l; b.addEventListener("click", fn); o.append(b); }); chat.append(o); prevRow = null; prevMe = null; toEnd(); }
 function newPage(){}
-bub("Здравствуйте! Снова рад вас видеть.", false, true);
+
 const QUICK = ["Тревожно", "Панические атаки", "Нет сил", "Не могу уснуть", "Напряжение", "Хочу спокойствия", "Подышать вместе"];
 QUICK.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.addEventListener("click", () => send(t)); q("obQuick").append(b); });
 const PRACT = [["Готовы пойти дальше?", () => show("routes"), 1]];
@@ -2648,7 +2648,7 @@ q("tkEnd").addEventListener("click", () => endTalk());
 // ===== Сфера: зелёное кольцо из точек, всегда в движении, дышит от голоса =====
 const ORB = {an:null, data:null, raf:0, lvl:0, t0:0, seed:[], kick:0, breath:0, field:null};
 for (let i = 0; i < 132; i++) ORB.seed.push(Math.random() * 6.283);
-function orbHook(el){ ORB.an = null; try { const c = vctx(); if (!c) return; const src = c.createMediaElementSource(el), an = c.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = .55; src.connect(an); an.connect(c.destination); ORB.an = an; ORB.data = new Uint8Array(an.fftSize); } catch (e) { ORB.an = null; } }
+function orbHook(el){ ORB.an = null; ORB.fd = null; try { const c = vctx(); if (!c || c.state !== "running") return; /* звук идёт напрямую, если аудиоконтекст не запущен */ const src = c.createMediaElementSource(el), an = c.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = .55; src.connect(an); an.connect(c.destination); ORB.an = an; ORB.data = new Uint8Array(an.fftSize); } catch (e) { ORB.an = null; } }
 function orbTarget(t){
   if (TALK.st === "speak") { if (ORB.an) { ORB.an.getByteTimeDomainData(ORB.data); let s = 0; for (let i = 0; i < ORB.data.length; i++) { const v = (ORB.data[i] - 128) / 128; s += v * v; } return Math.min(1, Math.sqrt(s / ORB.data.length) * 5.5); }
     return .38 + .3 * Math.abs(Math.sin(t * 5.1) * Math.sin(t * 2.3)); }
@@ -2661,38 +2661,42 @@ function orbFrame(ts){
   ORB.raf = requestAnimationFrame(orbFrame);
   const cv = q("tkCv"), w0 = cv.clientWidth; if (!w0) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(w0 * dpr); if (cv.width !== W) { cv.width = W; cv.height = W; }
-  if (!(ORB.fa = (ORB.fa || 0) + 1) || ORB.fa % 30 === 1) fieldAlign();
   const g = cv.getContext("2d"), t = (ts - ORB.t0) / 1000;
   const tg = orbTarget(t) + ORB.kick; ORB.kick *= .93; ORB.lvl += (tg - ORB.lvl) * (tg > ORB.lvl ? .45 : .1);
   const L = Math.min(1.2, ORB.lvl), br = ORB.breath = tkBreath(t), C = W / 2;
-  const Ro = W * .48 * (.88 + .1 * br + .04 * L), ri = W * .03, K = 30, N = 96;
-  const tw = 1.5 + .7 * br + .5 * L, om = t * (.35 + .5 * L);
+  // «микшер»: частоты голоса по кругу (если есть звук Сергия), иначе — мягкая волна
+  const NB = 120; if (!ORB.bins) ORB.bins = new Float32Array(NB);
+  let fq = null; if (TALK.st === "speak" && ORB.an) { if (!ORB.fd) ORB.fd = new Uint8Array(ORB.an.frequencyBinCount); ORB.an.getByteFrequencyData(ORB.fd); fq = ORB.fd; }
+  for (let i = 0; i < NB; i++) { const m = i < NB / 2 ? i : NB - 1 - i;
+    let v = fq ? fq[2 + Math.floor(m / (NB / 2) * 64)] / 255 : (.5 + .5 * Math.sin(i * .9 + t * 3.1)) * (.5 + .5 * Math.sin(i * .37 - t * 1.7)) * L;
+    ORB.bins[i] += (v - ORB.bins[i]) * (v > ORB.bins[i] ? .5 : .12); }
   g.clearRect(0, 0, W, W);
+  // маленький тор: точки по кольцам, два закрученных рукава; дышит и раскрывается от звука
+  const Rt = W * (.2 + .045 * br + .09 * L), ri = W * .018, K = 18, N = 64, tw = 1.6 + .6 * br + .4 * L, om = t * (.4 + .6 * L);
   for (let k = 1; k <= K; k++) {
-    const f = k / K, r = ri + (Ro - ri) * Math.pow(f, 1.12), lr = Math.log(r / ri);
-    const env = Math.sin(Math.PI * Math.min(1, f * 1.08)) ** .7;
+    const f = k / K, r = ri + (Rt - ri) * Math.pow(f, 1.1), lr = Math.log(r / ri), env = Math.sin(Math.PI * Math.min(1, f * 1.05)) ** .6;
     for (let i = 0; i < N; i++) {
-      const th = i / N * 6.2832 + (k % 2) * (3.1416 / N);
-      const sw = (1 + Math.cos(2 * (th - tw * lr + om))) / 2, b = Math.pow(sw, 2.6) * env;
-      const rad = W * (.0016 + .0042 * f) * (.45 + .75 * b + .25 * L * b);
-      const x = C + Math.cos(th) * r, y = C + Math.sin(th) * r;
-      g.fillStyle = "rgba(" + Math.round(150 - 110 * b) + "," + Math.round(185 - 70 * b) + "," + Math.round(140 - 85 * b) + "," + (.28 + .72 * b).toFixed(2) + ")";
-      g.beginPath(); g.arc(x, y, rad, 0, 6.2832); g.fill();
+      const th = i / N * 6.2832 + (k % 2) * (3.1416 / N), b = Math.pow((1 + Math.cos(2 * (th - tw * lr + om))) / 2, 2.4) * env;
+      g.fillStyle = "rgba(" + Math.round(140 - 100 * b) + "," + Math.round(178 - 66 * b) + "," + Math.round(132 - 80 * b) + "," + (.3 + .7 * b).toFixed(2) + ")";
+      g.beginPath(); g.arc(C + Math.cos(th) * r, C + Math.sin(th) * r, W * (.0014 + .0036 * f) * (.5 + .8 * b), 0, 6.2832); g.fill();
     }
   }
+  // аура: короткие лучи из точек вокруг тора — длина по частотам голоса
+  const ra = Rt * 1.1, st = W * .0098;
+  for (let i = 0; i < NB; i++) {
+    const th = i / NB * 6.2832 - 1.5708 + t * .05, len = W * (.03 + .012 * br) + W * .12 * ORB.bins[i] * (.75 + .25 * Math.sin(i * 2.3)), n = Math.max(1, Math.round(len / st)), ca = Math.cos(th), sa = Math.sin(th);
+    for (let j = 0; j < n; j++) { const f = j / n, r = ra + j * st;
+      g.fillStyle = "rgba(" + Math.round(70 + 70 * f) + "," + Math.round(132 + 60 * f) + "," + Math.round(82 + 50 * f) + "," + (.85 - .7 * f).toFixed(2) + ")";
+      const band = j < 3; g.beginPath(); g.arc(C + ca * r, C + sa * r, W * (band ? .0036 : .0033 * (1 - .65 * f)), 0, 6.2832); g.fill(); }
+  }
+  // квантовое поле в миниатюре: мерцающие частицы вокруг, расходятся на выдохе и при звуке
+  if (!ORB.pts) { ORB.pts = []; for (let i = 0; i < 90; i++) ORB.pts.push([Math.random() * 6.2832, .55 + Math.random() * .45, Math.random() * 6.2832, .4 + Math.random()]); }
+  for (const p of ORB.pts) { const a = p[0] + t * .03 * p[3], rr = W * .5 * p[1] * (.9 + .06 * br + .05 * L), tw2 = .5 + .5 * Math.sin(t * 1.5 * p[3] + p[2]);
+    g.fillStyle = "rgba(111,150,95," + (.12 + .45 * tw2 * (.6 + .4 * L)).toFixed(2) + ")";
+    g.beginPath(); g.arc(C + Math.cos(a) * rr, C + Math.sin(a) * rr, W * .0028 * (.6 + .6 * tw2), 0, 6.2832); g.fill(); }
 }
-// дыхание: вдох 4 с, выдох 6 с; 0..1
 function tkBreath(t){ const c = t % 10; return c < 4 ? (1 - Math.cos(Math.PI * c / 4)) / 2 : (1 + Math.cos(Math.PI * (c - 4) / 6)) / 2; }
-// поле практики (как в «Сакральной геометрии») — живой фон голосового разговора
-function fieldAlign(){ const cv = q("tkField"), o = q("tkOrb"); if (!cv || !o) return; const r = o.getBoundingClientRect(); if (!r.height) return;
-  cv.style.transform = "translateY(" + Math.round(r.top + r.height / 2 - innerHeight * .45) + "px)"; }
-addEventListener("resize", () => { if (TALK.on) fieldAlign(); });
-function fieldStart(){ fieldAlign(); if (ORB.field || !window.AzbScene || !AzbScene.startBg) return; const cv = q("tkField"); if (!cv) return;
-  const st = {phase:"inhale", key:"", level:.3, progress:0};
-  ORB.field = AzbScene.startBg(cv, () => { if (!TALK.on || document.hidden) return null; const t = (performance.now() - ORB.t0) / 1000, c = t % 10, inh = c < 4;
-    st.phase = inh ? "inhale" : "exhale"; st.key = Math.floor(t / 10) + ":" + (inh ? 0 : 1); st.level = Math.min(1, (ORB.breath || 0) * .8 + ORB.lvl * .5); st.progress = inh ? c / 4 : (c - 4) / 6; return st; },
-    "#f1f0ea", "#8fae80", "button, .tk-orb, .tk-tx, .tk-act, .ob-top") || 1; }
-function orbStart(){ if (ORB.raf) return; ORB.t0 = performance.now(); ORB.raf = requestAnimationFrame(orbFrame); try { fieldStart(); } catch (e) {} }
+function orbStart(){ if (ORB.raf) return; ORB.t0 = performance.now(); ORB.raf = requestAnimationFrame(orbFrame); }
 q("obTalk").addEventListener("click", enterTalk);
 
 window.__TALK = TALK; window.__tkAsk = tkAsk;
@@ -2701,6 +2705,11 @@ window.__TALK = TALK; window.__tkAsk = tkAsk;
 (function(){ const e = q("obEntry"), m = e && e.querySelector(".ob-emic");
   if (m) e.addEventListener("click", ev => { if (ev.target.closest(".ob-emic")) enterTalk(); });
   const tb = q("obEntryTest"); if (tb) tb.addEventListener("click", () => { OB.hidden = false; warmUp(); lockGo(); }); })();
+
+// ===== «Голос Сергия Логоса» всегда включён при открытии окна общения (выключить можно) =====
+function voiceOnOpen(){ VOICE.on = true; try { localStorage.setItem("dsl_voice", "1"); } catch (e) {} vctx(); vtgUpdate(); }
+VOICE.on = true; vtgUpdate();
+q("obEntry").addEventListener("click", voiceOnOpen);
 
 window.__SVF = {"Здравствуйте! Рад вас видеть. Давайте сначала определим, что вам сейчас нужно. Выберите своё состояние, и я помогу подобрать подходящую практику.": "voice/s_df8417cba8.mp3", "Вот несколько вариантов. Нажмите на практику, чтобы прочитать о ней, и выберите ту, что вам ближе.": "voice/s_770ac3a090.mp3", "Вы завершили практику. Побудьте немного в этом состоянии и обратите внимание на свои ощущения. Вы нашли время для себя. Это уже шаг к равновесию. Как вы сейчас?": "voice/s_98d940b6c9.mp3", "Здесь будет короткая медитативная саморегуляция голосом Сергия. Устройтесь удобно, ничего не нужно делать — просто слушайте и дышите.": "voice/s_ded9968c99.mp3", "Хорошо. Давайте начнём спокойно. Я предложу вам несколько вариантов, а вы выберите тот, который вам сейчас подходит. Какое время вы готовы уделить себе?": "voice/s_e04b7dafb4.mp3", "Хорошо, что вы это заметили. Давайте вместе немного замедлимся. Какое время вы готовы уделить себе?": "voice/s_e8401c0be3.mp3", "Давайте добавим ясности и бодрости. Какое время вы готовы уделить себе?": "voice/s_568b71d2f1.mp3", "Соберём внимание. Это займёт совсем немного времени. Какое время вы готовы уделить себе?": "voice/s_10410f8eac.mp3", "Хорошо, просто подышим вместе. Время выбираете вы. Какое время вы готовы уделить себе?": "voice/s_303c1c12b4.mp3", "Хорошее желание. Давайте добавим немного лёгкости. Какое время вы готовы уделить себе?": "voice/s_1074f00b29.mp3", "Хорошо. Вернёмся в равновесие шаг за шагом. Какое время вы готовы уделить себе?": "voice/s_8633835f1f.mp3", "Давайте мягко подготовим тело ко сну. Какое время вы готовы уделить себе?": "voice/s_40948e5f9e.mp3", "Понимаю. Сейчас поможем телу немного отпустить напряжение. Какое время вы готовы уделить себе?": "voice/s_6c41b37bb4.mp3", "Бережём силы. Начнём спокойно, без усилия. Какое время вы готовы уделить себе?": "voice/s_ccecfd36d3.mp3"};
 
