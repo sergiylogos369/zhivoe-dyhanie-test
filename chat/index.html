@@ -2736,7 +2736,7 @@ function orbFrame(ts){
   const g = cv.getContext("2d"), t = (ts - ORB.t0) / 1000;
   orbVoice(t); orbBands(t); ORB.spin += .0012 + .005 * ORB.lvl;
   g.clearRect(0, 0, W, W);
-  if (ORB.mode === "2") orbShells(g, W, t); else if (ORB.mode === "3") orbRing(g, W, t); else if (ORB.mode === "4") orbSilk(g, W, t); else if (ORB.mode === "5") orbEclipse(g, W, t); else orbMembrane(g, W, t);
+  if (ORB.mode === "2") orbShells(g, W, t); else if (ORB.mode === "3" || ORB.mode === "6") orbRing(g, W, t); else if (ORB.mode === "4") orbSilk(g, W, t); else if (ORB.mode === "5") orbEclipse(g, W, t); else orbMembrane(g, W, t);
   g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
 }
 // Вариант 1: поле из точек в перспективе — концентрические кольца, вихрь, дыхание; голос гонит волны
@@ -2787,6 +2787,14 @@ function orbRing(g, W, t){
       g.globalAlpha = band ? .95 - j * .04 : Math.max(.1, .75 - f * .7); g.fillStyle = "hsl(" + hue.toFixed(0) + ",36%," + (22 + 24 * f + j * .6) + "%)";
       const rr = px * (band ? 1.35 - j * .04 : 1.1 * (1 - .45 * f)); g.fillRect(C + ca * r - rr, C + sa * r - rr, rr * 2, rr * 2); }
     if (ORB.rb[i] > .3 && ORB.rj[i] > .5) { const r = R0 + (n + 1 + ORB.rj[i] * 3) * stp; g.globalAlpha = .3; g.fillRect(C + ca * r - px * .6, C + sa * r - px * .6, px * 1.2, px * 1.2); } }
+  if (ORB.mode === "6") { // тор-спираль: точки по закрученным лучам, к краю крупнее; каждый луч пульсирует от своей частоты, как внешнее кольцо
+    const A = 40, J = 17, Rin = R0 * .9, tw = .16 + .025 * Math.sin(t * .6) + .03 * br + .04 * ORB.lo, rot = ORB.spin * 1.4;
+    for (let i = 0; i < A; i++) { const bi = ORB.rb[Math.floor(i / A * NB)] || 0;
+      for (let j = 1; j <= J; j++) { const f = j / J, r = Rin * (.05 + .95 * Math.pow(f, 1.05)) * (1 + .05 * bi * f), th = i / A * 6.2832 + j * tw + rot;
+        const sz = px * (.35 + 2.1 * f) * (1 + .55 * bi * (.3 + f)), pul = .5 + .5 * Math.sin(t * 2.2 - j * .45 + i * .3);
+        g.globalAlpha = Math.min(1, (.45 + .45 * f) * (.75 + .25 * pul) + .25 * bi); g.fillStyle = "hsl(" + hue.toFixed(0) + ",38%," + (20 + 10 * (1 - f)) + "%)";
+        g.beginPath(); g.arc(C + Math.cos(th) * r, C + Math.sin(th) * r, sz, 0, 6.2832); g.fill(); } }
+    g.globalAlpha = 1; return; }
   // тор внутри кольца: точки текут по трубке, объём по глубине; на голосе вихрь ускоряется и трубка набухает
   if (!ORB.tor3) { ORB.tor3 = []; for (let i = 0; i < 1150; i++) ORB.tor3.push([Math.random() * 6.2832, Math.random() * 6.2832, .6 + Math.random() * .8, Math.random() * 6.2832]); }
   const RM = R0 * (.5 + .03 * br + .05 * ORB.lo), RT = R0 * (.19 + .03 * br + .04 * ORB.lo), tilt = .55 + .1 * Math.sin(t * .15), ct = Math.cos(tilt), st = Math.sin(tilt), cs = Math.cos(ORB.spin), sn = Math.sin(ORB.spin);
