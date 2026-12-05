@@ -2005,6 +2005,8 @@ h2.q1{display:none!important}
 #ob-talk .tk-tx p.tk-me{color:#7d8c78;font-style:italic;font-size:14px}
 #ob-talk .tk-tx p.tk-me::before{content:"Вы: "}
 #ob-talk .tk-tx p.old{opacity:.38}
+
+#ob-talk .tk-tx .tk-rest{opacity:0}
 </style>
 <div id="obsh" hidden role="dialog" aria-label="Начать общение"><div class="ob-app">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2686,9 +2688,10 @@ function tkType(el, txt){ const my = {}; TALK.type = my; TALK.typeEnd = false; c
     else if (a && !a.paused && isFinite(a.duration) && a.duration > 0) { if (!st) st = now; target = Math.floor(txt.length * Math.min(1, a.currentTime / a.duration * 1.03 + .01)); }
     else if (TTS && TTS.speaking) { if (!st) st = now; target = Math.floor((now - st) / 1000 * 13.5); }
     else target = now - t0 > 6000 ? Math.floor((now - t0 - 6000) / 1000 * 30) : 0; /* голос ещё готовится */
-    if (target > n) { n = Math.min(txt.length, target); el.textContent = txt.slice(0, n); tkEnd(); }
-    if (n < txt.length) requestAnimationFrame(step); else { el.textContent = txt; tkEnd(); } };
-  el.textContent = ""; requestAnimationFrame(step); }
+    if (target > n) { n = Math.min(txt.length, target); vis.textContent = txt.slice(0, n); rest.textContent = txt.slice(n); tkShow(vis); }
+    if (n < txt.length) requestAnimationFrame(step); else { el.textContent = txt; } };
+  el.textContent = ""; const vis = document.createElement("span"), rest = document.createElement("span"); rest.className = "tk-rest"; rest.textContent = txt; el.append(vis, rest); requestAnimationFrame(step); }
+function tkShow(vis){ const x = q("tkTx"), R = vis.getClientRects(); if (!R.length) return; const b = R[R.length - 1].bottom - x.getBoundingClientRect().top; if (b > x.clientHeight - 6) x.scrollTop += b - x.clientHeight + 6; }
 q("tkOrb").addEventListener("click", () => { if (!TALK.on) return;
   if (TALK.st === "speak") { TALK.my++; TALK.typeEnd = true; TALK.lastEnd = performance.now(); stopVoice(); try { TTS && TTS.cancel(); } catch (e) {} tkListen(); }
   else if (TALK.st === "idle" && !TALK.muted) tkListen(); });
@@ -2781,20 +2784,38 @@ function orbRing(g, W, t){
     else if (sp) v = (.25 + .6 * Math.abs(Math.sin(t * (5 + m % 7) + m))) * w * (.6 + .4 * Math.sin(t * 2.1));
     else v = (.18 + .14 * br) * w + (TALK.st === "listen" ? ORB.kick * .5 * w : 0);
     ORB.rb[i] += (v - ORB.rb[i]) * (v > ORB.rb[i] ? .55 : .14); }
-  const R0 = W * (.25 + .015 * br + .025 * ORB.lo), stp = W * .0105, hue = 118 + 10 * Math.sin(t * .2) - 14 * ORB.hi * ORB.tone, BAND = 6, MAXR = 17;
+  const brL = tkBreath(t - .45), R0 = ORB.mode === "6" ? W * (.24 + .04 * brL + .025 * ORB.lo) : W * (.25 + .015 * br + .025 * ORB.lo), stp = W * .0105, hue = 118 + 10 * Math.sin(t * .2) - 14 * ORB.hi * ORB.tone, BAND = 6, MAXR = 17;
+  if (ORB.mode === "6") { const E = ORB.lvl, cg = g.createRadialGradient(C, C, R0 * .8, C, C, R0 + W * .2);
+    cg.addColorStop(0, "rgba(255,255,250,0)"); cg.addColorStop(.18, "rgba(250,252,244," + (.55 + .3 * E) + ")"); cg.addColorStop(.3, "rgba(150,186,128," + (.16 + .22 * E + .05 * br) + ")"); cg.addColorStop(.62, "rgba(130,170,110," + (.06 + .1 * E) + ")"); cg.addColorStop(1, "rgba(130,170,110,0)");
+    g.globalAlpha = 1; g.fillStyle = cg; g.beginPath(); g.arc(C, C, R0 + W * .2, 0, 6.2832); g.fill(); }
   for (let i = 0; i < NB; i++) { const th = i / NB * 6.2832 - 1.5708, ca = Math.cos(th), sa = Math.sin(th), n = BAND + Math.round(Math.min(1, ORB.rb[i]) * MAXR);
     for (let j = 0; j < n; j++) { const band = j < BAND, f = band ? 0 : (j - BAND) / MAXR, r = R0 + j * stp * (1 + .02 * j);
       g.globalAlpha = band ? .95 - j * .04 : Math.max(.1, .75 - f * .7); g.fillStyle = "hsl(" + hue.toFixed(0) + ",36%," + (22 + 24 * f + j * .6) + "%)";
       const rr = px * (band ? 1.35 - j * .04 : 1.1 * (1 - .45 * f)); g.fillRect(C + ca * r - rr, C + sa * r - rr, rr * 2, rr * 2); }
     if (ORB.rb[i] > .3 && ORB.rj[i] > .5) { const r = R0 + (n + 1 + ORB.rj[i] * 3) * stp; g.globalAlpha = .3; g.fillRect(C + ca * r - px * .6, C + sa * r - px * .6, px * 1.2, px * 1.2); } }
-  if (ORB.mode === "6") { // тор-спираль: точки по закрученным лучам, к краю крупнее; каждый луч пульсирует от своей частоты, как внешнее кольцо
-    const A = 40, J = 17, Rin = R0 * .9, tw = .16 + .025 * Math.sin(t * .6) + .03 * br + .04 * ORB.lo, rot = ORB.spin * 1.4;
-    for (let i = 0; i < A; i++) { const bi = ORB.rb[Math.floor(i / A * NB)] || 0;
-      for (let j = 1; j <= J; j++) { const f = j / J, r = Rin * (.05 + .95 * Math.pow(f, 1.05)) * (1 + .05 * bi * f), th = i / A * 6.2832 + j * tw + rot;
-        const sz = px * (.35 + 2.1 * f) * (1 + .55 * bi * (.3 + f)), pul = .5 + .5 * Math.sin(t * 2.2 - j * .45 + i * .3);
-        g.globalAlpha = Math.min(1, (.45 + .45 * f) * (.75 + .25 * pul) + .25 * bi); g.fillStyle = "hsl(" + hue.toFixed(0) + ",38%," + (20 + 10 * (1 - f)) + "%)";
-        g.beginPath(); g.arc(C + Math.cos(th) * r, C + Math.sin(th) * r, sz, 0, 6.2832); g.fill(); } }
+  if (ORB.mode === "6") { // тор в одной сетке с кольцом: лучи тора продолжают лучи кольца, в центре закручены, к краю распрямляются
+    // точки распадаются по полю: срываются с кольца на вдохе и с сильных лучей на голосе, летят с закруткой и тают
+    if (!ORB.dust) ORB.dust = [];
+    const inh = br - (ORB.brPrev || 0); ORB.brPrev = br; let sn = inh > 0 ? inh * 900 : 0; if (TALK.st === "speak") sn += 3 * ORB.lvl * 4;
+    for (let q = 0; q < sn && ORB.dust.length < 420; q++) { const i = Math.floor(Math.random() * NB), b = ORB.rb[i] || 0; if (inh <= 0 && b < .35) continue;
+      const th = i / NB * 6.2832 - 1.5708, r0 = R0 + stp * (6 + b * 17) * Math.random(), sp = W * (.0012 + .002 * Math.random() + .002 * b);
+      ORB.dust.push({x: C + Math.cos(th) * r0, y: C + Math.sin(th) * r0, vx: Math.cos(th + .35) * sp, vy: Math.sin(th + .35) * sp, l: 1, s: px * (.6 + .9 * Math.random())}); }
+    for (let k = ORB.dust.length - 1; k >= 0; k--) { const d = ORB.dust[k]; d.x += d.vx; d.y += d.vy; const dx = d.x - C, dy = d.y - C, rr = Math.hypot(dx, dy) || 1;
+      d.vx += -dy / rr * W * .00004; d.vy += dx / rr * W * .00004; d.vx *= .985; d.vy *= .985; d.l -= .011; // торсион: лёгкая закрутка
+      if (d.l <= 0 || rr > W * .5) { ORB.dust.splice(k, 1); continue; }
+      g.globalAlpha = d.l * .7; g.fillStyle = "hsl(" + hue.toFixed(0) + ",36%," + (26 + 20 * (1 - d.l)) + "%)"; const z = d.s * (.5 + .5 * d.l); g.fillRect(d.x - z, d.y - z, z * 2, z * 2); }
+    const A = NB / 2, Rin = (R0 - stp * .9) * (.94 + .06 * br), rot = 0, twist = 1.25 + .15 * Math.sin(t * .5) + .2 * br + .25 * ORB.lo;
+    let r = Rin, j = 0;
+    while (r > W * .012) { const f = r / Rin, sk = Math.max(1, Math.round(A / Math.max(6, 6.2832 * r / (stp * 1.15))) ); // в центре точки реже, чтобы не слипались
+      const ang = twist * Math.pow(1 - f, 1.6), pul = t * 2.4 - j * .5;
+      for (let i = 0; i < A; i += sk) { const bi = Math.min(1, ORB.rb[i * 2] || 0), th = i / A * 6.2832 - 1.5708 + ang;
+        const wave = .5 + .5 * Math.sin(pul + i * .15), e = Math.min(1, bi * (.35 + .65 * f) + .18 * wave * (1 - f * .5));
+        const sz = px * (.35 + 1.0 * f) * (1 + .45 * e), rr = r * (1 + .03 * bi * f);
+        g.globalAlpha = Math.min(1, .35 + .45 * f + .3 * e); g.fillStyle = "hsl(" + hue.toFixed(0) + ",38%," + (20 + 12 * (1 - f) - 4 * e) + "%)";
+        g.fillRect(C + Math.cos(th) * rr - sz, C + Math.sin(th) * rr - sz, sz * 2, sz * 2); }
+      r -= stp * (.55 + .45 * f); j++; }
     g.globalAlpha = 1; return; }
+
   // тор внутри кольца: точки текут по трубке, объём по глубине; на голосе вихрь ускоряется и трубка набухает
   if (!ORB.tor3) { ORB.tor3 = []; for (let i = 0; i < 1150; i++) ORB.tor3.push([Math.random() * 6.2832, Math.random() * 6.2832, .6 + Math.random() * .8, Math.random() * 6.2832]); }
   const RM = R0 * (.5 + .03 * br + .05 * ORB.lo), RT = R0 * (.19 + .03 * br + .04 * ORB.lo), tilt = .55 + .1 * Math.sin(t * .15), ct = Math.cos(tilt), st = Math.sin(tilt), cs = Math.cos(ORB.spin), sn = Math.sin(ORB.spin);
