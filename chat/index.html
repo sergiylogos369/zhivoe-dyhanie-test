@@ -2698,49 +2698,48 @@ function orbVoice(t){
   const now = t; if (e > ORB.avg * 1.25 + .06 && now - ORB.lastRip > .32) { ORB.rip.push({t:now, a:Math.min(1, .35 + e), hi:ORB.tone}); ORB.lastRip = now; if (ORB.rip.length > 7) ORB.rip.shift(); }
   ORB.avg += (e - ORB.avg) * .03;
 }
-function dot(g, x, y, r, c, a){ g.globalAlpha = Math.min(1, a * 1.3); g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); }
+function dot(g, x, y, r, c, a){ g.globalAlpha = Math.min(1, a); g.fillStyle = c; g.fillRect(x - r, y - r, r * 2, r * 2); }
 function orbFrame(ts){
   if (!TALK.on) { ORB.raf = 0; return; }
   ORB.raf = requestAnimationFrame(orbFrame);
   const cv = q("tkCv"), w0 = cv.clientWidth; if (!w0) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(w0 * dpr); if (cv.width !== W) { cv.width = W; cv.height = W; }
-  const g = cv.getContext("2d"), t = (ts - ORB.t0) / 1000, C = W / 2;
+  const g = cv.getContext("2d"), t = (ts - ORB.t0) / 1000, C = W / 2, px = Math.max(.6, W / 520);
   orbVoice(t);
-  const br = tkBreath(t), lo = ORB.lo, hi = ORB.hi, E = ORB.lvl, tn = ORB.tone, sp = TALK.st === "speak";
-  ORB.spin += .0016 + .006 * E;
+  const br = tkBreath(t), lo = ORB.lo, hi = ORB.hi, E = ORB.lvl, tn = ORB.tone;
+  ORB.spin += .0012 + .005 * E;
   g.clearRect(0, 0, W, W);
-  // цвета: глубокий зелёный ↔ светлый мятный, с лёгким золотом на высоких тонах
-  const hue = 112 + 26 * Math.sin(t * .23) - 30 * hi * tn, col = (l, s) => "hsl(" + hue.toFixed(0) + "," + (s || 40) + "%," + (l - 5) + "%)";
-  const R = W * (.15 + .025 * br + .07 * lo); // ядро сферы — расширяется на низких тонах
-  // 1) ядро: золотая спираль из точек
-  const NC = 150, ga = 2.39996;
-  for (let i = 1; i < NC; i++) { const f = Math.sqrt(i / NC), a = i * ga + ORB.spin * 2.2, r = R * .62 * f * (1 + .05 * Math.sin(t * 2 + i * .3) * (.3 + E));
-    const tw = .5 + .5 * Math.sin(t * 1.7 + i * .7); dot(g, C + Math.cos(a) * r, C + Math.sin(a) * r, W * (.0016 + .0022 * (1 - f)) * (1 + .6 * E), col(30 + 18 * f), .35 + .5 * tw); }
-  // 2) розетка: лепестки r = R·(a + b·|cos(kθ/2)|); число лепестков плавно перетекает 6→8→12→16
-  const KS = [6, 8, 12, 16], cyc = t / 9 + tn * .8, i0 = Math.floor(cyc) % 4, i1 = (i0 + 1) % 4, mix = (1 - Math.cos(Math.PI * (cyc % 1))) / 2;
-  const petal = (k, wgt, rot, rr) => { if (wgt < .02) return; const N = 260;
-    for (let i = 0; i < N; i++) { const th = i / N * 6.2832, m = Math.abs(Math.cos(k * th / 2)), rad = rr * (.42 + (.58 + .3 * hi) * Math.pow(m, .8 + .8 * (1 - hi))), a = th + rot;
-      const sh = .5 + .5 * Math.sin(th * k + t * 2.4); dot(g, C + Math.cos(a) * rad, C + Math.sin(a) * rad, W * (.0018 + .0012 * sh) * (1 + .5 * hi), col(26 + 22 * (1 - m), 42), wgt * (.3 + .55 * sh)); } };
-  petal(KS[i0], 1 - mix, ORB.spin, R * 1.25); petal(KS[i1], mix, -ORB.spin * .7, R * 1.25);
-  // 3) «цветок жизни»: окружности из точек вокруг центра, вращаются навстречу
-  const NF = sp ? 12 : 6, rf = R * (.62 + .1 * lo), df = R * (.62 + .18 * lo + .05 * br);
-  for (let j = 0; j < NF; j++) { const cA = j / NF * 6.2832 - ORB.spin * 1.3, cx = C + Math.cos(cA) * df, cy = C + Math.sin(cA) * df, M = 40;
-    for (let i = 0; i < M; i++) { const a = i / M * 6.2832 + t * .2; const sh = .5 + .5 * Math.sin(a * 3 + t * 1.3 + j); dot(g, cx + Math.cos(a) * rf, cy + Math.sin(a) * rf, W * .0014 * (1 + .5 * E), col(40 + 14 * sh), (.18 + .38 * sh) * (sp ? 1 : .85)); } }
-  // 4) внешнее кольцо: волнистый ободок; на речи волна усиливается (высокие тона — мельче и чаще)
-  const R3 = R * (1.62 + .12 * br + .25 * lo), mW = Math.round(8 + 16 * tn), N3 = 220;
-  for (let i = 0; i < N3; i++) { const th = i / N3 * 6.2832 + ORB.spin * .5, wv = Math.sin(th * mW + t * 1.6) * (.02 + .12 * E) + Math.sin(th * 3 - t * .7) * .015, rad = R3 * (1 + wv);
-    const sh = .5 + .5 * Math.sin(th * mW + t * 1.6); dot(g, C + Math.cos(th) * rad, C + Math.sin(th) * rad, W * (.0022 + .0016 * sh), col(32 + 18 * (1 - sh)), .45 + .45 * sh); }
-  // 5) поле: дышит в тишине; от голоса по нему расходятся волны, как от капли
-  if (!ORB.pts) { ORB.pts = []; for (let i = 0; i < 230; i++) ORB.pts.push([Math.random() * 6.2832, Math.random(), Math.random() * 6.2832, .5 + Math.random()]); }
+  const hue = 118 + 18 * Math.sin(t * .21) - 22 * hi * tn, col = l => "hsl(" + hue.toFixed(0) + ",42%," + l + "%)";
+  // 1) тор: точки текут по трубке (живой вихрь), объём виден по глубине
+  if (!ORB.tor) { ORB.tor = []; for (let i = 0; i < 900; i++) ORB.tor.push([Math.random() * 6.2832, Math.random() * 6.2832, .6 + Math.random() * .8, Math.random() * 6.2832]); }
+  const RM = W * (.29 + .012 * br + .03 * lo), RT = W * (.065 + .02 * br + .05 * lo), tilt = .32 + .08 * Math.sin(t * .17), ct = Math.cos(tilt), st = Math.sin(tilt), cs = Math.cos(ORB.spin), sn = Math.sin(ORB.spin);
+  for (const p of ORB.tor) {
+    const u = p[0] + ORB.spin * .4, v = p[1] + t * (.35 + 1.2 * E) * p[2], rr = RT * (1 + .25 * hi * Math.sin(u * 12 + t * 3));
+    let x = (RM + rr * Math.cos(v)) * Math.cos(u), y = (RM + rr * Math.cos(v)) * Math.sin(u), z = rr * Math.sin(v);
+    const y2 = y * ct - z * st, z2 = y * st + z * ct, x3 = x * cs - y2 * sn, y3 = x * sn + y2 * cs, d = (z2 / (RM + RT) + 1) / 2;
+    const tw = .5 + .5 * Math.sin(t * 2 * p[2] + p[3]);
+    dot(g, C + x3, C + y3, px * (.7 + .9 * d), col(24 + 26 * (1 - d)), (.18 + .55 * d) * (.6 + .4 * tw) + .25 * E * d);
+  }
+  // 2) центр: тонкая звезда из точечных линий — линзы-лепестки, сходятся в сияющей точке
+  const KS = [12, 16, 14, 18], cyc = t / 10, i0 = Math.floor(cyc) % 4, i1 = (i0 + 1) % 4, mix = (1 - Math.cos(Math.PI * (cyc % 1))) / 2;
+  const RI = W * (.15 + .012 * br + .045 * lo);
+  const star = (K, wgt, rot) => { if (wgt < .02) return; const M = 46, A = (.55 + .5 * hi) * 3.1416 / K;
+    for (let j = 0; j < K; j++) { const b = j / K * 6.2832 + rot;
+      for (const sg of [1, -1]) for (let i = 1; i <= M; i++) { const s = i / M, a = b + sg * A * Math.sin(Math.PI * s) * (1 + .15 * Math.sin(t * 1.3 + j)), r = RI * s;
+        dot(g, C + Math.cos(a) * r, C + Math.sin(a) * r, px * (1 - .35 * s), col(22 + 20 * s), wgt * (.85 - .45 * s)); }
+      // кончик-трезубец на высоких тонах
+      const L = RI * (1 + .18 + .2 * hi); for (let i = 0; i < 10; i++) { const r = RI + (L - RI) * i / 10; dot(g, C + Math.cos(b) * r, C + Math.sin(b) * r, px * .7, col(34), wgt * (.25 + .5 * hi) * (1 - i / 10)); } } };
+  star(KS[i0], 1 - mix, ORB.spin * 1.6); star(KS[i1], mix, ORB.spin * 1.6);
+  dot(g, C, C, px * 2.2, col(30), .9);
+  // 3) живое поле вокруг тора: дышит; голос пускает по нему волны и делает край звёздчатым
+  if (!ORB.pts) { ORB.pts = []; for (let i = 0; i < 260; i++) ORB.pts.push([Math.random() * 6.2832, Math.random(), Math.random() * 6.2832, .5 + Math.random()]); }
   ORB.rip = ORB.rip.filter(rp => t - rp.t < 2.6);
-  const r0 = R3 * 1.08, r1 = W * .5;
-  for (const p of ORB.pts) { const a = p[0] + t * .02 * p[3] + ORB.spin * .3; let rad = r0 + (r1 - r0) * p[1]; rad *= (.94 + .06 * br);
-    let lift = 0; for (const rp of ORB.rip) { const age = t - rp.t, front = r0 + age * W * .22, d = rad - front, w = W * (.05 - .025 * rp.hi); lift += rp.a * Math.exp(-(d * d) / (2 * w * w)) * (1 - age / 2.6); }
-    rad += W * .03 * lift * Math.sin(a * 4 + t);
-    const tw = .5 + .5 * Math.sin(t * 1.4 * p[3] + p[2]), e = Math.min(1, .3 * tw + 1.2 * lift); dot(g, C + Math.cos(a) * rad, C + Math.sin(a) * rad, W * (.0018 + .0034 * e), col(36 + 16 * (1 - e)), .18 + .6 * e); }
-  // контуры волн — едва заметные кольца из точек
-  for (const rp of ORB.rip) { const age = t - rp.t, rr = r0 + age * W * .22; if (rr > r1) continue; const n = Math.round(rr / W * 240), al = .35 * rp.a * (1 - age / 2.6);
-    for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + rp.t; dot(g, C + Math.cos(a) * rr, C + Math.sin(a) * rr, W * .0013, col(44), al); } }
+  const r0 = RM + RT * 1.4, r1 = W * .5, mW = Math.round(10 + 10 * tn);
+  for (const p of ORB.pts) { const a = p[0] + t * .015 * p[3] - ORB.spin * .2; let rad = (r0 + (r1 - r0) * p[1] * .92) * (.95 + .05 * br);
+    rad *= 1 + (.015 + .09 * E) * Math.sin(a * mW + t * 1.5) * p[1];
+    let lift = 0; for (const rp of ORB.rip) { const age = t - rp.t, front = r0 + age * W * .2, dd = rad - front, w = W * (.04 - .018 * rp.hi); lift += rp.a * Math.exp(-(dd * dd) / (2 * w * w)) * (1 - age / 2.6); }
+    rad += W * .025 * lift;
+    const tw = .5 + .5 * Math.sin(t * 1.4 * p[3] + p[2]), e = Math.min(1, .35 * tw + 1.1 * lift); dot(g, C + Math.cos(a) * rad, C + Math.sin(a) * rad, px * (.7 + .9 * e), col(30 + 16 * (1 - e)), .2 + .6 * e); }
   g.globalAlpha = 1;
 }
 function tkBreath(t){ const c = t % 10; return c < 4 ? (1 - Math.cos(Math.PI * c / 4)) / 2 : (1 + Math.cos(Math.PI * (c - 4) / 6)) / 2; }
