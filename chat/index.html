@@ -2689,11 +2689,12 @@ function orbFrame(ts){
       g.fillStyle = "rgba(" + Math.round(70 + 70 * f) + "," + Math.round(132 + 60 * f) + "," + Math.round(82 + 50 * f) + "," + (.85 - .7 * f).toFixed(2) + ")";
       const band = j < 3; g.beginPath(); g.arc(C + ca * r, C + sa * r, W * (band ? .0036 : .0033 * (1 - .65 * f)), 0, 6.2832); g.fill(); }
   }
-  // квантовое поле в миниатюре: мерцающие частицы вокруг, расходятся на выдохе и при звуке
-  if (!ORB.pts) { ORB.pts = []; for (let i = 0; i < 90; i++) ORB.pts.push([Math.random() * 6.2832, .55 + Math.random() * .45, Math.random() * 6.2832, .4 + Math.random()]); }
-  for (const p of ORB.pts) { const a = p[0] + t * .03 * p[3], rr = W * .5 * p[1] * (.9 + .06 * br + .05 * L), tw2 = .5 + .5 * Math.sin(t * 1.5 * p[3] + p[2]);
-    g.fillStyle = "rgba(111,150,95," + (.12 + .45 * tw2 * (.6 + .4 * L)).toFixed(2) + ")";
-    g.beginPath(); g.arc(C + Math.cos(a) * rr, C + Math.sin(a) * rr, W * .0028 * (.6 + .6 * tw2), 0, 6.2832); g.fill(); }
+  // квантовое поле в миниатюре: ярче, дышит и отзывается на голос (расходится и вспыхивает)
+  if (!ORB.pts) { ORB.pts = []; for (let i = 0; i < 170; i++) ORB.pts.push([Math.random() * 6.2832, .42 + Math.random() * .58, Math.random() * 6.2832, .4 + Math.random(), Math.floor(Math.random() * 120)]); }
+  for (const p of ORB.pts) { const bn = ORB.bins[p[4] % NB] || 0, a = p[0] + t * (.03 + .05 * L) * p[3];
+    const rr = W * .5 * p[1] * (.84 + .1 * br + .1 * L + .08 * bn), tw2 = .5 + .5 * Math.sin(t * (1.5 + 2 * L) * p[3] + p[2]), e = Math.min(1, .35 * tw2 + .5 * L + .6 * bn);
+    g.fillStyle = "rgba(" + Math.round(96 - 40 * e) + "," + Math.round(150 - 20 * e) + "," + Math.round(86 - 30 * e) + "," + (.28 + .62 * e).toFixed(2) + ")";
+    g.beginPath(); g.arc(C + Math.cos(a) * rr, C + Math.sin(a) * rr, W * (.0028 + .0034 * e), 0, 6.2832); g.fill(); }
 }
 function tkBreath(t){ const c = t % 10; return c < 4 ? (1 - Math.cos(Math.PI * c / 4)) / 2 : (1 + Math.cos(Math.PI * (c - 4) / 6)) / 2; }
 function orbStart(){ if (ORB.raf) return; ORB.t0 = performance.now(); ORB.raf = requestAnimationFrame(orbFrame); }
