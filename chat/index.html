@@ -2785,16 +2785,17 @@ function orbRing(g, W, t){
     else v = (.18 + .14 * br) * w + (TALK.st === "listen" ? ORB.kick * .5 * w : 0);
     ORB.rb[i] += (v - ORB.rb[i]) * (v > ORB.rb[i] ? .55 : .14); }
   const brL = tkBreath(t - .45), R0 = ORB.mode === "6" ? W * (.24 + .04 * brL + .025 * ORB.lo) : W * (.25 + .015 * br + .025 * ORB.lo), stp = W * .0105, hue = 118 + 10 * Math.sin(t * .2) - 14 * ORB.hi * ORB.tone, BAND = 6, MAXR = 17;
-  if (ORB.mode === "6") { const E = ORB.lvl, cg = g.createRadialGradient(C, C, R0 * .8, C, C, R0 + W * .2);
-    cg.addColorStop(0, "rgba(255,255,250,0)"); cg.addColorStop(.18, "rgba(250,252,244," + (.55 + .3 * E) + ")"); cg.addColorStop(.3, "rgba(150,186,128," + (.16 + .22 * E + .05 * br) + ")"); cg.addColorStop(.62, "rgba(130,170,110," + (.06 + .1 * E) + ")"); cg.addColorStop(1, "rgba(130,170,110,0)");
+  if (ORB.mode === "6") { const E = ORB.lvl, cg = g.createRadialGradient(C, C, R0 * .55, C, C, R0 + W * .2); // затмение: внешнее поле подсвечено тёмным
+    cg.addColorStop(0, "rgba(60,90,52,0)"); cg.addColorStop(.38, "rgba(60,90,52," + (.05 + .05 * E) + ")"); cg.addColorStop(.5, "rgba(52,82,46," + (.2 + .2 * E + .05 * br) + ")"); cg.addColorStop(.72, "rgba(70,104,60," + (.08 + .1 * E) + ")"); cg.addColorStop(1, "rgba(70,104,60,0)");
     g.globalAlpha = 1; g.fillStyle = cg; g.beginPath(); g.arc(C, C, R0 + W * .2, 0, 6.2832); g.fill(); }
-  for (let i = 0; i < NB; i++) { const th = i / NB * 6.2832 - 1.5708, ca = Math.cos(th), sa = Math.sin(th), n = BAND + Math.round(Math.min(1, ORB.rb[i]) * MAXR);
-    for (let j = 0; j < n; j++) { const band = j < BAND, f = band ? 0 : (j - BAND) / MAXR, r = R0 + j * stp * (1 + .02 * j);
+  const m6 = ORB.mode === "6", tw6 = m6 ? .55 + .35 * ORB.lvl + .12 * Math.sin(t * .4) + .08 * br : 0; ORB.tw6 = tw6; // вихрь: лучи закручиваются, продолжая тор
+  for (let i = 0; i < NB; i++) { const th0 = i / NB * 6.2832 - 1.5708, n = BAND + Math.round(Math.min(1, ORB.rb[i]) * MAXR);
+    for (let j = 0; j < n; j++) { const band = j < BAND, f = band ? 0 : (j - BAND) / MAXR, r = R0 + j * stp * (1 + .02 * j), th = th0 + (i % 2 ? tw6 : -tw6) * Math.pow(j / (BAND + MAXR), 1.4), ca = Math.cos(th), sa = Math.sin(th);
       g.globalAlpha = band ? .95 - j * .04 : Math.max(.1, .75 - f * .7); g.fillStyle = "hsl(" + hue.toFixed(0) + ",36%," + (22 + 24 * f + j * .6) + "%)";
-      const rr = px * (band ? 1.35 - j * .04 : 1.1 * (1 - .45 * f)); g.fillRect(C + ca * r - rr, C + sa * r - rr, rr * 2, rr * 2); }
-    if (ORB.rb[i] > .3 && ORB.rj[i] > .5) { const r = R0 + (n + 1 + ORB.rj[i] * 3) * stp; g.globalAlpha = .3; g.fillRect(C + ca * r - px * .6, C + sa * r - px * .6, px * 1.2, px * 1.2); } }
+      const rr = px * (band ? 1.35 - j * .04 : (m6 ? 1.15 * (1 - .7 * f) : 1.1 * (1 - .45 * f))); g.fillRect(C + ca * r - rr, C + sa * r - rr, rr * 2, rr * 2); }
+    if (!m6 && ORB.rb[i] > .3 && ORB.rj[i] > .5) { const r = R0 + (n + 1 + ORB.rj[i] * 3) * stp, ca = Math.cos(th0), sa = Math.sin(th0); g.globalAlpha = .3; g.fillRect(C + ca * r - px * .6, C + sa * r - px * .6, px * 1.2, px * 1.2); } }
   if (ORB.mode === "6") { // тор в одной сетке с кольцом: лучи тора продолжают лучи кольца, в центре закручены, к краю распрямляются
-    const L = br; // уровень дыхания: вдох — раскрытие, выдох — схождение
+    const L = Math.min(1, .72 + .1 * br + .3 * ORB.lvl + .12 * ORB.lo); // тор живёт в ореоле: пульсирует от голоса, мягко — от дыхания
     // 1) живое дышащее поле вокруг: редкие точки, на вдохе расходятся, мерцают
     if (!ORB.fld) { ORB.fld = []; for (let i = 0; i < 240; i++) ORB.fld.push([Math.random() * 6.2832, Math.random(), Math.random() * 6.2832, .5 + Math.random()]); }
     const fr0 = R0 + stp * 8;
@@ -2803,23 +2804,30 @@ function orbRing(g, W, t){
     // 2) частицы срываются с кончиков внешних лучей и тают (на голосе — с сильных лучей, в тишине — понемногу на вдохе)
     if (!ORB.dust) ORB.dust = [];
     const inh = br - (ORB.brPrev || 0); ORB.brPrev = br;
-    const tries = (TALK.st === "speak" ? 10 : 0) + (inh > 0 ? 3 : 0);
-    for (let q = 0; q < tries && ORB.dust.length < 360; q++) { const i = Math.floor(Math.random() * NB), b = Math.min(1, ORB.rb[i] || 0);
+    const tries = (TALK.st === "speak" ? 18 : 2) + (inh > 0 ? 4 : 0);
+    for (let q = 0; q < tries && ORB.dust.length < 520; q++) { const i = Math.floor(Math.random() * NB), b = Math.min(1, ORB.rb[i] || 0);
       if (Math.random() > (TALK.st === "speak" ? b * b * 1.6 : .35)) continue;
-      const th = i / NB * 6.2832 - 1.5708, n = BAND + Math.round(b * MAXR), r0 = R0 + n * stp * (1 + .02 * n), sp = W * (.0009 + .0016 * Math.random() + .0022 * b);
+      const n = BAND + Math.round(b * MAXR), th = i / NB * 6.2832 - 1.5708 + (i % 2 ? ORB.tw6 : -ORB.tw6) * Math.pow(n / (BAND + MAXR), 1.4), r0 = R0 + n * stp * (1 + .02 * n), sp = W * (.0008 + .0014 * Math.random() + .002 * b), dir = th + (i % 2 ? .55 : -.55);
+      ORB.dust.push({x: C + Math.cos(th) * r0, y: C + Math.sin(th) * r0, vx: Math.cos(dir) * sp, vy: Math.sin(dir) * sp, l: 1, s: px * (.35 + .45 * Math.random())}); continue;
       ORB.dust.push({x: C + Math.cos(th) * r0, y: C + Math.sin(th) * r0, vx: Math.cos(th) * sp, vy: Math.sin(th) * sp, l: 1, s: px * (.7 + .6 * Math.random())}); }
     for (let k = ORB.dust.length - 1; k >= 0; k--) { const d = ORB.dust[k]; d.x += d.vx; d.y += d.vy; const dx = d.x - C, dy = d.y - C, rr = Math.hypot(dx, dy) || 1;
-      d.vx += -dy / rr * W * .00003; d.vy += dx / rr * W * .00003; d.vx *= .99; d.vy *= .99; d.l -= .012;
+      const sg = d.vx * -dy + d.vy * dx > 0 ? 1 : -1; d.vx += sg * -dy / rr * W * .00005 + (Math.random() - .5) * W * .00018; d.vy += sg * dx / rr * W * .00005 + (Math.random() - .5) * W * .00018; d.vx *= .99; d.vy *= .99; d.l -= .009; // вихрь в свою сторону + рассеивание
       if (d.l <= 0 || rr > W * .5) { ORB.dust.splice(k, 1); continue; }
       g.globalAlpha = d.l * .75; g.fillStyle = "hsl(" + hue.toFixed(0) + ",36%," + (28 + 22 * (1 - d.l)) + "%)"; const z = d.s * (.4 + .6 * d.l); g.fillRect(d.x - z, d.y - z, z * 2, z * 2); }
     // 3) наш тор из сакральной геометрии, точками: окружности с центрами на кольце (выдох — сходятся в кольцо, вдох — раскрываются кружевом через центр)
-    const Rin = R0 - stp * 1.2, Rc = Rin * (.36 + .14 * L), r2 = Rc * (.08 + .9 * L), NC = 36, MD = 72, ph0 = ORB.spin * .8 + L * .9;
+    const Rin = R0 - stp * .3, Rc = Rin * (.42 + .08 * L), r2 = Rc * (.5 + .5 * L), NC = 36, MD = 72, ph0 = ORB.spin * .8 + L * .9;
     const dotC = (x, y, d, e, sz) => { const warm = Math.max(0, 1 - d * 1.6), hh = hue * (1 - warm) + 42 * warm; g.globalAlpha = Math.min(1, (.5 + .35 * (1 - d)) * (.75 + .25 * e) + .25 * e);
       g.fillStyle = "hsl(" + hh.toFixed(0) + "," + (36 + 18 * warm) + "%," + (26 + 14 * warm) + "%)"; g.fillRect(x - sz, y - sz, sz * 2, sz * 2); };
     for (let c = 0; c < NC; c++) { const ph = c / NC * 6.2832 + ph0, ccx = Math.cos(ph) * Rc, ccy = Math.sin(ph) * Rc;
       for (let m = 0; m < MD; m++) { const th = m / MD * 6.2832, x = ccx + Math.cos(th) * r2, y = ccy + Math.sin(th) * r2, rr = Math.hypot(x, y), d = Math.min(1, rr / Rin);
         const ang = Math.atan2(y, x), bi = Math.min(1, ORB.rb[((Math.round((ang + 1.5708) / 6.2832 * NB) % NB) + NB) % NB] || 0), e = bi * d; // точка пульсирует вместе с лучом кольца на том же направлении
         const tw = .75 + .25 * Math.sin(t * 1.7 + c * 3.1 + m * 1.3); dotC(C + x * (1 + .04 * e), C + y * (1 + .04 * e), d, e * tw, px * (.55 + .35 * d) * (1 + .7 * e)); } }
+    // второй слой: окружности на большом кольце, заходят в пояс и закручиваются навстречу — тор продолжается наружу
+    const Rc2 = Rin * (.78 + .04 * L), r3 = Rin * (.3 + .06 * L), NC2 = 48;
+    for (let c = 0; c < NC2; c++) { const ph = c / NC2 * 6.2832 - ORB.spin * .9, ccx = Math.cos(ph) * Rc2, ccy = Math.sin(ph) * Rc2;
+      for (let m = 0; m < 56; m++) { const th = m / 56 * 6.2832, x = ccx + Math.cos(th) * r3, y = ccy + Math.sin(th) * r3, rr = Math.hypot(x, y); if (rr < Rin * .55) continue;
+        const ang = Math.atan2(y, x), bi = Math.min(1, ORB.rb[((Math.round((ang + 1.5708) / 6.2832 * NB) % NB) + NB) % NB] || 0), d = Math.min(1, rr / (Rin * 1.12));
+        g.globalAlpha = (.18 + .3 * d) * (.7 + .5 * bi); g.fillStyle = "hsl(" + hue.toFixed(0) + ",36%," + (24 + 6 * (1 - d)) + "%)"; const z = px * (.5 + .4 * d) * (1 + .6 * bi); g.fillRect(C + x - z, C + y - z, z * 2, z * 2); } }
     // малый внутренний цветок: окружности проходят через центр — тёплый жар
     const rci = Rin * (.12 + .05 * L), NI = 12;
     for (let c = 0; c < NI; c++) { const ph = c / NI * 6.2832 - ORB.spin * 1.2, ccx = Math.cos(ph) * rci, ccy = Math.sin(ph) * rci;
