@@ -1919,6 +1919,51 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #obsh .ob-vnote{display:block;font-size:11px;color:#6e7868;margin-top:4px;line-height:1.2}
 #obsh .ob-b.me .ob-vnote{display:none}
 </style>
+<style>/* ===== 05.12 вечер: чистая панель ввода и голосовой разговор ===== */
+#obsh .ob-bar{background:#fff;border:1px solid rgba(108,128,100,.28);border-radius:28px;box-shadow:0 2px 10px rgba(60,74,57,.08);padding:4px 6px 4px 8px;gap:2px;min-height:56px}
+#obsh .ob-bar textarea{background:transparent;border:0;box-shadow:none;border-radius:0;outline:none;font-size:16px;color:#2f3a2d}
+#obsh .ob-bar .ob-sm{background:transparent!important;border:0!important;box-shadow:none!important;width:42px;height:42px;border-radius:50%;color:#5c6a57}
+#obsh .ob-bar .ob-sm:active{background:rgba(108,128,100,.12)!important}
+#obsh .ob-bar .ob-sm svg{width:22px;height:22px}
+#obsh .ob-bar #obMic.rec{color:#fff;background:#c9573f!important}
+#obsh .ob-bar #obSend{background:#5d7455!important;color:#fff;width:42px;height:42px;flex:none}
+#obsh .ob-bar #obSend:disabled{display:none}
+#obsh .ob-bar #obSend svg{width:20px;height:20px}
+#obsh .ob-bar #obTalk{display:inline-grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;background:#5d7455;color:#fff;box-shadow:0 2px 8px rgba(60,90,50,.35);-webkit-tap-highlight-color:transparent}
+#obsh .ob-bar #obTalk svg{width:22px;height:22px}
+#obsh .ob-bar #obSend:not(:disabled) ~ #obTalk{display:none}
+#obsh .ob-bar #obTalk:active{filter:brightness(.92)}
+/* экран голосового разговора */
+#ob-talk{align-items:center;text-align:center;gap:12px;padding-top:4px}
+#ob-talk .tk-top{font:700 14px var(--font);color:#6e7868;letter-spacing:.02em}
+#ob-talk .tk-orb{flex:none;width:min(58vw,250px);aspect-ratio:1;border-radius:50%;margin:10px auto 2px;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;
+ background:radial-gradient(circle at 34% 28%,#fff 0%,#eef5e6 26%,#a9c79a 60%,#5f7f55 100%);
+ box-shadow:0 22px 50px -20px rgba(55,90,48,.65),inset 0 -12px 30px rgba(45,75,40,.28),inset 0 8px 22px rgba(255,255,255,.7)}
+#ob-talk .tk-orb::before{content:"";position:absolute;inset:-10%;border-radius:50%;border:2px solid rgba(111,150,95,.35);opacity:0}
+#ob-talk .tk-orb::after{content:"";position:absolute;inset:8%;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,255,255,0) 0 60%,rgba(255,255,255,.75) 78%,rgba(255,255,255,0) 100%);opacity:0}
+#ob-talk .tk-orb[data-s="idle"]{animation:tkB 5.5s ease-in-out infinite}
+#ob-talk .tk-orb[data-s="listen"]{animation:tkL 1.7s ease-in-out infinite}
+#ob-talk .tk-orb[data-s="listen"]::before{animation:tkR 1.7s ease-out infinite}
+#ob-talk .tk-orb[data-s="think"]::after{opacity:1;animation:tkT 1.3s linear infinite}
+#ob-talk .tk-orb[data-s="think"]{animation:tkB 2.4s ease-in-out infinite}
+#ob-talk .tk-orb[data-s="speak"]{animation:tkS .85s ease-in-out infinite}
+#ob-talk .tk-orb[data-s="speak"]::before{animation:tkR 1.1s ease-out infinite}
+@keyframes tkB{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes tkL{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@keyframes tkS{0%,100%{transform:scale(1)}30%{transform:scale(1.07)}60%{transform:scale(.985)}}
+@keyframes tkR{0%{transform:scale(.92);opacity:.6}100%{transform:scale(1.28);opacity:0}}
+@keyframes tkT{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#ob-talk .tk-orb,#ob-talk .tk-orb::before,#ob-talk .tk-orb::after{animation:none!important}}
+#ob-talk .tk-st{font:700 19px/1.2 var(--font);color:#3c4a39;min-height:1.3em}
+#ob-talk .tk-tx{flex:1 1 auto;min-height:0;overflow-y:auto;width:100%;font-size:15.5px;line-height:1.42;color:#4a5846;padding:0 6px}
+#ob-talk .tk-act{display:flex;flex-direction:column;gap:8px;width:100%;flex:none}
+#ob-talk .tk-act:empty{display:none}
+#ob-talk .tk-bar{display:flex;align-items:center;justify-content:center;gap:14px;flex:none;padding-bottom:4px}
+#ob-talk .tk-mute{width:54px;height:54px;border-radius:50%;border:1px solid rgba(108,128,100,.3);background:#fff;color:#4f6a46;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(60,74,57,.1)}
+#ob-talk .tk-mute svg{width:24px;height:24px}
+#ob-talk .tk-mute[aria-pressed="true"]{background:#f1dcd6;color:#b4493e;border-color:rgba(180,73,62,.35)}
+#ob-talk .tk-end{height:54px;padding:0 26px;border-radius:27px;border:0;background:#b4493e;color:#fff;font:700 16px var(--font);cursor:pointer;box-shadow:0 3px 10px rgba(150,60,50,.35)}
+</style>
 <div id="obsh" hidden role="dialog" aria-label="Начать общение"><div class="ob-app">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="ob-i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -1933,8 +1978,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
  <form class="ob-bar" id="obForm" autocomplete="off">
   <textarea id="obMsg" rows="1" placeholder="Скажите или напишите…" aria-label="Ваше сообщение"></textarea>
   <div class="ob-vw" aria-label="Идёт запись"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <button type="button" class="ob-sm rnd" id="obMic" aria-label="Сказать голосом"><svg><use href="#ob-i-mic"/></svg></button>
-  <button type="submit" class="ob-sm g rnd" id="obSend" aria-label="Отправить" disabled><svg><use href="#ob-i-up"/></svg></button>
+  <button type="button" class="ob-sm rnd" id="obMic" aria-label="Диктовать текст"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+  <button type="submit" class="ob-sm g rnd" id="obSend" aria-label="Отправить" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" id="obTalk" aria-label="Голосовой разговор"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button>
  </form>
  <div class="ob-msg" id="obHint"></div>
  <button class="ob-g ob-btn test" id="obTestBtn"><span class="ob-ic tb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 22V13" stroke-width="1.8"/><path d="M12 19c-2-.3-3.4-1.4-4-3" stroke-width="1.5"/><path d="M12 9L18.0 9.0" stroke-width="1.1"/><path d="M12 9L16.2 13.2" stroke-width="1.1"/><path d="M12 9L12.0 15.0" stroke-width="1.1"/><path d="M12 9L7.8 13.2" stroke-width="1.1"/><path d="M12 9L6.0 9.0" stroke-width="1.1"/><path d="M12 9L7.8 4.8" stroke-width="1.1"/><path d="M12 9L12.0 3.0" stroke-width="1.1"/><path d="M12 9L16.2 4.8" stroke-width="1.1"/><circle cx="12" cy="9" r="1.7" fill="currentColor" stroke="none"/><circle cx="19.5" cy="4.5" r=".9" fill="currentColor" stroke="none"/><circle cx="21" cy="8" r=".7" fill="currentColor" stroke="none"/></svg></span><span class="tb-t"><b>Пройти тест дыхания</b><small>одуванчик · свеча · дыхание животом</small></span></button>
@@ -1979,6 +2024,15 @@ input,textarea{-webkit-user-select:text;user-select:text}
  <button class="ob-p ob-btn" id="obFigStop">Достаточно</button>
 </section>
 
+<section class="ob-v" id="ob-talk" hidden>
+ <div class="tk-top">Голосовой разговор</div>
+ <div class="tk-orb" id="tkOrb" data-s="idle" role="button" aria-label="Шар: коснитесь, чтобы заговорить или перебить"></div>
+ <div class="tk-st" id="tkSt">Слушаю вас…</div>
+ <div class="tk-tx" id="tkTx"></div>
+ <div class="tk-act" id="tkAct"></div>
+ <div class="tk-bar"><button type="button" class="tk-mute" id="tkMute" aria-pressed="false" aria-label="Выключить микрофон"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button type="button" class="tk-end" id="tkEnd">Завершить</button></div>
+</section>
+
 <section class="ob-v" id="ob-routes" hidden>
  <div class="ob-row"><img class="ob-av" alt=""><div class="ob-b s">Выберите, как подышать дальше:</div></div>
  <div class="ob-tiles">
@@ -2004,8 +2058,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 "use strict";
 const q = id => document.getElementById(id);
 const OB = q("obsh"); if (!OB) return;
-const VW = ["chat","test","fig","routes","safety","belly","about"];
-function show(v){ OB.dataset.v = v; VW.forEach(n => q("ob-"+n).hidden = n !== v); OB.querySelector(".ob-app").scrollTop = 0; if (v !== "test") { stopMic(); cancelAnimationFrame(warmRaf); cancelAnimationFrame(sRaf); } if (v !== "fig") stopFig(); if (v !== "belly" && typeof stopBelly === "function") stopBelly(); }
+const VW = ["chat","test","fig","routes","safety","belly","about","talk"];
+function show(v){ if (v !== "talk" && window.__talkEnd) window.__talkEnd(); OB.dataset.v = v; VW.forEach(n => q("ob-"+n).hidden = n !== v); OB.querySelector(".ob-app").scrollTop = 0; if (v !== "test") { stopMic(); cancelAnimationFrame(warmRaf); cancelAnimationFrame(sRaf); } if (v !== "fig") stopFig(); if (v !== "belly" && typeof stopBelly === "function") stopBelly(); }
 const ph = (document.querySelector(".vid img") || {}).src || "";
 q("obEntryPh").src = ph; OB.querySelectorAll(".ob-av").forEach(i => i.src = ph);
 q("obEntry").addEventListener("click", () => { OB.hidden = false; show("chat"); toEnd(); requestAnimationFrame(() => { try { autoGrow(); } catch (e) {} }); });
@@ -2536,6 +2590,54 @@ if (TTS) { try { TTS.getVoices(); } catch (e) {}
   const ab = q("abCard"); new MutationObserver(() => spkFor(ab, () => ab.innerText.replace("🔊", ""), false)).observe(ab, {childList:true});
   ["obClose"].forEach(id => q(id).addEventListener("click", () => TTS.cancel())); }
 
+// ===== Голосовой разговор (05.12): слушаю → думаю → говорю; шар можно коснуться, чтобы перебить =====
+const SRX = window.SpeechRecognition || window.webkitSpeechRecognition;
+const TALK = {on:false, muted:false, rec:null, st:"idle", my:0};
+function tkSet(st, txt){ TALK.st = st; q("tkOrb").dataset.s = st; q("tkSt").textContent = txt; }
+function tkBtns(list){ const b = q("tkAct"); b.innerHTML = ""; (list || []).forEach(p => { const x = document.createElement("button"); x.type = "button"; x.className = "ob-btn ob-g"; x.textContent = "▶ " + p.name;
+  x.addEventListener("click", () => { endTalk(); OB.hidden = true; const B = window.__azbBridge; if (B && B.startPractice) { try { B.startPractice(Object.assign({dur:[1, 3, 10]}, p)); } catch (e) {} } }); b.append(x); }); }
+function enterTalk(){
+  if (!SRX) { q("obHint").textContent = "Голосовой разговор работает в Chrome: откройте приложение в нём или пишите текстом."; return; }
+  TALK.on = true; TALK.muted = false; q("tkMute").setAttribute("aria-pressed", "false"); q("tkTx").textContent = ""; tkBtns([]); show("talk"); vctx(); tkListen();
+}
+function endTalk(){ TALK.on = false; TALK.my++; window.__talkCb = null; try { TALK.rec && TALK.rec.abort(); } catch (e) {} TALK.rec = null; stopVoice(); try { TTS && TTS.cancel(); } catch (e) {} if (OB.dataset.v === "talk") show("chat"); }
+window.__talkEnd = () => { if (TALK.on) endTalk(); };
+function tkListen(){
+  if (!TALK.on) return;
+  if (TALK.muted) { tkSet("idle", "Микрофон выключен"); return; }
+  const my = ++TALK.my, r = new SRX(); TALK.rec = r; r.lang = "ru-RU"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  let got = "";
+  tkSet("listen", "Слушаю вас…");
+  r.onresult = e => { let s = ""; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript + " "; got = s.trim(); if (got) q("tkTx").textContent = got; };
+  r.onerror = e => { if (my !== TALK.my) return; if (e.error === "not-allowed" || e.error === "service-not-allowed") { TALK.muted = true; q("tkMute").setAttribute("aria-pressed", "true"); tkSet("idle", "Нет доступа к микрофону. Разрешите его в настройках браузера."); } };
+  r.onend = () => { if (my !== TALK.my || !TALK.on) return; TALK.rec = null; if (got.trim().length > 1) tkAsk(got.trim()); else setTimeout(() => { if (my === TALK.my && TALK.on) tkListen(); }, 250); };
+  try { r.start(); } catch (e) { setTimeout(() => { if (TALK.on) tkListen(); }, 600); }
+}
+function tkAsk(t){ tkSet("think", "Думаю…"); tkBtns([]); const my = ++TALK.my;
+  window.__talkCb = (ans, prs, st) => { window.__talkCb = null; if (my === TALK.my) tkAnswer(ans, prs, st); };
+  send(t); setTimeout(() => { if (TALK.on && TALK.st === "think" && my === TALK.my) { window.__talkCb = null; tkListen(); } }, 60000); }
+function voiceAudio(text){ return new Promise(async res => { stopVoice(); const my = {}; VOICE.cur = my;
+  try { let blob = VCACHE.get(text);
+    if (!blob) { const r = await fetch(API + "/api/tts", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text:text, client:CLIENT})}); if (!r.ok) return res(false); blob = await r.blob(); VCACHE.set(text, blob); }
+    if (VOICE.cur !== my) return res(true);
+    const el = new Audio(); el.src = VOICE.url = URL.createObjectURL(blob); VOICE.el = el; chainFor(el); el.onended = () => res(true); el.onerror = () => res(false); await el.play();
+  } catch (e) { res(false); } }); }
+function browserSay(text){ return new Promise(res => { if (!TTS) return res(); const u = new SpeechSynthesisUtterance(text.replace(/[▶•·]/g, " ")); u.lang = "ru-RU"; u.rate = .95; const v = ruVoice(); if (v) u.voice = v; u.onend = u.onerror = () => res(); TTS.cancel(); TTS.speak(u); }); }
+async function tkAnswer(ans, prs, st){
+  if (!TALK.on) return; q("tkTx").textContent = ans; tkBtns(prs); const my = ++TALK.my; tkSet("speak", "Говорю… коснитесь шара, чтобы перебить");
+  let ok = false; if (VOICE.ok && st !== "limit" && st !== "error") ok = await voiceAudio(ans);
+  if (!ok && TALK.on && my === TALK.my) { if (VOICE.ok && st !== "limit" && st !== "error") q("tkSt").textContent = "Голос Сергия недоступен — читает голос браузера"; await browserSay(ans); }
+  if (TALK.on && my === TALK.my && TALK.st === "speak") tkListen();
+}
+q("tkOrb").addEventListener("click", () => { if (!TALK.on) return;
+  if (TALK.st === "speak") { TALK.my++; stopVoice(); try { TTS && TTS.cancel(); } catch (e) {} tkListen(); }
+  else if (TALK.st === "idle" && !TALK.muted) tkListen(); });
+q("tkMute").addEventListener("click", () => { TALK.muted = !TALK.muted; q("tkMute").setAttribute("aria-pressed", TALK.muted ? "true" : "false");
+  if (TALK.muted) { TALK.my++; try { TALK.rec && TALK.rec.abort(); } catch (e) {} TALK.rec = null; if (TALK.st === "listen") tkSet("idle", "Микрофон выключен"); } else if (TALK.st === "idle") tkListen(); });
+q("tkEnd").addEventListener("click", () => endTalk());
+q("obTalk").addEventListener("click", enterTalk);
+window.__TALK = TALK; window.__tkAsk = tkAsk;
+
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function send(t){
   t = (t || "").replace(/\s+/g, " ").trim(); if (!t) return;
@@ -2551,7 +2653,7 @@ async function send(t){
   } catch (e) { r = null; } }
   if (!r && sampler) { try { const res = await sampler([{role:"user", content:SYS + "\n\nНачинаем."}].concat(hist.slice(-12)), {modelTier:"quick", cache:false}); r = (res && res.text || "").trim(); } catch (e) { r = null; } }
   if (!r) { await wait(650 + Math.random() * 500); if (hit) r = hit[1]; else { r = GEN[genI++ % GEN.length]; genN++; } }
-  typing(false); const bTx = bub(r, false); hist.push({role:"assistant", content:r}); busy = false; if (VOICE.on && VOICE.ok && bst !== "limit" && bst !== "error") sayVoice(r, null, bTx.closest(".ob-b"));
+  typing(false); const bTx = bub(r, false); hist.push({role:"assistant", content:r}); busy = false; if (window.__talkCb) window.__talkCb(r, bpr, bst); else if (VOICE.on && VOICE.ok && bst !== "limit" && bst !== "error") sayVoice(r, null, bTx.closest(".ob-b"));
   if (bpr && bpr.length) { genN = 0; offer(bpr.map(p => ["▶ " + p.name, () => { const B = window.__azbBridge; if (!B || !B.startPractice) return show("routes"); OB.hidden = true; try { B.startPractice(Object.assign({dur:[1, 3, 10]}, p)); } catch (e) {} }, 1])); }
   else if (hit || bst || genN >= 2) { genN = 0; offer(PRACT); }
 }
