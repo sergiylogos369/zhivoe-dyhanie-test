@@ -2647,7 +2647,7 @@ async function sayVoice(text, btn, bubEl){
     let blob = VCACHE.get(text);
     if (!blob) {
       const r = await fetch(API + "/api/tts", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text:text, client:CLIENT})});
-      if (!r.ok) { let e = ""; try { e = (await r.json()).error; } catch (x) {} vnote(bubEl, e === "limit" ? "Озвучка на сегодня закончилась — текст выше." : e === "cap" ? "Озвучка временно недоступна — текст выше." : "Голос сейчас недоступен — текст выше."); if (VOICE.btn) VOICE.btn.classList.remove("on"); return; }
+      if (!r.ok) { let e = ""; try { e = (await r.json()).error; } catch (x) {} vnote(bubEl, e === "limit" ? "Ваш лимит озвучки на сегодня закончен — ответ текстом выше." : e === "cap" ? "Озвучка временно недоступна — текст выше." : "Голос сейчас недоступен — текст выше."); if (VOICE.btn) VOICE.btn.classList.remove("on"); return; }
       blob = await r.blob(); VCACHE.set(text, blob);
     }
     if (VOICE.cur !== my) return;
@@ -2711,14 +2711,14 @@ function tkAsk(t){ tkSet("think", "Думаю…"); tkBtns([]); const my = ++TAL
   send(t); setTimeout(() => { if (TALK.on && TALK.st === "think" && my === TALK.my) { window.__talkCb = null; tkListen(); } }, 60000); }
 function voiceAudio(text){ return new Promise(async res => { stopVoice(); const my = {}; VOICE.cur = my;
   try { let blob = VCACHE.get(text);
-    if (!blob) { const r = await fetch(API + "/api/tts", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text:text, client:CLIENT})}); if (!r.ok) return res(false); blob = await r.blob(); VCACHE.set(text, blob); }
+    if (!blob) { const r = await fetch(API + "/api/tts", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text:text, client:CLIENT})}); if (!r.ok) { let e = ""; try { e = (await r.json()).error; } catch (x) {} return res(e === "limit" || e === "cap" ? e : false); } blob = await r.blob(); VCACHE.set(text, blob); }
     if (VOICE.cur !== my) return res(true);
     const el = new Audio(); el.src = VOICE.url = URL.createObjectURL(blob); VOICE.el = el; orbHook(el); el.onended = () => res(true); el.onerror = () => res(false); await el.play();
   } catch (e) { res(false); } }); }
 function browserSay(text){ return new Promise(res => { if (!TTS) return res(); const u = new SpeechSynthesisUtterance(text.replace(/[▶•·]/g, " ")); u.lang = "ru-RU"; u.rate = .95; const v = ruVoice(); if (v) u.voice = v; u.onend = u.onerror = () => res(); TTS.cancel(); TTS.speak(u); }); }
 async function tkAnswer(ans, prs, st){
   if (!TALK.on) return; TALK.last = ans; const line = tkLine("tk-ans"); tkType(line, ans); if (prs && prs.length) tkBtns(prs); else if (/кнопк/i.test(ans)) { tkBtns([]); const x = document.createElement("button"); x.type = "button"; x.className = "ob-btn ob-g"; x.textContent = "▶ Подобрать практику"; x.addEventListener("click", () => { endTalk(); show("routes"); }); q("tkAct").append(x); } else tkBtns([]); const my = ++TALK.my; tkSet("speak", "Говорю… коснитесь шара, чтобы перебить");
-  let ok = false; if (VOICE.ok && st !== "limit" && st !== "error") ok = await voiceAudio(ans);
+  let ok = false; if (VOICE.ok && st !== "limit" && st !== "error") ok = await voiceAudio(ans); if (ok === "limit" || ok === "cap") { const m = ok === "limit" ? "Ваш лимит озвучки на сегодня закончен. Ответ — текстом выше, завтра голос снова будет доступен." : "Озвучка временно недоступна. Ответ — текстом выше."; q("tkSt").textContent = m; const n = document.createElement("div"); n.className = "tk-vnote"; n.style.cssText = "font-size:.85em;opacity:.75;margin-top:.4em"; n.textContent = m; line.after(n); ok = true; } /* 06.12: после лимита — сообщение вместо голоса браузера (решение Сергия) */
   if (!ok && TALK.on && my === TALK.my) { if (VOICE.ok && st !== "limit" && st !== "error") q("tkSt").textContent = "Голос Сергия недоступен — читает голос браузера"; await browserSay(ans); }
   TALK.typeEnd = true; TALK.lastEnd = performance.now();
   if (TALK.on && my === TALK.my && TALK.st === "speak") setTimeout(() => { if (TALK.on && my === TALK.my && TALK.st === "speak") tkListen(); }, 450); /* пауза, чтобы хвост голоса не попал в микрофон */
