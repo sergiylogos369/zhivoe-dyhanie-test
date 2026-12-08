@@ -3181,6 +3181,28 @@ autoGrow();
 body:has(#room:not([hidden])) #bk2fab{display:none}
 .sheetwin,#toc{z-index:70!important}
 @media (prefers-reduced-motion:reduce){.bk-spread .bk-page{animation:none!important}}
+/* v2: страницы с видео и текстом */
+.bk-text{font-size:15.5px;line-height:1.55}
+.bk-text h4{font-family:Georgia,"Times New Roman",serif;font-size:16.5px;margin:16px 0 6px}
+.bk-text p{margin:0 0 10px}
+.bk-text ul{margin:0 0 10px;padding-left:20px}
+.bk-text li{margin-bottom:4px}
+.bk-text a{color:#4c6b3f;overflow-wrap:anywhere}
+.bk-text img{max-width:72px;border-radius:50%}
+.bk-text .mut{color:#7b735b;font-size:13.5px}
+.bk-video{display:block;width:100%;max-height:62svh;margin:0 auto;border-radius:10px;background:#0000;object-fit:contain;aspect-ratio:9/16}
+.bk-page.warn .bk-text{background:linear-gradient(180deg,#fbf1df,#f3e3c4);border:1px solid #d6b57e;border-radius:12px;padding:14px}
+.bk-page.film .bk-text{display:flex;flex-direction:column;align-items:center}
+.bk-quick{display:flex;gap:8px;margin-bottom:10px;flex:none}
+#bk2 .bk-quick button{flex:1;min-height:58px;padding:8px 6px;border-radius:14px;border:1px solid #4c5c46;background:linear-gradient(180deg,#6f8563,#556a4b);color:#fbf8ee;box-shadow:0 3px 0 #3b4a33;line-height:1.2}
+.bk-quick b{display:block;font-size:14.5px}
+.bk-quick span{font-size:11.5px;opacity:.85}
+/* v2: экраны движка как страницы той же книги */
+.sheet:not(.cover){background:linear-gradient(90deg,#d9cdb0 0,#f3ead5 10px,#fbf6e9 34px,#fdf9ee 100%)!important;box-shadow:inset 0 0 0 1px #d8cba9,inset -6px 0 0 #efe5cb,inset -7px 0 0 #d8cba9!important}
+.sheet:not(.cover) h2,.sheet:not(.cover) h3{font-family:Georgia,"Times New Roman",serif!important;letter-spacing:0}
+.sheet[data-s="2"],.sheet[data-s="3"],.sheet[data-s="4"],.sheet[data-s="5"]{padding-top:46px!important}
+.bk-head{position:absolute;top:13px;left:122px;right:62px;text-align:center;font:italic 12px Georgia,"Times New Roman",serif;color:#8a7f66;border-bottom:1px solid #e3d8bd;padding-bottom:6px;pointer-events:none;white-space:nowrap;overflow:hidden}
+#step{font-family:Georgia,"Times New Roman",serif;font-style:italic}
 </style><script>window.__BK2={"rx": [{"id": "exhale46", "name": "Длинный выдох", "ph": [4, 0, 6, 0], "dur": [1, 3, 10], "say": "Вдох на четыре, мягкий длинный выдох на шесть."}, {"id": "sigh", "name": "Двойной вдох и длинный выдох", "ph": [4, 0, 8, 0], "dur": [1, 3, 10], "say": "Два коротких вдоха носом и длинный спокойный выдох."}, {"id": "coh66", "name": "Ровная волна 6·6", "ph": [6, 0, 6, 0], "dur": [3, 10], "say": "Вдох на шесть, выдох на шесть, как волна."}, {"id": "hum", "name": "Гудящий выдох", "ph": [4, 0, 6, 0], "dur": [3, 10], "say": "На выдохе тихо гудите с закрытым ртом."}, {"id": "lips", "name": "Выдох через губы", "ph": [3, 0, 5, 0], "dur": [1, 3], "say": "Выдыхайте медленно через слегка сомкнутые губы."}, {"id": "shoulders", "name": "Отпустить плечи", "ph": [4, 0, 5, 0], "dur": [1, 3], "say": "На каждом выдохе отпускайте плечи вниз."}, {"id": "nose", "name": "Лёгкое носовое дыхание", "ph": [4, 0, 4, 0], "dur": [3, 10], "say": "Дышите легко и тихо через нос."}, {"id": "open", "name": "Раскрытие руками", "ph": [4, 0, 4, 0], "dur": [3, 10], "say": "На вдохе раскрывайте руки, на выдохе собирайте к груди."}, {"id": "box", "name": "Квадрат 4·4·4·4", "ph": [4, 4, 4, 4], "dur": [3, 10], "say": "Вдох, пауза, выдох, пауза, по четыре счёта."}, {"id": "natural", "name": "Просто наблюдать дыхание", "ph": [5, 0, 5, 0], "dur": [1, 3, 10], "say": "Ничего не меняйте, просто наблюдайте дыхание."}], "cat": [{"t": "Естественное дыхание", "d": "Наблюдение за дыханием без намеренного изменения его ритма или глубины.", "l": "novichok", "r": [5, 0, 5, 0], "s": null}, {"t": "Осознанное наблюдение за вдохом и выдохом", "d": "Внимание к полному дыхательному циклу.", "l": "novichok", "r": [5, 0, 5, 0], "s": null}, {"t": "Диафрагмальное дыхание", "d": "Движение диафрагмы с мягким расширением живота при вдохе.", "l": "novichok", "r": [4, 0, 5, 0], "s": [{"step": 1, "rhythm": [4, 0, 5, 0], "duration": "3 минуты"}, {"step": 2, "rhythm": [4, 0, 6, 0], "duration": "3 минуты"}, {"step": 3, "rhythm": [5, 0, 7, 0], "duration": "3 минуты"}]}, {"t": "Абдоминальное дыхание", "d": "Акцент на движении брюшной стенки.", "l": "novichok", "r": [4, 0, 5, 0], "s": null}, {"t": "Нижнерёберное дыхание", "d": "Расширение нижней части грудной клетки.", "l": "novichok", "r": [4, 0, 5, 0], "s": null}, {"t": "Трёхчастное дыхание", "d": "Последовательное осознавание нижней, средней и верхней областей дыхательного движения.", "l": "novichok", "r": [5, 0, 5, 0], "s": null}, {"t": "Полное йогическое дыхание", "d": "Объединение нескольких областей дыхательного движения в последовательный цикл.", "l": "novichok", "r": [5, 0, 6, 0], "s": null}, {"t": "Носовое дыхание", "d": "Контроль спокойного вдоха и выдоха через нос.", "l": "novichok", "r": [4, 0, 4, 0], "s": null}, {"t": "Дыхание через рот", "d": "Отдельный паттерн, применяемый в определённых тренировочных, спортивных или специальных методиках.", "l": "uchenik", "r": null, "s": null}, {"t": "Дыхание с расслаблением плеч", "d": "Снижение избыточного движения верхней части грудной клетки и плеч.", "l": "novichok", "r": [4, 0, 5, 0], "s": null}, {"t": "Равномерное дыхание", "d": "Вдох и выдох одинаковой длительности.", "l": "novichok", "r": [5, 0, 5, 0], "s": null}, {"t": "Ритм 3–3", "d": "Три условные единицы вдох, три выдох.", "l": "novichok", "r": [3, 0, 3, 0], "s": null}, {"t": "Ритм 4–4", "d": "Четыре условные единицы вдох, четыре выдох.", "l": "novichok", "r": [4, 0, 4, 0], "s": [{"step": 1, "rhythm": [4, 0, 4, 0], "duration": "3 минуты"}, {"step": 2, "rhythm": [5, 0, 5, 0], "duration": "3 минуты"}, {"step": 3, "rhythm": [6, 0, 6, 0], "duration": "3 минуты"}]}, {"t": "Ритм 5–5", "d": "", "l": "novichok", "r": [5, 0, 5, 0], "s": null}, {"t": "Ритм 6–6", "d": "", "l": "novichok", "r": [6, 0, 6, 0], "s": null}, {"t": "Когерентное дыхание", "d": "Медленное равномерное дыхание с подбором комфортного ритма, часто около пяти-шести циклов в минуту.", "l": "novichok", "r": [6, 0, 6, 0], "s": [{"step": 1, "rhythm": [5, 0, 5, 0], "duration": "3 минуты"}, {"step": 2, "rhythm": [6, 0, 6, 0], "duration": "3 минуты"}, {"step": 3, "rhythm": [7, 0, 7, 0], "duration": "3 минуты"}]}, {"t": "Resonance Frequency Breathing", "d": "Дыхание с индивидуальным подбором резонансной частоты, обычно с применением биологической обратной связи.", "l": "praktik", "r": null, "s": null}, {"t": "Square Breathing / Box Breathing", "d": "Четыре равные фазы: вдох → задержка → выдох → задержка. (объединено с B-038)", "l": "uchenik", "r": [4, 4, 4, 4], "s": [{"step": 1, "rhythm": [3, 3, 3, 3], "duration": "3 минуты"}, {"step": 2, "rhythm": [4, 4, 4, 4], "duration": "3 минуты"}, {"step": 3, "rhythm": [5, 5, 5, 5], "duration": "3 минуты"}]}, {"t": "Triangle Breathing", "d": "Три фазы, обычно вдох, выдох и пауза либо иной выбранный трёхчастный ритм.", "l": "uchenik", "r": [4, 0, 4, 4], "s": null}, {"t": "Equal Ratio Breathing", "d": "Равные пропорции дыхательных фаз.", "l": "uchenik", "r": [5, 0, 5, 0], "s": null}, {"t": "Progressive Rhythm Breathing", "d": "Постепенное изменение длительности фаз от цикла к циклу.", "l": "uchenik", "r": null, "s": null}, {"t": "Ladder Breathing", "d": "Ступенчатое увеличение или уменьшение длительности дыхательных фаз.", "l": "uchenik", "r": null, "s": null}, {"t": "Cadence Breathing", "d": "Дыхание в заданном темпе или каденции.", "l": "uchenik", "r": null, "s": null}, {"t": "Paced Breathing", "d": "Дыхание под метроном, визуальный сигнал, музыку или голосовой ритм.", "l": "uchenik", "r": null, "s": null}, {"t": "Удлинённый выдох", "d": "Выдох продолжительнее вдоха.", "l": "novichok", "r": [4, 0, 6, 0], "s": [{"step": 1, "rhythm": [4, 0, 6, 0], "duration": "3 минуты"}, {"step": 2, "rhythm": [4, 0, 7, 0], "duration": "3 минуты"}, {"step": 3, "rhythm": [4, 0, 8, 0], "duration": "3 минуты"}]}, {"t": "Ритм 4–6", "d": "Вдох четыре единицы, выдох шесть.", "l": "novichok", "r": [4, 0, 6, 0], "s": null}, {"t": "Ритм 4–8", "d": "Вдох четыре единицы, выдох восемь — только в комфортном диапазоне, без принуждения.", "l": "uchenik", "r": [4, 0, 8, 0], "s": null}, {"t": "Ритм 1:1,5", "d": "Относительное увеличение длительности выдоха.", "l": "novichok", "r": [4, 0, 6, 0], "s": null}, {"t": "Ритм 1:2", "d": "Выдох в два раза длиннее вдоха, если это переносится спокойно.", "l": "uchenik", "r": [4, 0, 8, 0], "s": null}, {"t": "Extended Exhale Breathing", "d": "Различные протоколы контролируемого удлинения выдоха.", "l": "novichok", "r": [4, 0, 7, 0], "s": null}, {"t": "Pursed-Lip Breathing", "d": "Выдох через слегка сомкнутые губы. Применяется также в клинической респираторной реабилитации (объединено с B-096).", "l": "novichok", "r": [3, 0, 5, 0], "s": [{"step": 1, "rhythm": [3, 0, 5, 0], "duration": "3 минуты"}, {"step": 2, "rhythm": [3, 0, 6, 0], "duration": "3 минуты"}, {"step": 3, "rhythm": [4, 0, 8, 0], "duration": "3 минуты"}]}, {"t": "Soft Release Breathing", "d": "Мягкое освобождение воздуха без активного выталкивания.", "l": "novichok", "r": [4, 0, 6, 0], "s": null}, {"t": "Sighing Breath", "d": "Естественный или контролируемый вздох с последующим расслаблением.", "l": "novichok", "r": [4, 0, 6, 0], "s": null}, {"t": "Cyclic Sighing", "d": "Повторяющийся дыхательный паттерн с акцентом на выдох, включая варианты с двойным вдохом и продолжительным выдохом.", "l": "uchenik", "r": [4, 0, 8, 0], "s": [{"step": 1, "rhythm": [4, 0, 8, 0], "duration": "1 минута"}, {"step": 2, "rhythm": [4, 0, 8, 0], "duration": "3 минуты"}, {"step": 3, "rhythm": [4, 0, 8, 0], "duration": "5 минут"}]}, {"t": "Задержка после вдоха", "d": "Пауза после комфортного вдоха.", "l": "uchenik", "r": [4, 2, 6, 0], "s": null}, {"t": "Задержка после выдоха", "d": "Пауза после обычного выдоха.", "l": "uchenik", "r": [4, 0, 6, 2], "s": null}, {"t": "Дыхание с двумя задержками", "d": "Задержка после вдоха и после выдоха.", "l": "uchenik", "r": [4, 2, 6, 2], "s": null}, {"t": "Breath Retention / Kumbhaka", "d": "Практики задержки дыхания в традиции йоги.", "l": "praktik", "r": null, "s": null}, {"t": "Антар Кумбхака", "d": "Задержка после вдоха.", "l": "praktik", "r": null, "s": null}, {"t": "Бахир Кумбхака", "d": "Задержка после выдоха.", "l": "praktik", "r": null, "s": null}, {"t": "Короткие комфортные паузы", "d": "Непродолжительные естественные остановки без натуживания.", "l": "uchenik", "r": [4, 1, 5, 1], "s": [{"step": 1, "rhythm": [4, 1, 5, 1], "duration": "3 минуты"}, {"step": 2, "rhythm": [4, 2, 6, 2], "duration": "3 минуты"}, {"step": 3, "rhythm": [4, 3, 6, 3], "duration": "3 минуты"}]}, {"t": "Продвинутые задержки", "d": "Специализированные протоколы, не предназначенные для автоматического включения в начальный каталог.", "l": "master", "r": null, "s": null}, {"t": "Нади Шодхана", "d": "Попеременное дыхание через ноздри.", "l": "uchenik", "r": [4, 0, 4, 0], "s": [{"step": 1, "rhythm": [4, 0, 4, 0], "duration": "3 минуты"}, {"step": 2, "rhythm": [5, 0, 5, 0], "duration": "3 минуты"}, {"step": 3, "rhythm": [6, 0, 6, 0], "duration": "3 минуты"}]}, {"t": "Анулома Вилома", "d": "Попеременное дыхание с определёнными вариациями последовательности и задержек в разных школах.", "l": "uchenik", "r": null, "s": null}, {"t": "Уджайи", "d": "Мягкое дыхание с характерным сужением в области горла и тихим дыхательным звуком.", "l": "uchenik", "r": [4, 0, 6, 0], "s": null}, {"t": "Бхрамари", "d": "Дыхание с гудением на выдохе. Входит также в звуковые практики, раздел 15 (объединено с B-142).", "l": "uchenik", "r": [4, 0, 6, 0], "s": [{"step": 1, "rhythm": [4, 0, 6, 0], "duration": "3 минуты"}, {"step": 2, "rhythm": [4, 0, 8, 0], "duration": "3 минуты"}, {"step": 3, "rhythm": [5, 0, 10, 0], "duration": "3 минуты"}]}, {"t": "Шитали", "d": "Вдох через свернутый язык в традиционном варианте.", "l": "uchenik", "r": null, "s": null}, {"t": "Шиткари", "d": "Вдох через зубы с характерным охлаждающим ощущением.", "l": "uchenik", "r": null, "s": null}, {"t": "Чандра Бхедана", "d": "Дыхание с акцентом на левую ноздрю в традиционном протоколе.", "l": "praktik", "r": null, "s": null}, {"t": "Сурья Бхедана", "d": "Дыхание с акцентом на правую ноздрю в традиционном протоколе.", "l": "praktik", "r": null, "s": null}, {"t": "Капалабхати", "d": "Активные выдохи с характерным дыхательным паттерном.", "l": "master", "r": null, "s": null}, {"t": "Бхастрика", "d": "Активное ритмичное дыхание с энергичными вдохом и выдохом.", "l": "master", "r": null, "s": null}, {"t": "Агни Сара", "d": "Специальная работа с брюшной областью и дыхательными фазами.", "l": "master", "r": null, "s": null}, {"t": "Вахни Сара / вариации очистительных практик", "d": "Традиционные дыхательно-абдоминальные техники, требующие точного описания конкретной школы.", "l": "master", "r": null, "s": null}, {"t": "Мурчха Пранаяма", "d": "Специализированная пранаяма с задержками и изменением дыхательного паттерна.", "l": "master", "r": null, "s": null}, {"t": "Плавини Пранаяма", "d": "Традиционная техника с особым способом наполнения и удержания воздуха.", "l": "master", "r": null, "s": null}, {"t": "Сурья и Чандра циклы", "d": "Различные последовательности дыхания с акцентом на ноздри, связанные с традиционными моделями солнечного и лунного дыхания.", "l": "praktik", "r": null, "s": null}, {"t": "Даосское естественное дыхание", "d": "Мягкое естественное дыхание без форсирования.", "l": "novichok", "r": [5, 0, 5, 0], "s": null}, {"t": "Даньтянь-дыхание", "d": "Внимание к области нижнего живота в традиционной даосской модели.", "l": "uchenik", "r": [5, 0, 6, 0], "s": null}, {"t": "Обратное дыхание", "d": "Традиционная схема движения живота, отличающаяся от обычного диафрагмального паттерна.", "l": "praktik", "r": null, "s": null}, {"t": "Цигун-дыхание", "d": "Дыхание, объединённое с движением, расслаблением и вниманием.", "l": "uchenik", "r": null, "s": null}, {"t": "Дыхание с движением рук", "d": "Координация дыхательных фаз с плавными движениями.", "l": "uchenik", "r": null, "s": null}, {"t": "Дыхание раскрытия и закрытия", "d": "Согласование вдоха и выдоха с расширяющими и собирающими движениями тела.", "l": "uchenik", "r": null, "s": null}, {"t": "Дыхание стоя", "d": "Практики спокойного дыхания в статических положениях цигун.", "l": "uchenik", "r": null, "s": null}, {"t": "Дыхание в движении", "d": "Дыхание, координированное с последовательностью движений.; медленное движение с естественным согласованием вдоха и выдоха (объединено с B-089).", "l": "uchenik", "r": null, "s": null}, {"t": "Микрокосмическая орбита", "d": "Медитативная энергетическая практика, в которой дыхание может использоваться вместе с вниманием к традиционным энергетическим каналам.", "l": "praktik", "r": null, "s": null}, {"t": "Six Healing Sounds / Шесть целительных звуков", "d": "Комплекс звуковых, дыхательных и визуализационных практик цигун.", "l": "uchenik", "r": null, "s": null}, {"t": "Дыхание с энергетической визуализацией", "d": "Дыхание, сопровождаемое мысленным образом движения энергии.", "l": "uchenik", "r": null, "s": null}, {"t": "Анапанасати", "d": "Наблюдение за дыханием в буддийской практике.", "l": "uchenik", "r": null, "s": null}, {"t": "Сусокукан", "d": "Практика счёта дыханий в дзэн-традиции.", "l": "uchenik", "r": null, "s": null}, {"t": "Дыхание в випассане", "d": "Наблюдение за дыхательными ощущениями без изменения паттерна.", "l": "uchenik", "r": null, "s": null}, {"t": "Shamatha — дыхание как объект концентрации", "d": "Стабилизация внимания на дыхании.", "l": "uchenik", "r": null, "s": null}, {"t": "Туммо", "d": "Тибетская практика внутреннего тепла с дыхательными, телесными и визуализационными элементами.", "l": "master", "r": null, "s": null}, {"t": "Vase Breathing", "d": "Тибетские практики «дыхания в сосуде» с определёнными схемами дыхания и удержания.", "l": "master", "r": null, "s": null}, {"t": "Nine Round Breathing", "d": "Девять циклов очищающего дыхания в различных тибетских традициях и вариациях.", "l": "praktik", "r": null, "s": null}, {"t": "Tibetan Cleansing Breath", "d": "Традиционные очищающие дыхательные последовательности, требующие проверки конкретного происхождения и формы.", "l": "praktik", "r": null, "s": null}, {"t": "Mindfulness Breathing", "d": "Внимательное наблюдение за дыханием.", "l": "novichok", "r": [5, 0, 5, 0], "s": null}, {"t": "Дыхание для концентрации", "d": "Удержание внимания на выбранном аспекте дыхания.", "l": "uchenik", "r": null, "s": null}, {"t": "Дыхание и сканирование тела", "d": "Совмещение дыхания с последовательным вниманием к телу.", "l": "novichok", "r": [5, 0, 5, 0], "s": null}, {"t": "Дыхание с расслаблением", "d": "Снижение мышечного напряжения во время дыхательного цикла.", "l": "novichok", "r": [5, 0, 5, 0], "s": null}, {"t": "Дыхание с визуализацией", "d": "Создание образа на вдохе, выдохе или во всём цикле. Медитативная работа с дыханием, образом, вниманием и символической моделью (объединено с B-079).", "l": "uchenik", "r": null, "s": null}, {"t": "Дыхание и эмоциональное наблюдение", "d": "Наблюдение за эмоциями без необходимости менять дыхание.", "l": "novichok", "r": [5, 0, 5, 0], "s": null}, {"t": "Дыхание с молитвой", "d": "Синхронизация дыхания с молитвенной фразой или повторением.", "l": "novichok", "r": [5, 0, 5, 0], "s": null}, {"t": "Дыхание с мантрой", "d": "Ритмическое дыхание и повторение звука или мантры; синхронизация дыхания и повторения мантры. Применяется в тибетской и звуковой практике (объединено с B-078, B-144).", "l": "uchenik", "r": null, "s": null}, {"t": "Walking Meditation Breathing", "d": "Координация дыхания и ходьбы.", "l": "novichok", "r": [5, 0, 5, 0], "s": null}, {"t": "Метод Бутейко", "d": "Метод дыхательного переобучения, включающий носовое дыхание, снижение чрезмерного дыхательного объёма и определённые упражнения с паузами.", "l": "praktik", "r": null, "s": null}, {"t": "Control Pause", "d": "Контрольная пауза, применяемая в рамках определённых методик Бутейко.", "l": "praktik", "r": null, "s": null}, {"t": "Reduced Breathing", "d": "Уменьшение объёма дыхания в рамках специального тренинга.", "l": "praktik", "r": null, "s": null}, {"t": "Лёгкое носовое дыхание", "d": "Тренировка привычки спокойного дыхания через нос.", "l": "praktik", "r": null, "s": null}, {"t": "Papworth Method", "d": "Дыхательное переобучение, включающее диафрагмальное дыхание и расслабление.", "l": "praktik", "r": null, "s": null}, {"t": "Breathing Pattern Retraining", "d": "Общее направление переобучения дыхательного паттерна.", "l": "praktik", "r": null, "s": null}, {"t": "Фролов / эндогенное дыхание", "d": "Методика с использованием специальных дыхательных устройств и сопротивления дыханию.", "l": "praktik", "r": null, "s": null}, {"t": "Респираторный тренинг с сопротивлением", "d": "Специальные устройства для тренировки вдоха или дыхательных мышц.", "l": "praktik", "r": null, "s": null}, {"t": "Inspiratory Muscle Training", "d": "Тренировка силы и выносливости инспираторных мышц с помощью специализированного сопротивления.", "l": "praktik", "r": null, "s": null}, {"t": "Стрельникова", "d": "Парадоксальная дыхательная гимнастика с короткими активными вдохами и движениями.", "l": "praktik", "r": null, "s": null}, {"t": "Основной комплекс Стрельниковой", "d": "Последовательность базовых упражнений гимнастики.", "l": "praktik", "r": null, "s": null}, {"t": "Восемь / двенадцать / расширенные комплексы", "d": "Варианты учебных последовательностей в зависимости от используемого комплекса и источника.", "l": "praktik", "r": null, "s": null}, {"t": "Дыхание с наклонами", "d": "Координация вдохов и выдохов с движением корпуса.", "l": "praktik", "r": null, "s": null}, {"t": "Дыхание с поворотами", "d": "Дыхательный ритм, согласованный с движением туловища.", "l": "praktik", "r": null, "s": null}, {"t": "Дыхание с движениями рук", "d": "Координация вдоха и выдоха с гимнастическими движениями.", "l": "praktik", "r": null, "s": null}, {"t": "Динамическое дыхание", "d": "Дыхательные упражнения во время повторяющихся движений.", "l": "praktik", "r": null, "s": null}, {"t": "Дыхание при растяжении", "d": "Спокойное дыхание в статических и динамических растягивающих положениях.", "l": "praktik", "r": null, "s": null}, {"t": "Дыхание во время ходьбы", "d": "Ритм дыхания, согласованный с шагами.", "l": "praktik", "r": null, "s": null}, {"t": "Беговое дыхание", "d": "Различные каденции дыхания во время бега.", "l": "praktik", "r": null, "s": null}, {"t": "Cadence Running Breathing", "d": "Например, дыхательные схемы, согласованные с определённым количеством шагов.", "l": "praktik", "r": null, "s": null}, {"t": "Дыхание во время силовых упражнений", "d": "Управление дыханием во время нагрузки и восстановления.", "l": "praktik", "r": null, "s": null}, {"t": "Дыхание при растяжении и йоге", "d": "Согласование дыхания с позами.", "l": "praktik", "r": null, "s": null}, {"t": "Дыхание при восстановлении после нагрузки", "d": "Спокойное дыхание после физической активности.", "l": "praktik", "r": null, "s": null}, {"t": "Дыхание для выносливости", "d": "Тренировочные подходы к контролю дыхательного ритма в аэробных нагрузках.", "l": "praktik", "r": null, "s": null}, {"t": "Oxygen Advantage", "d": "Современная система дыхательного тренинга, связанная с носовым дыханием, контролем дыхательного паттерна и упражнениями с паузами.", "l": "praktik", "r": null, "s": null}, {"t": "Дыхание для контроля нагрузки", "d": "Практики наблюдения за дыханием как способом оценки переносимости физической активности.", "l": "praktik", "r": null, "s": null}, {"t": "Дыхание пловца", "d": "Ритмическое дыхание с согласованием вдоха и движений в воде.", "l": "praktik", "r": null, "s": null}, {"t": "Двустороннее дыхание при плавании", "d": "Вдохи с чередованием сторон.", "l": "praktik", "r": null, "s": null}, {"t": "Дыхание с заданным числом гребков", "d": "Управление дыхательным ритмом в плавании.", "l": "praktik", "r": null, "s": null}, {"t": "Предстартовое дыхание", "d": "Подготовка дыхания перед погружением или физической нагрузкой.", "l": "praktik", "r": null, "s": null}, {"t": "Freediving Relaxation Breathing", "d": "Расслабляющее дыхание в подготовительном этапе фридайвинга.", "l": "praktik", "r": null, "s": null}, {"t": "Static Apnea", "d": "Тренировка задержки дыхания в неподвижном состоянии.", "l": "master", "r": null, "s": null}, {"t": "CO₂ Tolerance Tables", "d": "Специальные таблицы тренировки переносимости углекислого газа.", "l": "master", "r": null, "s": null}, {"t": "O₂ Tables", "d": "Специализированные таблицы тренировки задержки дыхания.", "l": "master", "r": null, "s": null}, {"t": "Recovery Breathing", "d": "Восстановительное дыхание после задержки.", "l": "master", "r": null, "s": null}, {"t": "Diving Breathing Techniques", "d": "Специальные дыхательные методы для подводных видов деятельности.", "l": "master", "r": null, "s": null}, {"t": "Wim Hof Method", "d": "Циклическая гипервентиляция, задержка дыхания и другие компоненты метода, включая холодовые практики в полном протоколе.", "l": "master", "r": null, "s": null}, {"t": "Conscious Connected Breathing", "d": "Связанное дыхание без выраженных пауз между фазами.", "l": "master", "r": null, "s": null}, {"t": "Rebirthing Breathwork", "d": "Связанное дыхание, применяемое в рамках метода ребёфинга.", "l": "master", "r": null, "s": null}, {"t": "Holotropic Breathwork", "d": "Интенсивная дыхательная практика, обычно в рамках организованной сессии.", "l": "master", "r": null, "s": null}, {"t": "Transformational Breath", "d": "Авторская система дыхания с определённым подходом к телу и дыхательному паттерну.", "l": "master", "r": null, "s": null}, {"t": "Biodynamic Breathwork", "d": "Система, объединяющая дыхание, телесную работу и элементы эмоциональной практики.", "l": "master", "r": null, "s": null}, {"t": "Integrative Breathwork", "d": "Интегративные подходы к дыханию, телесным ощущениям и эмоциональной работе.", "l": "master", "r": null, "s": null}, {"t": "Shamanic Breathwork", "d": "Современные дыхательные сессии, использующие музыку, ритм, внимание и традиционные символические рамки.", "l": "master", "r": null, "s": null}, {"t": "SOMA Breath", "d": "Авторская система с дыхательными циклами, музыкой, медитацией и визуализацией.", "l": "master", "r": null, "s": null}, {"t": "Sudarshan Kriya / SKY", "d": "Система циклических дыхательных ритмов, представленная в рамках определённой школы.", "l": "master", "r": null, "s": null}, {"t": "Vivation", "d": "Связанное дыхание и осознанная работа с переживаниями в рамках авторской системы.", "l": "master", "r": null, "s": null}, {"t": "Clarity Breathwork", "d": "Современный формат дыхательных сессий и эмоциональной работы.", "l": "master", "r": null, "s": null}, {"t": "Group Breathwork", "d": "Групповые сессии дыхания с различными протоколами.", "l": "praktik", "r": null, "s": null}, {"t": "Music-Driven Breathwork", "d": "Практики, в которых дыхательный ритм и сессия организованы музыкальным сопровождением.", "l": "praktik", "r": null, "s": null}, {"t": "Гудение на выдохе", "d": "Мягкое звучание при выдохе.", "l": "uchenik", "r": null, "s": null}, {"t": "Ом-дыхание", "d": "Синхронизация дыхания и произнесения Ом.", "l": "uchenik", "r": null, "s": null}, {"t": "Тональное дыхание", "d": "Выдох с длительным звуком или тоном.", "l": "uchenik", "r": null, "s": null}, {"t": "Vocal Resonance Breathing", "d": "Дыхание и голосовые вибрации.", "l": "uchenik", "r": null, "s": null}, {"t": "Дыхание с пением", "d": "Связь дыхания и вокального фразирования.", "l": "uchenik", "r": null, "s": null}, {"t": "Дыхание с музыкальным ритмом", "d": "Практика по звуковому сигналу или музыкальному темпу.", "l": "uchenik", "r": null, "s": null}, {"t": "Дыхание бабочки", "d": "Авторская практика проекта «Азбука здоровой жизни». Требует отдельного утверждённого протокола.", "l": "author", "r": null, "s": null}, {"t": "Персональный дыхательный ритм", "d": "Индивидуальная настройка фаз вдоха, выдоха и комфортных пауз.", "l": "novichok", "r": [4, 0, 6, 0], "s": null}]};</script><script>/* Прототип 2: интерактивная книга поверх движка Прототипа 1. Действия выполняет сам движок. */
 (function () {
   "use strict";
@@ -3207,12 +3229,8 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
     var d = qa("details", root)[i]; if (!d) return;
     qa("details", root).forEach(function (x) { x.open = x === d; }); showEl(d);
   }
-  function strel(i) { leave(); $("toc").hidden = false; var a = menuAc("Дыхательная гимнастика"); openAc(a); setTimeout(function () { openDetails(a, i); }, 80); }
-  function support(k, i) {
-    leave(); toSheet(5, function () {
-      var a = qa('.sheet[data-s="5"] .acc > .ac')[k]; openAc(a);
-      if (i === undefined) showEl(a); else openDetails($("butBlock"), i);
-    });
+  function support(k) {
+    leave(); toSheet(5, function () { var a = qa('.sheet[data-s="5"] .acc > .ac')[k]; openAc(a); showEl(a); });
   }
   function start(p, mode) {
     leave();
@@ -3223,30 +3241,49 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
   /* ---------- содержимое ---------- */
   var chapters = [];
   function chapter(num, title, lead) { var c = { num: num, title: title, lead: lead, sections: [] }; chapters.push(c); return c; }
-  function section(c, title, items, extra) { c.sections.push({ title: title, items: items, extra: extra || "" }); }
+  function section(c, title, items, extra) { var s = { title: title, items: items, extra: extra || "" }; c.sections.push(s); return s; }
+  function text(c, title, html, cls) { var s = section(c, title, [], ""); s.html = html || ""; s.cls = cls || ""; return s; }
   var it = function (t, d, run, o) { return { t: t, d: d || "", run: run, o: o || {} }; };
+  var jump = function (s, t, d, o) { var x = it(t, d, function () { go2(s.page); }, o); x.jump = s; return x; };
+
+  function windowText(id) {
+    var box = q("#w-" + id + " .sbox"); if (!box) return "";
+    var c = box.cloneNode(true); qa(".x,h3", c).forEach(function (n) { n.remove(); }); return c.innerHTML;
+  }
+  function menuText(title) {
+    var a = menuAc(title), box = a && (q(".tin", a) || q(".acb", a)); if (!box) return '<p class="bk-p">Раздел готовится.</p>';
+    var c = box.cloneNode(true); qa("button,script,style", c).forEach(function (n) { n.remove(); }); return c.innerHTML;
+  }
+  function detailsText(root, i) {
+    var d = root && qa("details", root)[i]; if (!d) return '<p class="bk-p">Раздел не найден.</p>';
+    var c = d.cloneNode(true); qa("summary,script,style", c).forEach(function (n) { n.remove(); });
+    qa("[id]", c).forEach(function (n) { n.removeAttribute("id"); });
+    qa("video", c).forEach(function (v) { v.className = "bk-video"; v.setAttribute("preload", "none"); });
+    return c.innerHTML;
+  }
 
   var c1 = chapter("I", "Начало пути", "Прежде чем дышать");
-  section(c1, "Как устроена книга", [
-    it("Противопоказания и важное", "прочитайте перед практикой", function () { win("contra"); }, { warn: 1 }),
-    it("Знакомство с дыханием", "главы будущего видео", function () { win("intro"); }),
-    it("Как проходит практика", "три способа дышать", function () { win("how"); }),
+  var first = section(c1, "С чего начать", [], '<p class="bk-p">Откройте <b>Содержание</b> и нажмите на нужную строку: практика, видео или разговор откроются сразу.</p><p class="bk-p">Листайте страницы пальцем в сторону или стрелками внизу. Красная ленточка всегда возвращает к содержанию.</p>');
+  var sContra = text(c1, "Противопоказания и важное", windowText("contra"), "warn");
+  var sIntro = text(c1, "Знакомство с дыханием", windowText("intro"));
+  var sHow = text(c1, "Как проходит практика", windowText("how"));
+  first.items = [
+    jump(sContra, "Противопоказания и важное", "прочитайте первым", { warn: 1 }),
     it("Пройти тест дыхания", "узнайте, с чего начать", function () { leave(); toSheet(1, function () { var b = $("obEntryTest"); if (b) b.click(); }); }),
-    it("Об авторе", "Сергий Логос", function () { win("author"); })
-  ], '<p class="bk-p">Откройте <b>Содержание</b> и нажмите на нужную строку: практика, видео или разговор откроются сразу.</p><p class="bk-p">Листайте страницы пальцем в сторону или стрелками внизу. Красная ленточка сверху всегда возвращает к содержанию.</p>');
+    jump(sHow, "Как проходит практика", "три способа дышать"),
+    jump(sIntro, "Знакомство с дыханием", "главы будущего видео")
+  ];
 
   var c2 = chapter("II", "Как вы себя чувствуете", "Выберите состояние, и книга подберёт практику");
   qa("#acc .ac").forEach(function (ac) {
     var name = txt(q(".ach", ac));
-    var items = qa("[data-st]", ac).map(function (b) {
-      var st = b.getAttribute("data-st");
-      if (st === "support") return it("Мне нужна поддержка", "страница «Я рядом»", function () { leave(); toSheet(5); });
+    section(c2, name, qa("[data-st]", ac).map(function (b) {
+      if (b.getAttribute("data-st") === "support") return it("Мне нужна поддержка", "страница «Я рядом»", function () { leave(); toSheet(5); });
       return it(txt(b), "", function () { leave(); b.click(); });
-    });
-    section(c2, name, items);
+    }));
   });
 
-  var c3 = chapter("III", "Практики с ведущим", "Нажмите, и практика начнётся");
+  var c3 = chapter("III", "Дыхательные практики", "Нажмите, и практика начнётся");
   section(c3, "Три способа дышать", [
     it("С Сергием Логосом", "дышите вместе в комнате", function () { start(null, "sergiy"); }),
     it("Сакральная геометрия", "фигура раскрывается на вдохе", function () { start(null, "geo"); }),
@@ -3257,45 +3294,48 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
   }));
 
   var c4 = chapter("IV", "Дыхательные методы", "Видео, история и научное обоснование");
-  section(c4, "Гимнастика Стрельниковой", [
-    it("О практике", "видео · 2 мин", function () { strel(0); }),
-    it("Практика: 12 упражнений", "видео · 13 мин", function () { strel(1); }),
-    it("История метода и научное обоснование", "", function () { strel(2); }),
-    it("Противопоказания и важное", "", function () { strel(3); }, { warn: 1 })
-  ]);
-  section(c4, "Метод Бутейко", [
-    it("О практике", "видео · 2 мин", function () { support(0, 0); }),
-    it("Практика поверхностного дыхания", "видео · 9 мин", function () { support(0, 1); }),
-    it("История метода и научное обоснование", "", function () { support(0, 2); }),
-    it("Противопоказания и важное", "", function () { support(0, 3); }, { warn: 1 })
-  ]);
+  function method(title, root, names) {
+    var intro = section(c4, title, []);
+    var parts = names.map(function (n, i) {
+      var s = text(c4, title + " · " + n[0], detailsText(root, i), n[2]); s.sub = true; return s;
+    });
+    intro.items = names.map(function (n, i) { return jump(parts[i], n[0], n[1], n[2] === "warn" ? { warn: 1 } : {}); });
+  }
+  method("Гимнастика Стрельниковой", menuAc("Дыхательная гимнастика"), [["О практике", "видео · 2 мин", "film"], ["Практика: 12 упражнений", "видео · 13 мин", "film"], ["История и наука", "", ""], ["Противопоказания", "", "warn"]]);
+  method("Метод Бутейко", $("butBlock"), [["О практике", "видео · 2 мин", "film"], ["Поверхностное дыхание", "видео · 9 мин", "film"], ["История и наука", "", ""], ["Противопоказания", "", "warn"]]);
 
-  var c5 = chapter("V", "Я рядом", "Поддержка и тихая настройка");
-  section(c5, "Поддержка", [
-    it("Медитативная саморегуляция с Сергием Логосом", "голос и практики", function () { support(0); }),
+  var c5 = chapter("V", "Все практики по уровням", "Полный каталог книги. Серые строки ещё готовятся");
+  [["novichok", "Новичок"], ["uchenik", "Ученик"], ["praktik", "Практик"], ["master", "Мастер"], ["author", "Авторская"]].forEach(function (l) {
+    var list = D.cat.filter(function (c) { return c.l === l[0]; }).map(function (c) {
+      var on = c.r && c.l !== "master" && c.l !== "author";
+      return it(c.t, on ? rhythm(c.s ? c.s[0].rhythm : c.r) : "скоро",
+        on ? function () { start({ name: c.t, ph: c.s ? c.s[0].rhythm : c.r, say: c.d }); } : null, { off: !on, cat: 1 });
+    });
+    list.sort(function (a, b) { return (a.o.off ? 1 : 0) - (b.o.off ? 1 : 0); });
+    if (list.length) section(c5, l[1], list);
+  });
+
+  var c6 = chapter("VI", "Я рядом", "Поддержка и тихая настройка");
+  section(c6, "Поддержка", [
+    it("Медитативная саморегуляция с Сергием Логосом", "", function () { support(0); }),
     it("Психологическая поддержка", "взрослые, подростки, дети и семьи", function () { support(1); }),
     it("Подышать вместе минуту", "без задержек и усилий", function () { support(2); }),
     it("Вдохновляющие слова", "", function () { support(3); })
   ]);
 
-  var c6 = chapter("VI", "Разговор и ваш путь", "Спросить, записать, вернуться");
-  section(c6, "Общение и дневник", [
-    it("Поговорить с Сергием", "голосом или текстом", function () { leave(); toSheet(1, function () { $("obEntry").click(); }); }),
+  var c7 = chapter("VII", "Разговор и ваш путь", "Спросить, записать, вернуться");
+  var talk = section(c7, "Общение и дневник", []);
+  var sLib = text(c7, "Библиотека", menuText("Библиотека"));
+  var sBoard = text(c7, "Моя доска", menuText("Моя доска"));
+  var sAuthor = text(c7, "Об авторе", windowText("author"));
+  var chat = it("Поговорить с Сергием", "голосом или текстом", function () { leave(); toSheet(1, function () { $("obEntry").click(); }); });
+  talk.items = [
+    chat,
     it("Ваш дневник", "отметки после практик", function () { leave(); toSheet(4, function () { openAc(qa('.sheet[data-s="4"] .acc > .ac')[2]); }); }),
-    it("Библиотека", "готовится", function () { $("toc").hidden = false; openAc(menuAc("Библиотека")); }),
-    it("Моя доска", "готовится", function () { $("toc").hidden = false; openAc(menuAc("Моя доска")); })
-  ]);
-
-  var c7 = chapter("VII", "Все практики по уровням", "Полный каталог книги. Серые строки ещё готовятся");
-  [["novichok", "Новичок"], ["uchenik", "Ученик"], ["praktik", "Практик"], ["master", "Мастер"], ["author", "Авторская"]].forEach(function (l) {
-    var items = D.cat.filter(function (c) { return c.l === l[0]; }).map(function (c) {
-      var on = c.r && c.l !== "master" && c.l !== "author";
-      return it(c.t, on ? rhythm(c.s ? c.s[0].rhythm : c.r) : "скоро",
-        on ? function () { start({ name: c.t, ph: c.s ? c.s[0].rhythm : c.r, say: c.d }); } : null, { off: !on });
-    });
-    items.sort(function (a, b) { return (a.o.off ? 1 : 0) - (b.o.off ? 1 : 0); });
-    if (items.length) section(c7, l[1], items);
-  });
+    jump(sLib, "Библиотека", "готовится"),
+    jump(sBoard, "Моя доска", "готовится"),
+    jump(sAuthor, "Об авторе", "Сергий Логос")
+  ];
 
   /* ---------- вёрстка страниц ---------- */
   var PER = 8, pages = [], items = [];
@@ -3309,26 +3349,27 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
     c.page = pages.length;
     c.sections.forEach(function (s, si) {
       s.page = pages.length;
-      var rows = s.items.map(function (x) { x.page = pages.length; x.i = reg(x); return x; });
+      var rows = s.items.map(function (x) { x.i = reg(x); return x; });
       for (var a = 0; a < Math.max(1, rows.length); a += PER) {
         var part = rows.slice(a, a + PER);
         part.forEach(function (x) { x.page = pages.length; });
         pages.push({
-          head: "Глава " + c.num + " · " + c.title,
+          head: "Глава " + c.num + " · " + c.title, cls: s.cls || "",
           html: (si === 0 && a === 0 ? '<div class="bk-chap"><i>Глава ' + c.num + '</i><h2>' + esc(c.title) + '</h2><p>' + esc(c.lead) + '</p></div>' : "") +
             '<h3>' + esc(s.title) + (a ? ' <small>продолжение</small>' : "") + '</h3>' + (a ? "" : s.extra) +
-            '<div class="bk-list">' + part.map(function (x) { return row(x, x.i); }).join("") + '</div>'
+            (s.html !== undefined ? '<div class="bk-text">' + s.html + '</div>' : '<div class="bk-list">' + part.map(function (x) { return row(x, x.i); }).join("") + '</div>')
         });
       }
     });
   });
   function tocHtml() {
     return '<div class="bk-title"><i>Сергий Логос</i><h1>Азбука здорового дыхания</h1><span aria-hidden="true">❦</span></div>' +
+      '<div class="bk-quick"><button data-p="' + chapters[1].page + '"><b>Подобрать практику</b><span>по самочувствию</span></button><button data-i="' + chat.i + '"><b>Спросить Сергия</b><span>голосом или текстом</span></button></div>' +
       '<input class="bk-find" type="search" placeholder="Найти практику или раздел" aria-label="Поиск по книге">' +
       '<div class="bk-found"></div><nav class="bk-toc"><h3>Содержание</h3>' +
       chapters.map(function (c) {
         return '<section><button class="bk-ch" data-p="' + c.page + '"><b>' + c.num + '</b><span>' + esc(c.title) + '</span><em>' + (c.page + 1) + '</em></button>' +
-          c.sections.map(function (s) { return '<button class="bk-line" data-p="' + s.page + '"><span>' + esc(s.title) + '</span><i></i><em>' + (s.page + 1) + '</em></button>'; }).join("") + '</section>';
+          c.sections.filter(function (s) { return !s.sub; }).map(function (s) { return '<button class="bk-line" data-p="' + s.page + '"><span>' + esc(s.title) + '</span><i></i><em>' + (s.page + 1) + '</em></button>'; }).join("") + '</section>';
       }).join("") + '</nav>';
   }
 
@@ -3346,7 +3387,7 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
   try { cur = parseInt(localStorage.getItem("azb2.page") || "0", 10) || 0; } catch (e) {}
   function sheet(n) {
     var p = pages[n]; if (!p) return '<article class="bk-page blank"></article>';
-    return '<article class="bk-page" data-n="' + n + '">' + (p.kind === "toc" ? tocHtml() : '<div class="bk-run">' + esc(p.head) + '</div>' + p.html) + '<div class="bk-foot">' + (n + 1) + '</div></article>';
+    return '<article class="bk-page ' + (p.cls || "") + '" data-n="' + n + '">' + (p.kind === "toc" ? tocHtml() : '<div class="bk-run">' + esc(p.head) + '</div>' + p.html) + '<div class="bk-foot">' + (n + 1) + '</div></article>';
   }
   function render(dir) {
     cur = Math.max(0, Math.min(pages.length - 1, cur));
@@ -3359,17 +3400,18 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
     q(".bk-next", el).disabled = cur + (wide.matches ? 2 : 1) >= pages.length;
     try { localStorage.setItem("azb2.page", String(cur)); } catch (e) {}
   }
+  function go2(p) { var d = p >= cur ? 1 : -1; cur = p; render(d); }
   function turn(d) { var n = cur + d * (wide.matches ? 2 : 1); if (n < 0 || n >= pages.length) return; cur = n; render(d); }
   function openBook(p) { if (p !== undefined) cur = p; el.hidden = false; fab.hidden = true; render(1); }
-  function leave() { el.hidden = true; fab.hidden = false; $("toc").hidden = true; qa(".sheetwin").forEach(function (w) { w.hidden = true; }); qa("video").forEach(function (v) { if (v.controls) v.pause(); }); }
+  function leave() { spread.innerHTML = ""; el.hidden = true; fab.hidden = false; $("toc").hidden = true; qa(".sheetwin").forEach(function (w) { w.hidden = true; }); qa("video").forEach(function (v) { if (v.controls) v.pause(); }); }
 
   el.addEventListener("click", function (e) {
     e.stopPropagation();
     var b = e.target.closest("button"); if (!b) return;
-    if (b.classList.contains("bk-close")) { el.hidden = true; fab.hidden = true; return; }
+    if (b.classList.contains("bk-close")) { spread.innerHTML = ""; el.hidden = true; fab.hidden = true; return; }
     if (b.classList.contains("bk-prev")) { turn(-1); return; }
     if (b.classList.contains("bk-next")) { turn(1); return; }
-    if (b.hasAttribute("data-p")) { var p = +b.getAttribute("data-p"), d = p >= cur ? 1 : -1; cur = p; render(d); return; }
+    if (b.hasAttribute("data-p")) { go2(+b.getAttribute("data-p")); return; }
     if (b.hasAttribute("data-i")) items[+b.getAttribute("data-i")].run();
   });
   el.addEventListener("input", function (e) {
@@ -3395,11 +3437,15 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
     if (e.target.tagName !== "INPUT") { if (e.key === "ArrowRight") turn(1); if (e.key === "ArrowLeft") turn(-1); }
     e.stopImmediatePropagation();
   }, true);
-  if (wide.addEventListener) wide.addEventListener("change", function () { if (!el.hidden) render(); });
+  if (wide.addEventListener) wide.addEventListener("change", function () { if (!el.hidden && !document.fullscreenElement) render(); });
 
-  fab.onclick = function () { qa("video").forEach(function (v) { if (v.controls) v.pause(); }); qa(".vm.playing .vplay").forEach(function (b) { b.click(); }); $("toc").hidden = true; openBook(); };
+  fab.onclick = function () { cur = 0; qa("video").forEach(function (v) { if (v.controls) v.pause(); }); qa(".vm.playing .vplay").forEach(function (b) { b.click(); }); $("toc").hidden = true; openBook(); };
   $("open").onclick = function () { openBook(0); };
   $("resume").onclick = function () { openBook(); };
-  window.__bk2 = { open: openBook, pages: pages.length, items: items.length };
+  [[2, "Самочувствие и время"], [3, "Выбор практики"], [4, "После практики"], [5, "Я рядом"]].forEach(function (x) {
+    var sh = q('.sheet[data-s="' + x[0] + '"]'); if (!sh) return;
+    var h = document.createElement("div"); h.className = "bk-head"; h.textContent = x[1]; sh.appendChild(h);
+  });
+  window.__bk2 = { open: openBook, pages: pages.length, items: items.length, map: chapters.map(function (c) { return c.sections.map(function (s) { return s.title + "=" + s.page; }); }) };
 })();
 </script></body></html>
