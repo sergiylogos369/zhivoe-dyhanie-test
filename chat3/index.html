@@ -4035,7 +4035,7 @@ body.bk-hush{background:var(--ral)!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.39";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.40";
     q(".bk-prev", el).disabled = cur === 0;
     q(".bk-next", el).disabled = cur + (two ? 2 : 1) >= pages.length;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -4440,7 +4440,7 @@ body.bk-hush{background:var(--ral)!important}
   (function () {
     try {
       var c = document.createElement("canvas"); c.width = c.height = 96; var g = c.getContext("2d"), d = g.createImageData(96, 96);
-      for (var i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = 255; d.data[i + 3] = Math.random() < 0.5 ? Math.round(Math.random() * 56) : 0; }
+      for (var i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = 255; d.data[i + 3] = Math.random() < 0.3 ? Math.round(Math.random() * 14) : 0; }
       g.putImageData(d, 0, 0);
       var u = 'url("' + c.toDataURL("image/png") + '")';
       document.documentElement.style.setProperty("--grain", u); el.style.setProperty("--grain", u);
