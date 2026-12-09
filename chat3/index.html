@@ -3716,7 +3716,6 @@ body.bk-hush{background:var(--ral)!important}
 #bk2 .stf__item{-webkit-backface-visibility:hidden;backface-visibility:hidden}
 #bk2 .stf__item .bk-page{transform:translateZ(0);contain:layout paint}
 /* во время листания всё анимированное на страницах замирает */
-body.bk-flip #bk2 *,body.bk-flip #bk2 *::before,body.bk-flip #bk2 *::after{animation-play-state:paused!important;transition:none!important}
 /* v3.35: без бегущего блика на аудиоплашках — везде */
 .tp-shine,#bk2 .tp-shine,.vp-old .tp-shine{display:none!important;animation:none!important}
 /* v3.36: без жемчужного перелива по краю раскрытых блоков — блок выделяется тенью */
@@ -4034,7 +4033,7 @@ body.bk-flip #bk2 *,body.bk-flip #bk2 *::before,body.bk-flip #bk2 *::after{anima
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.37";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.38";
     q(".bk-prev", el).disabled = cur === 0;
     q(".bk-next", el).disabled = cur + (two ? 2 : 1) >= pages.length;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -4052,7 +4051,7 @@ body.bk-flip #bk2 *,body.bk-flip #bk2 *::before,body.bk-flip #bk2 *::after{anima
       width: spreadMode ? Math.round(cw / 2) : cw, height: ch, size: "stretch",
       minWidth: spreadMode ? 300 : cw, maxWidth: 2400, minHeight: 360, maxHeight: 2400,
       flippingTime: FLIP_MS, maxShadowOpacity: 0.55, showCover: false, mobileScrollSupport: true,
-      useMouseEvents: !COARSE, swipeDistance: 35, usePortrait: true, startPage: cur, drawShadow: true, showPageCorners: true
+      useMouseEvents: !COARSE, swipeDistance: 35, usePortrait: true, startPage: cur, drawShadow: true, showPageCorners: !COARSE
     });
     pf.loadFromHTML(nodes()); window.__bk3pf = pf;
     /* библиотека перестраивала книгу при каждом показе/скрытии адресной строки — отсюда «дёрганье»; размер ведём сами */
@@ -4429,6 +4428,31 @@ body.bk-flip #bk2 *,body.bk-flip #bk2 *::before,body.bk-flip #bk2 *::after{anima
     }
     check();
     document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+  })();
+  /* ---------- v3.38: «песчинки» — готовая картинка вместо фильтра (фильтр пересчитывался при листании → дребезг на телефоне) ---------- */
+  (function () {
+    try {
+      var c = document.createElement("canvas"); c.width = c.height = 96; var g = c.getContext("2d"), d = g.createImageData(96, 96);
+      for (var i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = 255; d.data[i + 3] = Math.random() < 0.5 ? Math.round(Math.random() * 56) : 0; }
+      g.putImageData(d, 0, 0);
+      var u = 'url("' + c.toDataURL("image/png") + '")';
+      document.documentElement.style.setProperty("--grain", u); el.style.setProperty("--grain", u);
+    } catch (e) {}
+  })();
+  /* ---------- v3.38: чат — строка ввода всегда над клавиатурой ---------- */
+  (function () {
+    var vv = window.visualViewport; if (!vv) return;
+    function fit() {
+      var sh = $("obsh"); if (!sh) return;
+      var kb = innerHeight - vv.height > 80 && document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+      if (kb) {
+        sh.style.top = vv.offsetTop + "px"; sh.style.height = vv.height + "px"; sh.style.bottom = "auto";
+        var ch = $("obChat"); if (ch) ch.scrollTop = ch.scrollHeight;
+      } else { sh.style.top = ""; sh.style.height = ""; sh.style.bottom = ""; }
+    }
+    vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
+    document.addEventListener("focusin", function () { setTimeout(fit, 60); setTimeout(fit, 350); });
+    document.addEventListener("focusout", function () { setTimeout(fit, 120); });
   })();
 
   el.addEventListener("click", function (e) {
