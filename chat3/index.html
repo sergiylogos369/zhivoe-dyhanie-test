@@ -3977,7 +3977,7 @@ body,#obsh,.sheet,.sheet .half{background-color:var(--ral)!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.26";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.27";
     q(".bk-prev", el).disabled = cur === 0;
     q(".bk-next", el).disabled = cur + (two ? 2 : 1) >= pages.length;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -4339,6 +4339,22 @@ body,#obsh,.sheet,.sheet .half{background-color:var(--ral)!important}
       draw(cv, now, false, on, 0, on);
     });
   }
+  /* ---------- автообновление: если на сайте версия новее, чем в памяти телефона, — тихо перезагрузить ---------- */
+  (function () {
+    if (!/^https?:/.test(location.protocol)) return;
+    var mine = (document.documentElement.innerHTML.match(/ · v(\d+\.\d+)"/) || [])[1];
+    function check() {
+      fetch(location.pathname + "?nocache=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+        var live = (t.match(/ · v(\d+\.\d+)"/) || [])[1];
+        if (mine && live && live !== mine) {
+          var u = new URL(location.href); u.searchParams.set("v", live.replace(".", "") + "-" + Date.now() % 100000);
+          location.replace(u.toString());
+        }
+      }).catch(function () {});
+    }
+    check();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+  })();
 
   el.addEventListener("click", function (e) {
     e.stopPropagation();
