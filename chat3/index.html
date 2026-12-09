@@ -3399,7 +3399,7 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
     return '<article class="bk-page ' + (p.cls || "") + '" data-n="' + n + '">' + (p.kind === "toc" ? tocHtml() : '<div class="bk-run">' + esc(p.head) + '</div>' + p.html) + '<div class="bk-foot">' + (n + 1) + '</div></article>';
   }
   /* ---------- перелистывание (StPageFlip) и шорох бумаги ---------- */
-  var pf = null, soundOn = true, AC = null, FLIP_MS = 1500, mute = false, busy = false;
+  var pf = null, soundOn = true, AC = null, FLIP_MS = 1500, mute = false, busy = false, fc = 0;
   try { soundOn = localStorage.getItem("azb3.sound") !== "0"; } catch (e) {}
   var SND = null;
   function loadSnd() {
@@ -3444,7 +3444,7 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
   function unmount() { if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length;
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.2";
     q(".bk-prev", el).disabled = cur === 0;
     q(".bk-next", el).disabled = cur + (two ? 2 : 1) >= pages.length;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -3460,7 +3460,7 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
       swipeDistance: 35, usePortrait: true, startPage: cur, drawShadow: true, showPageCorners: true
     });
     pf.loadFromHTML(nodes()); window.__bk3pf = pf;
-    pf.on("flip", function (e) { cur = e.data; busy = false; mute = false; ui(); });
+    pf.on("flip", function (e) { fc++; cur = e.data; busy = false; mute = false; ui(); });
     pf.on("changeState", function (e) { if (e.data === "flipping" && !mute) rustle(); });
     ui();
   }
@@ -3484,7 +3484,11 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
       pf.userMove({ x: sx + (ex - sx) * k, y: sy + (ey - sy) * k }, true);
       if (k < 1) requestAnimationFrame(step); else pf.userStop({ x: ex, y: ey }, false);
     })(t0);
-    setTimeout(function () { busy = false; mute = false; }, D + FLIP_MS + 150);
+    var before = cur, fc0 = fc, two = pf.getOrientation && pf.getOrientation() === "landscape", want = Math.max(0, two ? before - 2 : before - 1);
+    setTimeout(function () {   /* страховка: если библиотека не вернула назад, возвращаем сами */
+      if (pf && fc - fc0 <= 1 && cur >= before) { try { pf.turnToPage(want); } catch (e) {} cur = want; ui(); }
+      busy = false; mute = false;
+    }, D + FLIP_MS + 350);
   }
   function turn(d) { if (!pf || busy) return; if (d > 0) pf.flipNext(); else dragBack(); }
   function openBook(p) { if (p !== undefined) cur = p; el.hidden = false; fab.hidden = true; mount(); }
