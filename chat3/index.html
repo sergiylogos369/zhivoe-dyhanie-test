@@ -3542,7 +3542,7 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
         part.forEach(function (x) { x.page = pages.length; });
         pages.push({
           head: "Глава " + c.num + " · " + c.title, cls: s.cls || "",
-          html: (si === 0 && a === 0 ? '<div class="bk-chap"><i>Глава ' + c.num + '</i><h2>' + esc(c.title) + '</h2><p>' + esc(c.lead) + '</p></div>' : "") +
+          html: (si === 0 && a === 0 ? '<div class="bk-chap"><i>Глава ' + c.num + '</i><h2>' + esc(c.title) + '</h2><p>' + esc(c.lead) + '</p></div>' + (c.num !== "I" ? vp(c.title, "ch" + c.num) : "") : "") +
             '<h3>' + esc(s.title) + (a ? ' <small>продолжение</small>' : "") + '</h3>' + (a ? "" : s.extra) +
             (s.html !== undefined ? '<div class="bk-text">' + s.html + '</div>' : '<div class="bk-list">' + part.map(function (x) { return row(x, x.i); }).join("") + '</div>')
         });
@@ -3597,7 +3597,7 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
       if (AC.state === "suspended") AC.resume();
       if (SND) {
         var f = AC.createBufferSource(); f.buffer = SND;
-        var fg = AC.createGain(); fg.gain.value = 0.9;
+        var fg = AC.createGain(); fg.gain.value = 0.45;
         f.connect(fg); fg.connect(AC.destination); f.start(); return;
       }
       var sr = AC.sampleRate, n = Math.floor(sr * 0.6), buf = AC.createBuffer(1, n, sr), d = buf.getChannelData(0), crackle = 0;
@@ -3610,7 +3610,7 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
       var s = AC.createBufferSource(); s.buffer = buf;
       var hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1400;
       var lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 7500;
-      var g = AC.createGain(); g.gain.value = 0.28;
+      var g = AC.createGain(); g.gain.value = 0.14;
       s.connect(hp); hp.connect(lp); lp.connect(g); g.connect(AC.destination); s.start();
     } catch (e) {}
   }
@@ -3694,7 +3694,7 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.11";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.12";
     q(".bk-prev", el).disabled = cur === 0;
     q(".bk-next", el).disabled = cur + (two ? 2 : 1) >= pages.length;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -3989,6 +3989,31 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
       if (pg) setTimeout(function () { pg.scrollTo({ top: Math.max(0, ac.offsetTop - 12), behavior: "smooth" }); }, 60);
     }
   }, true);
+  /* ---------- v3.12: связка книги и блоков приложения (Прототип 1) ----------
+     Книга помнит страницу, с которой человек ушёл в блок. Любой выход из блока «назад» (на обложку или к выбору
+     состояния) возвращает в книгу на эту страницу. Закладка на экранах блоков — «‹ В книгу». */
+  var leave0 = leave, openBook0 = openBook, backTo = null, want1 = false;
+  leave = function () { backTo = cur; leave0(); };
+  openBook = function (p) { backTo = null; want1 = false; openBook0(p); };
+  ["test", "chat"].forEach(function (k) { var f = ACTS[k]; ACTS[k] = function () { want1 = true; f(); }; });
+  function activeSheet() {
+    var s = qa(".sheet").filter(function (x) { return !x.classList.contains("off-r") && !x.classList.contains("off-l"); });
+    return s.length === 1 ? +s[0].getAttribute("data-s") : -1;
+  }
+  var mo = new MutationObserver(function () {
+    if (backTo === null || !el.hidden) return;
+    var a = activeSheet(); if (a < 0) return;
+    if (a === 0 || (a === 1 && !want1)) { var p = backTo; setTimeout(function () { if (el.hidden) openBook(p); }, 30); return; }
+    if (a !== 1) want1 = false;
+  });
+  qa(".sheet").forEach(function (s) { mo.observe(s, { attributes: true, attributeFilter: ["class"] }); });
+  fab.innerHTML = '<span class="bk-led" aria-hidden="true"></span><span class="bk-rb-t">‹ В книгу</span>';
+  fab.setAttribute("aria-label", "Вернуться в книгу");
+  setTimeout(function () { fab.onclick = function () {
+    qa("video").forEach(function (v) { if (v.controls) v.pause(); }); qa(".vm.playing .vplay").forEach(function (b) { b.click(); });
+    $("toc").hidden = true; qa(".sheetwin").forEach(function (w) { w.hidden = true; });
+    openBook(backTo !== null ? backTo : 1);
+  }; }, 0);   /* после книги Прототипа 2, которая ставит свой обработчик */
 
   el.addEventListener("click", function (e) {
     e.stopPropagation();
