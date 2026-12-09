@@ -3445,7 +3445,7 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
   function unmount() { if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.3";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.4";
     q(".bk-prev", el).disabled = cur === 0;
     q(".bk-next", el).disabled = cur + (two ? 2 : 1) >= pages.length;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -3476,20 +3476,37 @@ body:has(#room:not([hidden])) #bk2fab{display:none}
   function dragBack() {
     var host = q(".stf__parent", spread);
     if (!host || busy) return;
+    var two = pf.getOrientation && pf.getOrientation() === "landscape";
     busy = true; mute = true; rustle();
-    var r = host.getBoundingClientRect(), W = r.width, H = r.height;
-    var sx = W * 0.04, sy = H * 0.94, ex = W * 0.93, ey = H * 0.84, t0 = performance.now(), D = FLIP_MS * 0.7;
+    var r = host.getBoundingClientRect(), W = r.width, H = r.height, D = FLIP_MS * 0.8, t0 = performance.now();
+    if (!two) {
+      /* «инверсия»: показываем предыдущую страницу, на лету «сворачиваем» её нижним углом влево,
+         а затем разворачиваем обратно — выглядит как возвращающийся лист с загибом снизу */
+      var target = Math.max(0, cur - 1);
+      pf.turnToPage(target);
+      pf.startUserTouch({ x: W * 0.97, y: H * 0.96 });
+      pf.userMove({ x: W * 0.08, y: H * 0.9 }, true);
+      (function step(now) {
+        var k = Math.min(1, (now - t0) / D); k = 1 - Math.pow(1 - k, 2);   // быстро в начале, мягко в конце
+        pf.userMove({ x: W * (0.08 + 0.89 * k), y: H * (0.9 + 0.06 * k) }, true);
+        if (k < 1) requestAnimationFrame(step); else { pf.userStop({ x: W * 0.97, y: H * 0.96 }, false); }
+      })(t0);
+      cur = target; ui();
+      setTimeout(function () { try { if (pf && pf.getCurrentPageIndex() !== target) pf.turnToPage(target); } catch (e) {} busy = false; mute = false; cur = target; ui(); }, D + 700);
+      return;
+    }
+    var sx = W * 0.04, sy = H * 0.94, ex = W * 0.93, ey = H * 0.84, D2 = FLIP_MS * 0.7;
+    var before = cur, fc0 = fc, want = Math.max(0, before - 2);
     pf.startUserTouch({ x: sx, y: sy });
     (function step(now) {
-      var k = Math.min(1, (now - t0) / D); k = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      var k = Math.min(1, (now - t0) / D2); k = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       pf.userMove({ x: sx + (ex - sx) * k, y: sy + (ey - sy) * k }, true);
       if (k < 1) requestAnimationFrame(step); else pf.userStop({ x: ex, y: ey }, false);
     })(t0);
-    var before = cur, fc0 = fc, two = pf.getOrientation && pf.getOrientation() === "landscape", want = Math.max(0, two ? before - 2 : before - 1);
-    setTimeout(function () {   /* страховка: если библиотека не вернула назад, возвращаем сами */
+    setTimeout(function () {
       if (pf && fc - fc0 <= 1 && cur >= before) { try { pf.turnToPage(want); } catch (e) {} cur = want; ui(); }
       busy = false; mute = false;
-    }, D + FLIP_MS + 350);
+    }, D2 + FLIP_MS + 350);
   }
   function turn(d) {
     if (!pf || busy) return;
