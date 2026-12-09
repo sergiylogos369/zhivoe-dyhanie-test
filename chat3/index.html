@@ -4034,7 +4034,7 @@ body.bk-flip #bk2 *,body.bk-flip #bk2 *::before,body.bk-flip #bk2 *::after{anima
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.36";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.37";
     q(".bk-prev", el).disabled = cur === 0;
     q(".bk-next", el).disabled = cur + (two ? 2 : 1) >= pages.length;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -4271,11 +4271,12 @@ body.bk-flip #bk2 *,body.bk-flip #bk2 *::before,body.bk-flip #bk2 *::after{anima
       lvl[i] += (v - lvl[i]) * (v > lvl[i] ? 0.5 : 0.12);
     }
     g.save(); g.translate(cx, cy); g.lineCap = "round";
+    var mixCol = ringCol(prog, 0, true);   /* весь микшер одним цветом: тёмный в начале, плавно светлеет к концу записи */
     g.shadowColor = "rgba(86,112,74," + (0.3 + glow * 0.45) + ")"; g.shadowBlur = glow > 0.05 ? 6 + glow * 10 : 0;
     for (i = 0; i < N; i++) {
       var a = i / N * 6.2832 - 1.5708, L = R * (0.04 + lvl[i] * 0.3), r0 = rPh + R * 0.05;
       var gr = g.createLinearGradient(Math.cos(a) * r0, Math.sin(a) * r0, Math.cos(a) * (r0 + L), Math.sin(a) * (r0 + L));
-      var mc = ringCol(i / N, now); gr.addColorStop(0, mc); gr.addColorStop(1, mc.replace(",.97)", "," + (0.5 + lvl[i] * 0.45) + ")"));
+      var mc = mixCol; gr.addColorStop(0, mc); gr.addColorStop(1, mc.replace(",.97)", "," + (0.5 + lvl[i] * 0.45) + ")"));
       g.strokeStyle = gr; g.lineWidth = Math.max(1.4, R * 0.018);
       g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a) * (r0 + L), Math.sin(a) * (r0 + L)); g.stroke();
     }
@@ -4295,9 +4296,9 @@ body.bk-flip #bk2 *,body.bk-flip #bk2 *::before,body.bk-flip #bk2 *::after{anima
   }
   /* v3.32: таймер вокруг фото — от тёмного брендового зелёного к цветам логотипа по мере приближения к концу, с мягким переливом */
   var RC = [[52, 74, 44], [86, 112, 74], [118, 150, 26], [176, 206, 92]];
-  function ringCol(f, now) {
+  function ringCol(f, now, flat) {
     var x = Math.min(0.999, Math.max(0, f)) * (RC.length - 1), k = Math.floor(x), t = x - k, a = RC[k], b = RC[k + 1];
-    var w = 1 + 0.12 * Math.sin(now / 650 - f * 9);
+    var w = flat ? 1 : 1 + 0.12 * Math.sin(now / 650 - f * 9);
     var c = [0, 1, 2].map(function (j) { return Math.min(255, Math.round((a[j] + (b[j] - a[j]) * t) * w)); });
     return "rgba(" + c.join(",") + ",.97)";
   }
