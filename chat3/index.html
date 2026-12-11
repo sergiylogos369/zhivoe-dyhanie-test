@@ -4073,8 +4073,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     acc("Связаться с психологом", supportText(1), "Психологическая поддержка"));
 
   var c7 = chapter("VII", "Ваш дневник", "Отметки после практик");
-  text(c7, "Ваш дневник", actRow("diary", "Ваш дневник", "отметки после практик") +
-    '<button class="bk-row bk-sup-go" data-act="sup_open"><i class="bk-qi" data-qi="twohearts"></i><span class="bk-t">♡ Поддержать проект</span></button>');
+  text(c7, "Ваш дневник", actRow("diary", "Ваш дневник", "отметки после практик"));
 
   /* ===== v3.57 «Поддержать проект» (задание 11.12). ЕДИНЫЙ ЦЕНТР ПОДДЕРЖКИ: одна конфигурация на всю экосистему.
      Оплата НЕ подключена: provider = null. Подключение — отдельным решением Сергия: реализовать SUPPORT.provider.checkout(intent)
@@ -4106,7 +4105,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     '<p class="bk-p">Каждый вклад — это участие в развитии проекта.</p><p class="bk-p"><b>Спасибо, что становишься частью этого пути!</b></p>' +
     supCards() +
     '<p class="bk-sup-note">Скидки, особые условия и ранний доступ — планируемые преимущества. Конкретные условия будут объявлены отдельно.</p>' +
-    actRow("sup_board", "Друзья и сторонники SERGIY LOGOS", ""));
+    actRow("sup_board", "Друзья и сторонники", ""));
   var supForm = text(cS, "Ваш вклад",
     '<div class="bk-sup-sum" id="supSum">Выберите сумму на предыдущей странице.</div>' +
     '<label class="bk-sup-f"><span>Имя или публичный псевдоним</span><input type="text" id="supName" maxlength="40" placeholder="как вас подписать"></label>' +
@@ -4116,7 +4115,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     '<p class="bk-sup-note">Сумма вклада публично не показывается.</p>' +
     '<button class="bk-sup-btn bk-sup-pay" data-act="sup_pay">Перейти к оплате</button>' +
     '<div class="bk-sup-msg" id="supPayMsg" hidden>Оплата пока не подключена. Платёжный сервис будет подключён позже — деньги не списываются. Спасибо за желание поддержать проект!</div>');
-  var supBoard = text(cS, "Друзья и сторонники SERGIY LOGOS",
+  var supBoard = text(cS, "Друзья и сторонники",
     '<p class="bk-p">Здесь будут отображаться люди, поддержавшие развитие проекта: имя или псевдоним, дата и категория благодарности.</p>' +
     '<p class="bk-p">Имена публикуются только с явного согласия. Суммы вкладов не показываются.</p>' +
     '<div class="bk-sup-board" id="supBoardList"><p class="bk-sup-note">Список появится после подключения оплаты.</p></div>');
@@ -4316,7 +4315,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.59";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.60";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
