@@ -4334,7 +4334,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.66";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.67";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5179,6 +5179,10 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     ".ws2-lab:before{content:'';position:absolute;top:0;height:1px;width:42px;background:rgba(200,245,228,.6)}.ws2-lab.r:before{left:4px}.ws2-lab.l:before{right:4px}" +
     ".ws2-c{background:#fbf9f3;border:1px solid rgba(47,107,79,.14);border-radius:20px;padding:14px 14px 16px;margin-top:12px;box-shadow:0 2px 10px rgba(30,60,45,.05)}" +
     ".ws2-c h3{margin:0 0 10px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#2f6b4f;font-weight:600}" +
+    ".ws2-fold{padding-top:0;padding-bottom:0}.ws2-fold h3.ws2-fh{display:flex;align-items:center;gap:8px;margin:0;min-height:52px;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+    ".ws2-fh span{flex:none}.ws2-fh small{flex:1;text-align:right;text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;color:#6f8a7d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    ".ws2-fh i{font-style:normal;font-size:22px;line-height:1;color:#2f6b4f;transition:transform .2s;transform:rotate(90deg)}.ws2-fold.open .ws2-fh i{transform:rotate(-90deg)}" +
+    ".ws2-fb{display:none;padding-bottom:14px}.ws2-fold.open .ws2-fb{display:block}" +
     ".ws2-c h3+.ws2-ch{margin-top:0}.ws2-c .ws2-ch+h3{margin-top:16px}" +
     ".ws2-ch{display:flex;flex-wrap:wrap;gap:8px}" +
     ".ws2-b{border:1px solid rgba(47,107,79,.25);background:#fff;color:#23392f;border-radius:16px;min-height:46px;padding:6px 14px;font:inherit;font-size:14.5px;text-align:left;line-height:1.2}" +
@@ -5281,14 +5285,35 @@ body:has(.bk-eng) #bk2fab{display:none!important}
       '<div class="ws2-cal">' + ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map(function (x) { return "<span>" + x + "</span>"; }).join("") + cells + "</div>" +
       (log.length ? '<div style="margin-top:10px">' + log.slice(-4).reverse().map(function (e) { var d = new Date(e.d); return '<div class="ws2-row" style="min-height:44px"><b>' + esc(e.n) + "</b><small>" + d.getDate() + "." + ("0" + (d.getMonth() + 1)).slice(-2) + " · " + mmss(e.s) + "</small></div>"; }).join("") + "</div>" : '<p class="ws2-emp" style="margin-top:10px">Записи появятся после первой практики.</p>');
   }
-  function sum() { var el = OV && OV.querySelector("#ws2Sum"); if (el) el.textContent = cycWord(S.cyc) + " · ритм " + rhythmStr(S.ph) + " · около " + minutes(cycLen() * S.cyc); }
+  function sum() { if (OV) [].forEach.call(OV.querySelectorAll(".ws2-fh small"), function (e) { e.textContent = foldSum(e.getAttribute("data-t")); }); var el = OV && OV.querySelector("#ws2Sum"); if (el) el.textContent = cycWord(S.cyc) + " · ритм " + rhythmStr(S.ph) + " · около " + minutes(cycLen() * S.cyc); }
   function render(keepScroll) {
     var sc = OV.querySelector(".ws2-sc"), top = sc ? sc.scrollTop : 0;
     if (ST && BOX && BOX.parentNode) BOX.parentNode.removeChild(BOX);
-    OV.innerHTML = html(); sum();
+    OV.innerHTML = html(); fold(OV); sum();
     if (ST && BOX) { var home = OV.querySelector("#ws2Home"), fresh = home.querySelector("#ws2Stage"); home.replaceChild(BOX, fresh); syncStageUi(); }
     else BOX = OV.querySelector("#ws2Stage");
     if (keepScroll) OV.querySelector(".ws2-sc").scrollTop = top;
+  }
+  /* ---------- блоки-плашки: виден только заголовок, содержимое по нажатию ---------- */
+  var FO = {};
+  function foldSum(t) {
+    var p = PRE.filter(function (x) { return x.id === S.pre; })[0], sn = SND.filter(function (x) { return x[0] === S.snd; })[0];
+    if (t === "Готовые практики") return S.name ? S.name : p ? p.t : "";
+    if (t === "Ритм дыхания, секунды") return rhythmStr(S.ph) + " · " + cycWord(S.cyc);
+    if (t === "Звук вдоха и выдоха") return sn ? sn[1] : "";
+    if (t === "Мои практики") { var n = ld(KM, []).length; return n ? "сохранено: " + n : "пока пусто"; }
+    return "";
+  }
+  function fold(root) {
+    [].forEach.call(root.querySelectorAll("section.ws2-c"), function (sec) {
+      var h = sec.querySelector(":scope > h3"); if (!h || h.classList.contains("ws2-fh")) return;
+      var t = h.textContent, key = sec.id || t, body = document.createElement("div"); body.className = "ws2-fb";
+      while (h.nextSibling) body.appendChild(h.nextSibling);
+      sec.appendChild(body); h.classList.add("ws2-fh"); h.setAttribute("role", "button"); h.tabIndex = 0;
+      h.innerHTML = "<span>" + esc(t) + "</span><small data-t=\"" + esc(t) + "\">" + esc(foldSum(t)) + "</small><i>›</i>";
+      sec.classList.add("ws2-fold"); if (FO[key]) sec.classList.add("open");
+      h.addEventListener("click", function () { var o = !sec.classList.contains("open"); sec.classList.toggle("open", o); FO[key] = o ? 1 : 0; });
+    });
   }
   function syncStageUi() {
     if (!BOX) return; [].forEach.call(BOX.querySelectorAll("[data-ly]"), function (b) { b.classList.toggle("on", !!S.lay[b.getAttribute("data-ly")]); });
@@ -5308,7 +5333,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     OV.addEventListener("click", onClick); OV.addEventListener("input", onInput); OV.addEventListener("change", onInput);
     initStage();
     if (!ld(KG, false)) guide(0);
-    if (where === "mine") setTimeout(function () { var m = OV.querySelector("#ws2Mine"); if (m) m.scrollIntoView({ behavior: "smooth" }); }, 300);
+    if (where === "mine") setTimeout(function () { var m = OV.querySelector("#ws2Mine"); if (m) { FO.ws2Mine = 1; m.classList.add("open"); } if (m) m.scrollIntoView({ behavior: "smooth" }); }, 300);
   }
   function close() { if (RUN) finish(false); if (ST) ST.stop(); droneOff(); if (OV) { if (BOX && BOX.parentNode) BOX.parentNode.removeChild(BOX); OV.remove(); OV = null; } }
   function setPre(id) { var p = PRE.filter(function (x) { return x.id === id; })[0]; S.pre = id; S.name = ""; ED = null; if (p && p.ph) S.ph = p.ph.slice(); save(); render(true); if (ST) ST.reset(); }
@@ -5329,7 +5354,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     if (g("data-sp") !== null && g("data-sp")) { var nm = g("data-sp"); close(); if (window.__ws2Go) window.__ws2Go(nm); return; }
     if (g("data-st")) { var i = +g("data-st"), d = +g("data-d"), lo = i === 0 || i === 2 ? 2 : 0; S.ph[i] = Math.max(lo, Math.min(20, S.ph[i] + d)); var p = PRE.filter(function (x) { return x.id === S.pre; })[0]; if (p && p.ph && p.ph.join() !== S.ph.join()) { S.pre = "own"; } if (!ED) S.name = ""; save(); b.parentNode.parentNode.querySelector("b").textContent = S.ph[i]; [].forEach.call(OV.querySelectorAll("[data-pre]"), function (x) { x.classList.toggle("on", x.getAttribute("data-pre") === S.pre && !S.name); }); sum(); if (ST) ST.reset(); return; }
     if (g("data-cy")) { S.cyc = +g("data-cy"); save(); [].forEach.call(OV.querySelectorAll("[data-cy]"), function (x) { x.classList.toggle("on", x === b); }); return sum(); }
-    if (g("data-sn")) { S.snd = g("data-sn"); save(); [].forEach.call(OV.querySelectorAll("[data-sn]"), function (x) { x.classList.toggle("on", x === b); }); if (ac()) { breathSound(S.snd, 0, 0, 2); } return; }
+    if (g("data-sn")) { S.snd = g("data-sn"); save(); sum(); [].forEach.call(OV.querySelectorAll("[data-sn]"), function (x) { x.classList.toggle("on", x === b); }); if (ac()) { breathSound(S.snd, 0, 0, 2); } return; }
     if (g("data-en")) { S.end = g("data-en"); save(); [].forEach.call(OV.querySelectorAll("[data-en]"), function (x) { x.classList.toggle("on", x === b); }); return endSound(S.end); }
     if (g("data-a") === "hear") return preview();
     if (g("data-a") === "go") return startRun();
@@ -5355,7 +5380,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     var rec = { id: ED || Date.now(), n: n, ph: S.ph.slice(), cyc: S.cyc, snd: S.snd, end: S.end, metro: S.metro, drone: S.drone, bell: S.bell };
     var at = mine.map(function (m) { return m.id; }).indexOf(rec.id); if (at >= 0) mine[at] = rec; else mine.push(rec);
     sv(KM, mine); S.name = n; ED = null; save(); render(true);
-    var m = OV.querySelector("#ws2Mine"); if (m) m.scrollIntoView({ behavior: "smooth", block: "center" });
+    var m = OV.querySelector("#ws2Mine"); if (m) { FO.ws2Mine = 1; m.classList.add("open"); } if (m) m.scrollIntoView({ behavior: "smooth", block: "center" });
   }
   /* ---------- практика ---------- */
   var WL = null;
@@ -5414,7 +5439,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     if (ST) { ST.driven = false; ST.reset(); }
     if (BOX && OV) { var home = OV.querySelector("#ws2Home"); if (home) home.appendChild(BOX); }
     R.el.remove();
-    if (OV) { var h = OV.querySelector("#ws2Hist"); if (h) h.innerHTML = "<h3>История занятий</h3>" + histHtml(); }
+    if (OV) { var h = OV.querySelector("#ws2Hist"); if (h) { h.innerHTML = "<h3>История занятий</h3>" + histHtml(); fold(OV); } }
   }
   /* ---------- гид из 5 шагов ---------- */
   var GD = [
