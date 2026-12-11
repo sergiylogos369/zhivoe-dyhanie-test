@@ -77,8 +77,8 @@ def lung(src, name, side):
 OB["lungL"] = lung(OB["bronchiL"], "lungL", 1); OB["lungR"] = lung(OB["bronchiR"], "lungR", -1)
 # бронхи — к трахее
 bpy.ops.object.select_all(action='DESELECT')
-for k in ("trachea", "bronchiL", "bronchiR"): OB[k].select_set(True)
-bpy.context.view_layer.objects.active = OB["trachea"]; bpy.ops.object.join(); OB["trachea"].name = "trachea"
+for k in ("bronchiL", "bronchiR"): OB[k].select_set(True)
+bpy.context.view_layer.objects.active = OB["bronchiL"]; bpy.ops.object.join(); OB["bronchi"] = bpy.context.active_object; OB["bronchi"].name = "bronchi"; OB["bronchi"].data.name = "bronchi"
 del OB["bronchiL"], OB["bronchiR"]
 
 # суставы и риг: кожа привязывается к костям автоматически (bone heat), поза — поворотом костей
@@ -218,8 +218,75 @@ bpy.context.view_layer.objects.active = parts[0]
 for o in parts: bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier="b")
 bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.join(); OB["chair"] = bpy.context.active_object; OB["chair"].name = "chair"
 
+
+# ---------- дыхательные пути: точные пути воздуха по анатомии атласа ----------
+import json
+def pts_of(fname):
+    bpy.ops.object.select_all(action='DESELECT')
+    objs = imp(fname); a = np.concatenate([V(o) for o in objs if o.type == 'MESH']) * 0.001
+    for o in objs: bpy.data.objects.remove(o)
+    a[:, 2] -= zmin; return a
+IDX = {n: f for f, n, *_ in rows}
+nose = np.concatenate([pts_of(IDX[n]) for n in ("Left lateral nasal cartilage", "Septal nasal cartilage", "Right lateral nasal cartilage")])
+conL = pts_of(IDX["Left inferior nasal concha"]); conR = pts_of(IDX["Right inferior nasal concha"]); vom = pts_of(IDX["Vomer"])
+tra = pts_of(IDX["Trachea"]); tng = pts_of(IDX["Tongue"]); skinP = V(OB["skin"])
+def P(x, y, z): return [float(x), float(y), float(z)]
+# ноздри: низ носовых хрящей, чуть позади кончика
+nz0 = nose[:, 2].min(); tipY = nose[:, 1].min()
+nostril = {s: P(s * 0.011, tipY + 0.014, nz0 + 0.004) for s in (1, -1)}
+outside = {s: P(s * 0.016, tipY - 0.03, nz0 - 0.035) for s in (1, -1)}
+# носовой ход: под нижней раковиной, от переднего края к заднему
+def concha(c, s):
+    zc = c[:, 2].min() + 0.002
+    return [P(s * 0.009, c[:, 1].min() - 0.004, zc + 0.006), P(s * 0.008, c[:, 1].min() + 0.012, zc), P(s * 0.007, (c[:, 1].min() + c[:, 1].max()) / 2, zc - 0.001), P(s * 0.005, c[:, 1].max(), zc)]
+choana = P(0, vom[:, 1].max() + 0.006, vom[:, 2].min() + 0.012)
+naso = P(0, choana[1] + 0.008, choana[2] - 0.004)
+# глотка: перед передней поверхностью шейных позвонков
+traTop = tra[tra[:, 2] > tra[:, 2].max() - 0.006].mean(0); larynx = P(traTop[0], traTop[1] - 0.004, traTop[2] + 0.018)
+sp = V(OB["spine"]); phar = []
+for z in np.linspace(naso[2] - 0.012, larynx[2] + 0.012, 5):
+    band = sp[np.abs(sp[:, 2] - z) < 0.006]
+    yf = band[np.abs(band[:, 0]) < 0.02][:, 1].min() if len(band) else naso[1]
+    phar.append(P(0, yf - 0.011, z))
+# трахея: центр по высоте до бифуркации
+traC = []
+for z in np.linspace(tra[:, 2].max() - 0.01, tra[:, 2].min() + 0.012, 6):
+    band = tra[np.abs(tra[:, 2] - z) < 0.005]; traC.append(P(band[:, 0].mean(), band[:, 1].mean(), z))
+carina = P(traC[-1][0], traC[-1][1], tra[:, 2].min() + 0.002)
+# рот: от губ над языком к ротоглотке
+mz = nz0 - 0.03; band = skinP[(np.abs(skinP[:, 2] - mz) < 0.004) & (np.abs(skinP[:, 0]) < 0.012)]
+lipY = band[:, 1].min() if len(band) else tipY + 0.02
+tz = tng[:, 2].max() + 0.004
+mouth = [P(0, lipY - 0.035, mz - 0.02), P(0, lipY + 0.004, mz), P(0, lipY + 0.022, tz + 0.002), P(0, (tng[:, 1].min() + tng[:, 1].max()) / 2, tz + 0.003), P(0, tng[:, 1].max() - 0.004, tz - 0.006)]
+# сегментарные бронхи
+br = []; seen = set()
+for f, n, *_ in rows:
+    if re.search(r"(segmental|lingular) bronchial tree$", n) and n not in seen:
+        seen.add(n); a = pts_of(f); c = np.array(carina)
+        d = np.linalg.norm(a - c, axis=1); st = a[d.argmin()]; en = a[d.argmax()]; mid = a[np.argsort(np.abs(d - (d.min() + d.max()) / 2))[:50]].mean(0)
+        side = 1 if a[:, 0].mean() > carina[0] else -1
+        main = P(carina[0] + side * 0.025, carina[1] + 0.004, carina[2] - 0.018)
+        br.append({"n": n, "p": [main, P(*st), P(*mid), P(*en)]})
+print("bronchi segments", len(br))
+inlet = {"noseL": [outside[1], nostril[1]] + concha(conL, 1) + [choana, naso], "noseR": [outside[-1], nostril[-1]] + concha(conR, -1) + [choana, naso], "mouth": mouth}
+down = phar[1:] + [larynx] + traC + [carina]
+AIR = {"inlet": inlet, "pharynx": phar, "down": down, "bronchi": br, "lab": {"nose": nostril[1], "cavity": concha(conL, 1)[2], "pharynx": phar[2], "larynx": larynx, "carina": carina}}
+# видимая трубка дыхательных путей (нос → носоглотка → глотка → гортань)
+def tube(points, name, r):
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 3; cu.use_fill_caps = False
+    sp_ = cu.splines.new('NURBS'); sp_.points.add(len(points) - 1)
+    for i, p in enumerate(points): sp_.points[i].co = (*p, 1)
+    sp_.use_endpoint_u = True; sp_.order_u = 3
+    o = bpy.data.objects.new(name, cu); bpy.context.collection.objects.link(o)
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.convert(target='MESH'); return bpy.context.active_object
+parts_ = [tube(inlet["noseL"][1:] + phar[1:] + [larynx, traC[0]], "awL", 0.0055), tube(inlet["noseR"][1:-2] + [choana], "awR", 0.0055), tube(mouth[1:] + [phar[3]], "awM", 0.0075)]
+bpy.ops.object.select_all(action='DESELECT')
+for o in parts_: o.select_set(True)
+bpy.context.view_layer.objects.active = parts_[0]; bpy.ops.object.join(); OB["airway"] = bpy.context.active_object; OB["airway"].name = "airway"; OB["airway"].data.name = "airway"
+OB["airway"]["air"] = json.dumps(AIR)
+
 # упрощение для телефона
-TARGET = {"skin": 26000, "skull": 9000, "spine": 12000, "ribs": 9000, "cartilage": 2500, "girdle": 3000, "arms": 7000, "pelvis": 4000, "thigh": 2500, "shin": 6000, "brain": 7000, "trachea": 5000, "diaphragm": 4000, "lungL": 4000, "lungR": 4000}
+TARGET = {"skin": 26000, "skull": 9000, "spine": 12000, "ribs": 9000, "cartilage": 2500, "girdle": 3000, "arms": 7000, "pelvis": 4000, "thigh": 2500, "shin": 6000, "brain": 7000, "trachea": 5000, "diaphragm": 4000, "lungL": 4000, "lungR": 4000, "bronchi": 14000}
 for g, t in TARGET.items():
     o = OB[g]; n = len(o.data.polygons)
     if n > t:
@@ -231,7 +298,7 @@ def mat(name, rgb, alpha=1.0):
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes.get("Principled BSDF")
     b.inputs["Base Color"].default_value = (*rgb, 1); b.inputs["Alpha"].default_value = alpha; return m
 MC = {"skin": ("skin", (0.5, 0.9, 0.75), 0.15), "chair": ("chair", (0.55, 0.36, 0.18), 1), "lungL": ("lung", (0.94, 0.5, 0.45), 0.7), "lungR": ("lung", (0.94, 0.5, 0.45), 0.7),
-      "diaphragm": ("diaphragm", (0.95, 0.68, 0.35), 0.8), "trachea": ("trachea", (0.65, 0.9, 0.95), 0.8), "brain": ("brain", (0.95, 0.8, 0.85), 0.8), "cartilage": ("cartilage", (0.8, 0.92, 0.88), 0.8)}
+      "diaphragm": ("diaphragm", (0.95, 0.68, 0.35), 0.8), "trachea": ("trachea", (0.65, 0.9, 0.95), 0.8), "brain": ("brain", (0.95, 0.8, 0.85), 0.8), "cartilage": ("cartilage", (0.8, 0.92, 0.88), 0.8), "bronchi": ("trachea", (0.65, 0.9, 0.95), 0.8), "airway": ("airway", (0.6, 0.85, 0.95), 0.5)}
 for g, o in OB.items():
     nm, rgb, al = MC.get(g, ("bone", (0.95, 0.91, 0.82), 1))
     if nm not in mats: mats[nm] = mat(nm, rgb, al)
@@ -241,7 +308,7 @@ for o in OB.values():
     bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')
 bpy.ops.object.select_all(action='DESELECT')
 for o in OB.values(): o.select_set(True)
-bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True, export_apply=True, export_yup=True,
+bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', use_selection=True, export_apply=True, export_yup=True, export_extras=True,
                           export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7, export_draco_position_quantization=13, export_draco_normal_quantization=8)
 print("OUT", OUT, os.path.getsize(OUT))
 if PREVIEW:
