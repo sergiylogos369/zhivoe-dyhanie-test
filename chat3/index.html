@@ -3978,7 +3978,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   /* v3.55: «Из чего состоит книга» — первая страница после «Начала пути»; строки ведут в главы */
   var CHL = [["I", "Начало пути", "прежде чем дышать"], ["II", "Как вы себя чувствуете?", "практика по состоянию"], ["III", "Мастерская дыхания", "конструктор практик"], ["IV", "Библиотека дыхательных практик", "практики по уровням"], ["V", "Дыхательные методы", "видео и обоснование"], ["VI", "Психологическая поддержка", "чат и связь с психологом"], ["VII", "Ваш дневник", "отметки после практик"]];
   var structSec = text(c1, "Из чего состоит книга", '<p class="bk-p">В книге семь глав. Нажмите на главу, чтобы перейти к ней.</p>' + CHL.map(function (x, i) { STACTS["go_ch" + i] = function () { var c = [c1, c2, c3, c4, c5, c6, c7][i]; go2(i === 0 ? c1.sections[0].page : c.page); }; return actRow("go_ch" + i, x[0] + " · " + x[1], ""); }).join(""));
-  STACTS.go_struct = function () { go2(structSec.page); };
+  structSec.sub = true; STACTS.go_struct = function () { go2(structSec.page); };
   var startSec = text(c1, "С чего начать", START_H); STACTS.go_start = function () { go2(startSec.page); }; var C1L = ["Как проходят практики", "Знакомство с дыханием", "Противопоказания и важное"];
   C1L.forEach(function (n, i) { STACTS["go_c1_" + i] = function () { var hp = c1.sections[0].page; go2(hp); setTimeout(function () { var pg = document.querySelector('.bk-page[data-n="' + hp + '"]'); if (!pg) return; var ac = [].filter.call(pg.querySelectorAll(".bk-ac"), function (x) { return x.querySelector(".ach").textContent.indexOf(n) >= 0; })[0]; if (ac && !ac.classList.contains("open")) ac.querySelector(".ach").click(); }, 950); }; });
   function tl(act, n) { return '<button class="bk-line" data-act="' + act + '"><span>' + n + '</span><i></i><em>›</em></button>'; }
@@ -4316,7 +4316,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.57";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.58";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
