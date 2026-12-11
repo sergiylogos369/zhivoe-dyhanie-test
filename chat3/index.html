@@ -4046,7 +4046,6 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   text(c6, "Психологическая поддержка", helper("Психологическая поддержка", "psy") +
     actRow("psychat", "Чат поддержки", "голосом или текстом") +
     soon("Пройти опросник") + soon("Разобраться в своём состоянии") + soon("Получить психологическую практику") + soon("Медитации") + soon("Мои карточки") +
-    acc("Материалы поддержки", '<div class="bk-cards">' + supportText(3) + '</div>', "Вдохновляющие слова") +
     acc("Связаться с психологом", supportText(1), "Психологическая поддержка"));
 
   var c7 = chapter("VII", "Ваш дневник", "Отметки после практик");
@@ -4222,7 +4221,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.55";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.56";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
