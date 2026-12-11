@@ -19,10 +19,14 @@ G = [
     ("ribs", r"(\brib$|^Body of sternum$|^Manubrium$|^Xiphoid process$)"),
     ("cartilage", r"costal cartilage"),
     ("girdle", r"(clavicle|scapula)$"),
-    ("arms", r"(humerus|radius|ulna|metacarpal bone|phalanx of (left|right) (thumb|index finger|middle finger|ring finger|little finger)|scaphoid|lunate|triquetral|pisiform|trapezium|trapezoid|capitate|hamate)$"),
+    ("upperL", r"^Left humerus$"), ("upperR", r"^Right humerus$"),
+    ("foreL", r"^Left (radius|ulna)$"), ("foreR", r"^Right (radius|ulna)$"),
+    ("handL", r"(^Left (scaphoid|lunate|triquetral|pisiform|trapezium|trapezoid|capitate|hamate)$|^Left (first|second|third|fourth|fifth) metacarpal bone$|phalanx of left (thumb|index finger|middle finger|ring finger|little finger)$)"),
+    ("handR", r"(^Right (scaphoid|lunate|triquetral|pisiform|trapezium|trapezoid|capitate|hamate)$|^Right (first|second|third|fourth|fifth) metacarpal bone$|phalanx of right (thumb|index finger|middle finger|ring finger|little finger)$)"),
     ("pelvis", r"hip bone$"),
-    ("thigh", r"(femur|patella)$"),
-    ("shin", r"(tibia|fibula|talus|calcaneus|navicular bone of (left|right) foot|cuboid bone|cuneiform bone|metatarsal bone|phalanx of (left|right) (big|second|third|fourth|little) toe)$"),
+    ("thighL", r"^Left (femur|patella)$"), ("thighR", r"^Right (femur|patella)$"),
+    ("shinL", r"(^Left (tibia|fibula|talus|calcaneus|cuboid bone|medial cuneiform bone|intermediate cuneiform bone|lateral cuneiform bone)$|^Left (first|second|third|fourth|fifth) metatarsal bone$|^Navicular bone of left foot$|phalanx of left (big|second|third|fourth|little) toe$)"),
+    ("shinR", r"(^Right (tibia|fibula|talus|calcaneus|cuboid bone|medial cuneiform bone|intermediate cuneiform bone|lateral cuneiform bone)$|^Right (first|second|third|fourth|fifth) metatarsal bone$|^Navicular bone of right foot$|phalanx of right (big|second|third|fourth|little) toe$)"),
     ("trachea", r"^(Trachea|(Left|Right) main bronchus)$"),
     ("bronchiL", r"^(Left .*bronchial tree|Inferior lingular bronchial tree|Superior lingular bronchial tree)$"),
     ("bronchiR", r"^(Right .*bronchial tree|Lateral segmental bronchial tree|Medial segmental bronchial tree)$"),
@@ -77,37 +81,120 @@ for k in ("trachea", "bronchiL", "bronchiR"): OB[k].select_set(True)
 bpy.context.view_layer.objects.active = OB["trachea"]; bpy.ops.object.join(); OB["trachea"].name = "trachea"
 del OB["bronchiL"], OB["bronchiR"]
 
-# суставы
-fe = V(OB["thigh"]); ti = V(OB["shin"])
-top = fe[fe[:, 2] > fe[:, 2].max() - 0.045]; head = top[np.abs(top[:, 0]) < np.percentile(np.abs(top[:, 0]), 45)]
-H = np.array([0, head[:, 1].mean(), head[:, 2].mean() - 0.012])
-kt = ti[(ti[:, 2] > 0.33) & (ti[:, 2] < 0.39)]; kf = fe[fe[:, 2] < fe[:, 2].min() + 0.03]
-K = np.array([0, (kt[:, 1].mean() + kf[:, 1].mean()) / 2, (ti[ti[:, 2] < 0.4][:, 2].max() + fe[:, 2].min()) / 2])
-print("H", H.round(3), "K", K.round(3))
-HIP, KNEE = math.radians(-88), math.radians(86)
-def rotx(p, c, ang):
-    ca, sa = np.cos(ang), np.sin(ang); d = p - c
-    return np.stack([d[:, 0], d[:, 1] * ca - d[:, 2] * sa, d[:, 1] * sa + d[:, 2] * ca], 1) + c
-def ss(e0, e1, x):
-    t = np.clip((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t)
-def pose(a, wh, wk):
-    out = a.copy()
-    # колено (в исходной позе), затем бедро — угол смешивается весом
-    ck, sk = np.cos(KNEE * wk), np.sin(KNEE * wk); d = out - K
-    out = np.stack([d[:, 0], d[:, 1] * ck - d[:, 2] * sk, d[:, 1] * sk + d[:, 2] * ck], 1) + K
-    ch, sh = np.cos(HIP * wh), np.sin(HIP * wh); d = out - H
-    out = np.stack([d[:, 0], d[:, 1] * ch - d[:, 2] * sh, d[:, 1] * sh + d[:, 2] * ch], 1) + H
-    return out
-# кожа: вес по высоте; руки (|x|>0.19) не сгибаются
-sk = V(OB["skin"]); arm = np.abs(sk[:, 0]) > 0.19
-wh = ss(H[2] + 0.06, H[2] - 0.07, sk[:, 2]) * (~arm); wk = ss(K[2] + 0.045, K[2] - 0.045, sk[:, 2]) * (~arm)
-setV(OB["skin"], pose(sk, wh, wk))
-for g, a, b in (("thigh", 1, 0), ("shin", 1, 1)):
-    x = V(OB[g]); setV(OB[g], pose(x, np.full(len(x), a), np.full(len(x), b)))
+# суставы и риг: кожа привязывается к костям автоматически (bone heat), поза — поворотом костей
+from mathutils import Matrix
+def ctr(a): return Vector(a.mean(0))
+J = {}
+for sd, sg in (("L", 1), ("R", -1)):
+    fe = V(OB["thigh" + sd]); ti = V(OB["shin" + sd]); hu = V(OB["upper" + sd]); fo = V(OB["fore" + sd]); ha = V(OB["hand" + sd])
+    top = fe[fe[:, 2] > fe[:, 2].max() - 0.045]; head = top[np.abs(top[:, 0]) < np.percentile(np.abs(top[:, 0]), 45)]
+    J["H" + sd] = ctr(head) + Vector((0, 0, -0.012))
+    J["K" + sd] = Vector(((fe[fe[:, 2] < fe[:, 2].min() + 0.03].mean(0) + ti[(ti[:, 2] > 0.33) & (ti[:, 2] < 0.39)].mean(0)) / 2))
+    J["A" + sd] = ctr(ti[(ti[:, 2] < 0.1) & (ti[:, 2] > 0.04)])
+    J["T" + sd] = ctr(ti[ti[:, 2] < 0.03]) + Vector((0, -0.12, 0))
+    J["S" + sd] = ctr(hu[hu[:, 2] > hu[:, 2].max() - 0.03])
+    J["E" + sd] = ctr(hu[hu[:, 2] < hu[:, 2].min() + 0.025])
+    J["W" + sd] = ctr(fo[fo[:, 2] < fo[:, 2].min() + 0.02])
+    J["F" + sd] = ctr(ha[ha[:, 2] < ha[:, 2].min() + 0.02])
+print({k: tuple(round(x, 3) for x in v) for k, v in J.items()})
+# скелет-риг
+arm_d = bpy.data.armatures.new("rig"); RIG = bpy.data.objects.new("rig", arm_d); bpy.context.collection.objects.link(RIG)
+bpy.context.view_layer.objects.active = RIG; bpy.ops.object.select_all(action='DESELECT'); RIG.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT'); eb = arm_d.edit_bones
+def bone(n, h, t, par=None, conn=False):
+    b = eb.new(n); b.head = h; b.tail = t
+    if par: b.parent = eb[par]; b.use_connect = conn
+    return b
+pel = (J["HL"] + J["HR"]) / 2
+bone("torso", pel + Vector((0, 0.02, 0.02)), Vector((0, pel.y + 0.02, 1.45)))
+bone("head", Vector((0, pel.y + 0.02, 1.45)), Vector((0, pel.y, 1.7)), "torso", True)
+for sd in "LR":
+    bone("thigh" + sd, J["H" + sd], J["K" + sd], "torso")
+    bone("shin" + sd, J["K" + sd], J["A" + sd], "thigh" + sd, True)
+    bone("foot" + sd, J["A" + sd], J["T" + sd], "shin" + sd, True)
+    bone("upper" + sd, J["S" + sd], J["E" + sd], "torso")
+    bone("fore" + sd, J["E" + sd], J["W" + sd], "upper" + sd, True)
+    bone("hand" + sd, J["W" + sd], J["F" + sd], "fore" + sd, True)
+RAD = {"torso": (0.14, 0.12, 0.06), "head": (0.07, 0.09, 0.05), "thigh": (0.095, 0.06, 0.045), "shin": (0.055, 0.04, 0.035), "foot": (0.04, 0.025, 0.03), "upper": (0.055, 0.042, 0.035), "fore": (0.042, 0.032, 0.03), "hand": (0.03, 0.022, 0.025)}
+for b in eb:
+    k = b.name.rstrip("LR") if b.name not in ("torso", "head") else b.name
+    hr, tr, ed = RAD[k]; b.head_radius = hr; b.tail_radius = tr; b.envelope_distance = ed
+bpy.ops.object.mode_set(mode='OBJECT')
+# кожа: сначала упростить (bone heat на плотной сетке медленный), затем авто-веса
+sk = OB["skin"]; n0 = len(sk.data.polygons)
+bpy.context.view_layer.objects.active = sk; m = sk.modifiers.new("d", 'DECIMATE'); m.ratio = 70000 / n0; bpy.ops.object.modifier_apply(modifier="d")
+bpy.ops.object.select_all(action='DESELECT'); sk.select_set(True); RIG.select_set(True); bpy.context.view_layer.objects.active = RIG
+bpy.ops.object.parent_set(type='ARMATURE_ENVELOPE')
+bpy.ops.object.select_all(action='DESELECT'); sk.select_set(True); bpy.context.view_layer.objects.active = sk
+try:
+    bpy.ops.object.mode_set(mode='WEIGHT_PAINT'); bpy.ops.object.vertex_group_normalize_all(lock_active=False)
+    bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=6); bpy.ops.object.vertex_group_normalize_all(lock_active=False)
+    bpy.ops.object.mode_set(mode='OBJECT'); print("weights smoothed")
+except Exception as e:
+    print("smooth fail", e); bpy.ops.object.mode_set(mode='OBJECT')
+print("skin groups", [g.name for g in sk.vertex_groups], "verts", len(sk.data.vertices))
+# вершины кожи без весов (bone heat не нашёл решения) — к ближайшей кости
+import mathutils
+segs = [(b.name, b.head_local.copy(), b.tail_local.copy()) for b in arm_d.bones]
+vgi = {g.name: g.index for g in sk.vertex_groups}
+for v in sk.data.vertices:
+    if sum(g.weight for g in v.groups) < 1e-3:
+        best = min(segs, key=lambda s: (mathutils.geometry.intersect_point_line(v.co, s[1], s[2])[0] - v.co).length if 0 <= mathutils.geometry.intersect_point_line(v.co, s[1], s[2])[1] <= 1 else min((v.co - s[1]).length, (v.co - s[2]).length))
+        sk.vertex_groups[best[0]].add([v.index], 1.0, 'REPLACE')
+# кости скелета — жёстко к своим костям рига
+RIGID = {"thighL": "thighL", "thighR": "thighR", "shinL": "shinL", "shinR": "shinR", "upperL": "upperL", "upperR": "upperR", "foreL": "foreL", "foreR": "foreR", "handL": "handL", "handR": "handR"}
+for g, bn in RIGID.items():
+    o = OB[g]; vg = o.vertex_groups.new(name=bn); vg.add(list(range(len(o.data.vertices))), 1.0, 'REPLACE')
+    md = o.modifiers.new("arm", 'ARMATURE'); md.object = RIG
+# поза: абсолютная ориентация каждой кости (направление + поворот вокруг оси)
+from mathutils import Quaternion
+bpy.context.view_layer.objects.active = RIG; bpy.ops.object.mode_set(mode='POSE')
+POS = {}
+def place(name, head, d, twist=0.0, ref=None):
+    b = arm_d.bones[name]; pb = RIG.pose.bones[name]; rd = (b.tail_local - b.head_local).normalized(); d = Vector(d).normalized()
+    q = rd.rotation_difference(d)
+    if ref is not None:   # ref = (вектор в покое, желаемое направление) — докрутить вокруг оси кости
+        n1 = q @ Vector(ref[0]); want = Vector(ref[1]); want = (want - d * want.dot(d)).normalized(); n1 = (n1 - d * n1.dot(d)).normalized()
+        ang = n1.angle(want); ang = ang if n1.cross(want).dot(d) > 0 else -ang; q = Quaternion(d, ang * twist) @ q
+    pb.matrix = Matrix.Translation(head) @ q.to_matrix().to_4x4() @ Matrix.Translation(-b.head_local) @ b.matrix_local
+    bpy.context.view_layer.update(); POS[name] = (head.copy(), head + d * b.length)
+    return head + d * b.length
+def ik(S, W, L1, L2, pole):
+    D = W - S; dd = min(D.length, L1 + L2 - 1e-4); u = D.normalized()
+    a = (L1 * L1 + dd * dd - L2 * L2) / (2 * L1 * dd); a = max(-1, min(1, a)); h = L1 * math.sqrt(1 - a * a)
+    p = (Vector(pole) - u * Vector(pole).dot(u)).normalized()
+    return S + u * (L1 * a) + p * h
+for sd, sg in (("L", 1), ("R", -1)):
+    Hh = J["H" + sd]
+    K2 = place("thigh" + sd, Hh, (sg * 0.03, -1, -0.04))
+    A2 = place("shin" + sd, K2, (0, -0.1, -1))
+    place("foot" + sd, A2, (sg * 0.05, -1, -0.25))
+    L1 = arm_d.bones["upper" + sd].length; L2 = arm_d.bones["fore" + sd].length
+    Wt = Vector((sg * 0.135, K2.y + 0.15, K2.z + 0.095))
+    E2 = ik(J["S" + sd], Wt, L1, L2, (sg * 0.55, 1, 0))
+    place("upper" + sd, J["S" + sd], E2 - J["S" + sd])
+    W2 = place("fore" + sd, E2, Wt - E2, 0.5, ((0, -1, 0), (0, 0, -1)))
+    place("hand" + sd, W2, (sg * -0.08, -1, -0.42), 1.0, ((0, -1, 0), (0, 0, -1)))
+    print("pose", sd, "knee", tuple(round(x, 3) for x in K2), "wrist", tuple(round(x, 3) for x in W2), "elbow", tuple(round(x, 3) for x in E2))
+bpy.ops.object.mode_set(mode='OBJECT')
+# применить позу: взять вычисленную сетку
+dg = bpy.context.evaluated_depsgraph_get()
+for g in ["skin"] + list(RIGID):
+    o = OB[g]; ev = o.evaluated_get(dg); me = bpy.data.meshes.new_from_object(ev); old = o.data
+    o.modifiers.clear(); o.parent = None; o.matrix_world = Matrix.Identity(4); o.data = me; o.vertex_groups.clear(); me.name = g
+bpy.data.objects.remove(RIG)
+def merge(names, new):
+    bpy.ops.object.select_all(action='DESELECT')
+    for n in names: OB[n].select_set(True)
+    bpy.context.view_layer.objects.active = OB[names[0]]; bpy.ops.object.join(); o = bpy.context.active_object; o.name = new; o.data.name = new
+    for n in names: OB.pop(n, None)
+    OB[new] = o
+merge(["upperL", "upperR", "foreL", "foreR", "handL", "handR"], "arms"); merge(["thighL", "thighR"], "thigh"); merge(["shinL", "shinR"], "shin")
+H = np.array(J["HL"] + J["HR"]) / 2
 # на пол
 zmin = V(OB["shin"])[:, 2].min()
 for o in OB.values(): x = V(o); x[:, 2] -= zmin; setV(o, x)
-H[2] -= zmin; K[2] -= zmin
+H[2] -= zmin
 
 # стул: сиденье под бёдрами, спинка за спиной
 sk = V(OB["skin"]); under = sk[(np.abs(sk[:, 0]) < 0.17) & (sk[:, 1] < H[1] - 0.08) & (sk[:, 1] > H[1] - 0.32)]
