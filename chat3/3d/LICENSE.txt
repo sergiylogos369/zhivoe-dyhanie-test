@@ -1,0 +1,9 @@
+body_sit.glb — учебная 3D-модель «Прозрачный человек на стуле».
+
+Исходные анатомические данные: BodyParts3D, © The Database Center for Life Science (DBCLS),
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/ — лицензия Creative Commons Attribution-Share Alike 2.1 Japan
+(https://creativecommons.org/licenses/by-sa/2.1/jp/).
+
+Изменения (Мастерская Sergiy Logos, 11.12.2026): отбор деталей (кожа, кости, хрящи, мозг, трахея и бронхи, диафрагма),
+лёгкие построены как сглаженная оболочка бронхиального дерева, поза сидя (сгиб в тазобедренных и коленных суставах),
+упрощение сетки, добавлен стул. Этот файл распространяется на тех же условиях: CC BY-SA 2.1 Japan.

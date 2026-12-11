@@ -4334,7 +4334,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.64";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.65";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5031,141 +5031,117 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     breathSound(S.snd, 2, t + 2.7, 2.5); endSound(S.end, t + 5.6);
   }
 
-  /* ---------- 3D-сцена ---------- */
-  var THREE = null, ST = null;
-  function loadThree() { if (THREE) return Promise.resolve(THREE); return import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js").then(function (m) { THREE = m; return m; }); }
-  function makeStage(box) {
+  /* ---------- 3D-сцена: прозрачный человек на стуле (BodyParts3D, © DBCLS, CC BY-SA 2.1 JP) ---------- */
+  var THREE = null, LOADERS = null, ST = null, GLB = "3d/body_sit.glb?v=1";
+  function loadThree() {
+    if (THREE) return Promise.resolve(THREE);
+    var B = "https://cdn.jsdelivr.net/npm/three@0.160.0";
+    return Promise.all([import(B + "/+esm"), import(B + "/examples/jsm/loaders/GLTFLoader.js/+esm"), import(B + "/examples/jsm/loaders/DRACOLoader.js/+esm")])
+      .then(function (m) { THREE = m[0]; LOADERS = { G: m[1].GLTFLoader, D: m[2].DRACOLoader }; return THREE; });
+  }
+  function loadBody() {
+    var d = new LOADERS.D(); d.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.6/");
+    var l = new LOADERS.G(); l.setDRACOLoader(d);
+    return new Promise(function (ok, bad) { l.load(GLB, ok, undefined, bad); });
+  }
+  function makeStage(box, gltf) {
     var T = THREE, W = box.clientWidth || 360, H = box.clientHeight || 420;
     var ren = new T.WebGLRenderer({ antialias: true, alpha: true }); ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); ren.setSize(W, H);
+    ren.outputColorSpace = T.SRGBColorSpace;
     box.insertBefore(ren.domElement, box.firstChild);
-    var scene = new T.Scene(), cam = new T.PerspectiveCamera(33, W / H, 0.05, 20);
-    cam.position.set(0, 1.15, 2.5); cam.lookAt(0, 1.13, 0);
-    scene.add(new T.AmbientLight(0xffffff, 0.75)); var dl = new T.DirectionalLight(0xfff4e0, 1.1); dl.position.set(1.2, 2.2, 2); scene.add(dl); var bl = new T.DirectionalLight(0x9fe8d0, 0.5); bl.position.set(-1.5, 1, -2); scene.add(bl);
+    var scene = new T.Scene(), cam = new T.PerspectiveCamera(30, W / H, 0.05, 30);
+    scene.add(new T.AmbientLight(0xffffff, 0.9)); var dl = new T.DirectionalLight(0xfff4e0, 1.6); dl.position.set(1.5, 2.5, 2.5); scene.add(dl); var bl = new T.DirectionalLight(0x9fe8d0, 0.7); bl.position.set(-2, 1.2, -2); scene.add(bl);
     var root = new T.Group(); scene.add(root);
-    var G = { bone: new T.Group(), lung: new T.Group(), flow: new T.Group(), shell: new T.Group() };
-    Object.keys(G).forEach(function (k) { root.add(G[k]); });
-    var mBone = new T.MeshStandardMaterial({ color: 0xf1e8d2, roughness: 0.55, metalness: 0.05, emissive: 0x2a2416, transparent: true, opacity: 0.92 });
-    var mCart = new T.MeshStandardMaterial({ color: 0xcfe9df, roughness: 0.4, transparent: true, opacity: 0.55, depthWrite: false });
-    var mLung = new T.MeshStandardMaterial({ color: 0xf08a7a, roughness: 0.5, emissive: 0x4a1410, transparent: true, opacity: 0.62, depthWrite: false });
-    var mDia = new T.MeshStandardMaterial({ color: 0xf2b35e, roughness: 0.45, emissive: 0x4a2a08, transparent: true, opacity: 0.75, side: T.DoubleSide, depthWrite: false });
-    var mTra = new T.MeshStandardMaterial({ color: 0xa8e6f0, roughness: 0.3, emissive: 0x0d3a40, transparent: true, opacity: 0.7, depthWrite: false });
-    var mShell = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { c: { value: new T.Color(0x7fe3bd) }, o: { value: 0.75 } },
+    var model = gltf.scene; root.add(model);
+    var N = {}; model.traverse(function (o) { if (o.isMesh) { var k = o.name.replace(/[._]\d+$/, ""); N[k] = o; } });
+    function std(c, op, em, extra) { return new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.02, emissive: em || 0x000000, transparent: op < 1, opacity: op, depthWrite: op >= 1 }, extra || {})); }
+    var mShell = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.FrontSide, uniforms: { c: { value: new T.Color(0x86e8c4) }, o: { value: 0.85 } },
       vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }",
-      fragmentShader: "uniform vec3 c; uniform float o; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0-abs(dot(normalize(vN),normalize(vV))), 2.4); gl_FragColor = vec4(c, f*o + 0.025); }" });
-    function V(x, y, z) { return new T.Vector3(x, y, z); }
-    function tube(pts, r, m, g, seg) { var c = new T.CatmullRomCurve3(pts); var me = new T.Mesh(new T.TubeGeometry(c, seg || 24, r, 7, false), m); g.add(me); return me; }
-    function seg(a, b, r, m, g) { var d = new T.Vector3().subVectors(b, a), me = new T.Mesh(new T.CylinderGeometry(r, r * 0.9, d.length(), 10), m); me.position.copy(a).addScaledVector(d, 0.5); me.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); g.add(me); return me; }
-    function caps(a, b, r, m, g) { var d = new T.Vector3().subVectors(b, a), me = new T.Mesh(new T.CapsuleGeometry(r, d.length(), 6, 16), m); me.position.copy(a).addScaledVector(d, 0.5); me.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); g.add(me); return me; }
-    /* позвоночник: шея — грудной кифоз — поясничный лордоз — крестец (перед = +z) */
-    var spine = new T.CatmullRomCurve3([V(0, 1.5, -0.01), V(0, 1.37, -0.045), V(0, 1.2, -0.085), V(0, 1.03, -0.07), V(0, 0.94, -0.035), V(0, 0.86, -0.055), V(0, 0.79, -0.09)]);
-    for (var i = 0; i < 24; i++) {
-      var tt = i / 26, p = spine.getPointAt(tt), tg = spine.getTangentAt(tt), r = 0.013 + 0.014 * (i / 23);
-      var vb = new T.Mesh(new T.CylinderGeometry(r, r, 0.017, 12), mBone); vb.position.copy(p); vb.quaternion.setFromUnitVectors(V(0, 1, 0), tg); G.bone.add(vb);
-      var sp = new T.Mesh(new T.BoxGeometry(0.008, 0.012, 0.03 + 0.012 * (i / 23)), mBone); sp.position.copy(p).add(V(0, -0.006, -r - 0.014)); sp.rotation.x = 0.5; G.bone.add(sp);
-      var tr = new T.Mesh(new T.BoxGeometry(0.03 + r * 2.2, 0.007, 0.008), mBone); tr.position.copy(p).add(V(0, 0, -r * 0.6)); G.bone.add(tr);
+      fragmentShader: "uniform vec3 c; uniform float o; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0-abs(dot(normalize(vN),normalize(vV))), 2.2); gl_FragColor = vec4(c, f*o + 0.03); }" });
+    var mBone = std(0xf2e9d4, 0.94, 0x2a2416), mCart = std(0xcfeee2, 0.6, 0x0d2a22), mLung = std(0xf0897a, 0.6, 0x4a1410), mDia = std(0xf2b35e, 0.5, 0x4a2a08, { side: T.DoubleSide }),
+      mTra = std(0xa8e6f0, 0.75, 0x0d3a40), mBrain = std(0xf3cfd6, 0.7, 0x3a1f26), mChair = std(0xc8913f, 0.38, 0x3a2408);
+    var MAT = { skin: mShell, cartilage: mCart, lungL: mLung, lungR: mLung, diaphragm: mDia, trachea: mTra, brain: mBrain, chair: mChair };
+    Object.keys(N).forEach(function (k) { N[k].material = MAT[k] || mBone; N[k].renderOrder = k === "skin" ? 10 : k === "chair" ? 5 : MAT[k] ? 3 : 1; });
+    var BONES = ["skull", "spine", "ribs", "cartilage", "girdle", "arms", "pelvis", "thigh", "shin"], RESP = ["lungL", "lungR", "diaphragm", "trachea"];
+    /* центр вращения — туловище; рамка — вся фигура со стулом */
+    var bb = new T.Box3().setFromObject(model), sz = bb.getSize(new T.Vector3()), tb = new T.Box3().setFromObject(N.ribs || model), tc = tb.getCenter(new T.Vector3());
+    model.position.set(-tc.x, -bb.min.y, -tc.z);
+    var cy = sz.y * 0.5, dist = sz.y / (2 * Math.tan(T.MathUtils.degToRad(15))) * 1.55;
+    function frame() { var a = cam.aspect, d = a < 0.8 ? dist * Math.max(1, 0.62 / a * 0.9) : dist; cam.position.set(0, cy + 0.12, d); cam.lookAt(0, cy - 0.03, 0); }
+    cam.aspect = W / H; frame(); cam.updateProjectionMatrix();
+    var floor = new T.Mesh(new T.CircleGeometry(0.7, 64), new T.MeshBasicMaterial({ color: 0x7fe3bd, transparent: true, opacity: 0.08, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.002; root.add(floor);
+    /* исходные трансформы для дыхания */
+    function base(k) { var o = N[k]; return o ? { p: o.position.clone(), s: o.scale.clone() } : null; }
+    var B0 = {}; ["lungL", "lungR", "diaphragm", "ribs", "cartilage", "skin"].forEach(function (k) { B0[k] = base(k); });
+    var diaH = N.diaphragm ? new T.Box3().setFromObject(N.diaphragm).getSize(new T.Vector3()).y : 0.05;
+    /* поток воздуха: от гортани по трахее в оба лёгких */
+    function wp(o, fx, fy, fz) { var b = new T.Box3().setFromObject(o), v = new T.Vector3(); v.set(b.min.x + (b.max.x - b.min.x) * fx, b.min.y + (b.max.y - b.min.y) * fy, b.min.z + (b.max.z - b.min.z) * fz); return root.worldToLocal(v); }
+    var flowG = new T.Group(); root.add(flowG);
+    var pathL = null, pathR = null, NP = 70, pg = new T.BufferGeometry(), parr = new Float32Array(NP * 3), seeds = [];
+    if (N.trachea && N.lungL && N.lungR) {
+      var tTop = wp(N.trachea, 0.5, 1, 0.55), tMid = wp(N.trachea, 0.5, 0.62, 0.5), lL = wp(N.lungL, 0.5, 0.45, 0.5), lR = wp(N.lungR, 0.5, 0.45, 0.5), split = tMid.clone(); split.y -= 0.03;
+      var nose = tTop.clone(); nose.y += 0.12; nose.z += 0.06;
+      pathL = new T.CatmullRomCurve3([nose, tTop, tMid, split, lL]); pathR = new T.CatmullRomCurve3([nose, tTop, tMid, split, lR]);
     }
-    var sac = new T.Mesh(new T.ConeGeometry(0.05, 0.11, 12), mBone); sac.position.set(0, 0.8, -0.085); sac.rotation.x = Math.PI + 0.45; G.bone.add(sac);
-    /* рёбра: 12 пар, «ручка ведра» */
-    var ribs = new T.Group(); G.bone.add(ribs); var RW = [0.07, 0.095, 0.115, 0.13, 0.14, 0.148, 0.152, 0.15, 0.146, 0.138, 0.12, 0.1], RD = [0.1, 0.12, 0.135, 0.145, 0.152, 0.158, 0.16, 0.16, 0.156, 0.15, 0.1, 0.08];
-    for (var k = 0; k < 12; k++) {
-      var sp2 = spine.getPointAt(1.5 / 26 + (7 + k) / 26 * 0.98), y0 = sp2.y, zs = sp2.z, w = RW[k], D = RD[k], drop = 0.05 + k * 0.007, end = k < 7 ? 1 : k < 10 ? 0.78 : 0.25;
-      [-1, 1].forEach(function (sx) {
-        var pts = []; for (var j = 0; j <= 10; j++) { var a = -Math.PI / 2 + Math.PI * end * j / 10; pts.push(V(sx * (0.018 + w * Math.cos(a)), y0 - drop * (a + Math.PI / 2) / Math.PI, zs + D / 2 + (D / 2) * Math.sin(a))); }
-        tube(pts, 0.0055 - k * 0.0001, mBone, ribs, 26);
-        if (k < 10) { var e = pts[pts.length - 1], tgt = V(sx * 0.018, 1.33 - Math.min(k, 6) * 0.03 - (k > 6 ? 0.02 : 0), 0.085); tube([e, V((e.x + tgt.x) / 2, (e.y + tgt.y) / 2 + 0.01, (e.z + tgt.z) / 2 + 0.01), tgt], 0.0045, mCart, ribs, 8); }
-      });
-    }
-    var stern = new T.Mesh(new T.BoxGeometry(0.03, 0.19, 0.012), mBone); stern.position.set(0, 1.235, 0.088); stern.rotation.x = -0.18; ribs.add(stern);
-    [-1, 1].forEach(function (sx) {
-      tube([V(sx * 0.02, 1.345, 0.08), V(sx * 0.09, 1.36, 0.06), V(sx * 0.17, 1.37, -0.01)], 0.007, mBone, G.bone, 12);
-      var sca = new T.Mesh(new T.ShapeGeometry(new T.Shape([new T.Vector2(0, 0), new T.Vector2(0.075, 0.02), new T.Vector2(0.02, -0.15)])), mBone); sca.position.set(sx * 0.055, 1.35, -0.105); sca.scale.x = sx; sca.material = mBone.clone(); sca.material.side = T.DoubleSide; sca.material.opacity = 0.55; G.bone.add(sca);
-      seg(V(sx * 0.18, 1.36, -0.01), V(sx * 0.215, 1.08, 0), 0.012, mBone, G.bone); seg(V(sx * 0.215, 1.08, 0), V(sx * 0.235, 0.84, 0.045), 0.009, mBone, G.bone);
-      seg(V(sx * 0.225, 1.08, 0.005), V(sx * 0.25, 0.84, 0.035), 0.007, mBone, G.bone);
-      var hd = new T.Mesh(new T.SphereGeometry(0.02, 12, 10), mBone); hd.position.set(sx * 0.18, 1.36, -0.01); G.bone.add(hd);
-      var il = new T.Mesh(new T.SphereGeometry(1, 20, 12, 0, Math.PI, 0, Math.PI * 0.55), mBone.clone()); il.material.side = T.DoubleSide; il.material.opacity = 0.7; il.scale.set(0.085, 0.09, 0.05); il.position.set(sx * 0.075, 0.86, -0.02); il.rotation.set(Math.PI, sx * 0.6 + Math.PI / 2, 0); G.bone.add(il);
-      seg(V(sx * 0.09, 0.79, 0.01), V(sx * 0.11, 0.58, 0.02), 0.014, mBone, G.bone);
-      var fh = new T.Mesh(new T.SphereGeometry(0.022, 12, 10), mBone); fh.position.set(sx * 0.088, 0.79, 0.01); G.bone.add(fh);
-    });
-    var pub = tube([V(-0.07, 0.8, 0.02), V(0, 0.77, 0.06), V(0.07, 0.8, 0.02)], 0.009, mBone, G.bone, 12);
-    var skull = new T.Mesh(new T.SphereGeometry(0.093, 28, 20), mBone); skull.scale.set(0.84, 1.03, 1.06); skull.position.set(0, 1.615, 0.0); G.bone.add(skull);
-    var jaw = new T.Mesh(new T.TorusGeometry(0.048, 0.011, 8, 20, Math.PI), mBone); jaw.position.set(0, 1.535, 0.03); jaw.rotation.set(Math.PI / 2 + 0.35, 0, Math.PI); G.bone.add(jaw);
-    var eyeM = new T.MeshBasicMaterial({ color: 0x0d2621 }); [-1, 1].forEach(function (sx) { var ey = new T.Mesh(new T.SphereGeometry(0.0145, 10, 8), eyeM); ey.position.set(sx * 0.03, 1.6, 0.083); ey.scale.set(1, 0.8, 0.5); G.bone.add(ey); }); var nose = new T.Mesh(new T.ConeGeometry(0.01, 0.022, 3), eyeM); nose.position.set(0, 1.575, 0.088); nose.rotation.x = Math.PI; G.bone.add(nose);
-    /* лёгкие, диафрагма, трахея */
-    var lungs = [];
-    [-1, 1].forEach(function (sx) {
-      var g = new T.SphereGeometry(1, 32, 24), pos = g.attributes.position;
-      for (var q = 0; q < pos.count; q++) { var y = pos.getY(q), x = pos.getX(q); if (y < -0.35) pos.setY(q, -0.35 - (y + 0.35) * 0.35); if (x * sx < -0.2) pos.setX(q, x * 0.55); if (y > 0.4) { pos.setX(q, pos.getX(q) * (1 - (y - 0.4) * 0.5)); pos.setZ(q, pos.getZ(q) * (1 - (y - 0.4) * 0.5)); } }
-      g.computeVertexNormals(); var me = new T.Mesh(g, mLung); me.userData.sx = sx; me.position.set(sx * 0.074, 1.205, 0.0); me.scale.set(0.082, 0.14, 0.095); G.lung.add(me); lungs.push(me);
-    });
-    var dia = new T.Mesh(new T.SphereGeometry(1, 36, 12, 0, Math.PI * 2, 0, Math.PI * 0.45), mDia); dia.position.set(0, 1.035, 0.005); dia.scale.set(0.155, 0.065, 0.115); G.lung.add(dia);
-    var trachea = [tube([V(0, 1.47, 0.035), V(0, 1.38, 0.03), V(0, 1.3, 0.02)], 0.009, mTra, G.lung, 12),
-      tube([V(0, 1.3, 0.02), V(-0.03, 1.27, 0.015), V(-0.055, 1.235, 0.01)], 0.0065, mTra, G.lung, 10),
-      tube([V(0, 1.3, 0.02), V(0.03, 1.27, 0.015), V(0.055, 1.235, 0.01)], 0.0065, mTra, G.lung, 10)];
-    /* поток воздуха: частицы по трахее в лёгкие */
-    var pathL = new T.CatmullRomCurve3([V(0, 1.5, 0.04), V(0, 1.38, 0.03), V(0, 1.3, 0.02), V(-0.05, 1.24, 0.01), V(-0.075, 1.17, 0.0)]), pathR = new T.CatmullRomCurve3([V(0, 1.5, 0.04), V(0, 1.38, 0.03), V(0, 1.3, 0.02), V(0.05, 1.24, 0.01), V(0.075, 1.17, 0.0)]);
-    var NP = 60, pg = new T.BufferGeometry(), parr = new Float32Array(NP * 3), seeds = []; for (var n = 0; n < NP; n++) seeds.push(Math.random());
+    for (var n = 0; n < NP; n++) seeds.push(Math.random());
     pg.setAttribute("position", new T.BufferAttribute(parr, 3));
     var cv = document.createElement("canvas"); cv.width = cv.height = 64; var cx = cv.getContext("2d"), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,240,1)"); gr.addColorStop(0.3, "rgba(170,255,225,.8)"); gr.addColorStop(1, "rgba(120,230,200,0)"); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
-    var pm = new T.PointsMaterial({ size: 0.028, map: new T.CanvasTexture(cv), transparent: true, depthWrite: false, blending: T.AdditiveBlending, color: 0xffffff });
-    var pts = new T.Points(pg, pm); G.flow.add(pts);
-    var glow = new T.Mesh(new T.SphereGeometry(1, 24, 16), new T.MeshBasicMaterial({ color: 0x9ff5d8, transparent: true, opacity: 0.0, blending: T.AdditiveBlending, depthWrite: false })); glow.scale.set(0.2, 0.17, 0.13); glow.position.set(0, 1.19, 0.0); G.flow.add(glow);
-    /* стеклянная оболочка тела */
-    var prof = [[0.075, 0.6], [0.16, 0.72], [0.175, 0.8], [0.162, 0.9], [0.142, 0.99], [0.15, 1.09], [0.172, 1.2], [0.19, 1.3], [0.175, 1.36], [0.11, 1.4], [0.052, 1.43], [0.048, 1.5]].map(function (a) { return new T.Vector2(a[0], a[1]); });
-    var torso = new T.Mesh(new T.LatheGeometry(prof, 48), mShell); torso.scale.z = 0.62; G.shell.add(torso);
-    var head = new T.Mesh(new T.SphereGeometry(0.108, 32, 24), mShell); head.scale.set(0.86, 1.08, 1.02); head.position.set(0, 1.615, 0.01); G.shell.add(head);
-    [-1, 1].forEach(function (sx) { caps(V(sx * 0.2, 1.33, -0.01), V(sx * 0.225, 1.08, 0), 0.042, mShell, G.shell); caps(V(sx * 0.225, 1.08, 0), V(sx * 0.245, 0.84, 0.04), 0.034, mShell, G.shell); caps(V(sx * 0.1, 0.72, 0.01), V(sx * 0.115, 0.5, 0.02), 0.07, mShell, G.shell); });
-    var floor = new T.Mesh(new T.CircleGeometry(0.42, 48), new T.MeshBasicMaterial({ color: 0x7fe3bd, transparent: true, opacity: 0.07, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.48; root.add(floor);
+    var pm = new T.PointsMaterial({ size: 0.03, map: new T.CanvasTexture(cv), transparent: true, depthWrite: false, blending: T.AdditiveBlending });
+    if (pathL) flowG.add(new T.Points(pg, pm));
+    var glow = new T.Mesh(new T.SphereGeometry(1, 24, 16), new T.MeshBasicMaterial({ color: 0x9ff5d8, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
+    if (N.lungL && N.lungR) { var gb = new T.Box3().setFromObject(N.lungL).union(new T.Box3().setFromObject(N.lungR)), gc = root.worldToLocal(gb.getCenter(new T.Vector3())), gs = gb.getSize(new T.Vector3()); glow.position.copy(gc); glow.scale.set(gs.x * 0.6, gs.y * 0.55, gs.z * 0.65); flowG.add(glow); }
 
-    var ribBase = ribs.scale.clone(), breath = 0, t0 = performance.now(), yaw = 0, yawT = viewYaw(S.view), raf = 0, alive = true;
-    function viewYaw(v) { return { front: 0, q: -0.75, side: -Math.PI / 2, back: Math.PI }[v] || 0; }
+    var breath = 0, t0 = performance.now(), yaw = 0, yawT = viewYaw(S.view), raf = 0, alive = true, drag = false;
+    function viewYaw(v) { return { front: 0, q: -0.7, side: -Math.PI / 2, back: Math.PI }[v] || 0; }
     function setBreath(v) { breath = Math.max(0, Math.min(1, v)); }
+    function sc(k, sx, sy, sz2, dy) { var o = N[k], b = B0[k]; if (!o || !b) return; o.scale.set(b.s.x * sx, b.s.y * sy, b.s.z * sz2); o.position.set(b.p.x, b.p.y + (dy || 0), b.p.z); }
     function apply() {
       var v = breath;
-      lungs.forEach(function (l) { l.scale.set(0.082 * (1 + 0.1 * v), 0.14 * (1 + 0.12 * v), 0.095 * (1 + 0.1 * v)); l.position.y = 1.205 - 0.012 * v; l.position.x = l.userData.sx * (0.074 + 0.006 * v); });
+      sc("lungL", 1 + 0.07 * v, 1 + 0.09 * v, 1 + 0.08 * v, -0.008 * v); sc("lungR", 1 + 0.07 * v, 1 + 0.09 * v, 1 + 0.08 * v, -0.008 * v);
       mLung.emissive.setRGB(0.29 + 0.25 * v, 0.08 + 0.05 * v, 0.06);
-      dia.position.y = 1.035 - 0.032 * v; dia.scale.y = 0.065 * (1 - 0.5 * v); dia.scale.x = 0.155 * (1 + 0.04 * v);
-      ribs.scale.set(ribBase.x * (1 + 0.035 * v), 1 + 0.01 * v, ribBase.z * (1 + 0.05 * v)); ribs.position.y = 0.008 * v;
-      torso.scale.set(1 + 0.025 * v, 1, 0.62 * (1 + 0.05 * v));
-      glow.material.opacity = 0.05 + 0.12 * v;
+      sc("diaphragm", 1 + 0.03 * v, 1 - 0.35 * v, 1 + 0.03 * v, -diaH * 0.45 * v);
+      sc("ribs", 1 + 0.025 * v, 1 + 0.01 * v, 1 + 0.04 * v, 0.004 * v); sc("cartilage", 1 + 0.025 * v, 1 + 0.01 * v, 1 + 0.045 * v, 0.004 * v);
+      glow.material.opacity = 0.04 + 0.1 * v;
     }
     var lastV = 0;
     function flow(dt) {
-      var dir = breath - lastV; lastV = breath; var speed = Math.abs(dir) / Math.max(dt, 0.001), mov = dir > 0 ? 1 : dir < 0 ? -1 : 0;
-      for (var n2 = 0; n2 < NP; n2++) {
-        seeds[n2] = (seeds[n2] + mov * Math.min(0.9, speed * 0.9 + 0.02) * dt * 1.1 + 1) % 1;
-        var path = n2 % 2 ? pathL : pathR, pp = path.getPointAt(seeds[n2]);
-        parr[n2 * 3] = pp.x + Math.sin(n2 * 7.1 + performance.now() / 600) * 0.004; parr[n2 * 3 + 1] = pp.y; parr[n2 * 3 + 2] = pp.z + 0.01;
+      if (!pathL) return;
+      var dir = breath - lastV; lastV = breath; var speed = Math.abs(dir) / Math.max(dt, 0.001), mov = dir > 0.0005 ? 1 : dir < -0.0005 ? -1 : 0;
+      for (var i = 0; i < NP; i++) {
+        seeds[i] = (seeds[i] + mov * Math.min(0.9, speed * 0.8 + 0.03) * dt + 1) % 1;
+        var pp = (i % 2 ? pathL : pathR).getPointAt(seeds[i]);
+        parr[i * 3] = pp.x + Math.sin(i * 7.1 + performance.now() / 600) * 0.005; parr[i * 3 + 1] = pp.y; parr[i * 3 + 2] = pp.z;
       }
-      pg.attributes.position.needsUpdate = true; pm.opacity = mov ? 0.95 : 0.35;
+      pg.attributes.position.needsUpdate = true; pm.opacity = mov ? 0.95 : 0.3;
     }
     var prev = performance.now();
     function loop() {
       if (!alive) return; raf = requestAnimationFrame(loop);
-      var now = performance.now(), dt = (now - prev) / 1000; prev = now;
-      if (!api.driven) { var cl = cycLen() || 8, e = ((now - t0) / 1000) % cl, acc = 0, v = 0; for (var i2 = 0; i2 < 4; i2++) { var d = S.ph[i2]; if (e < acc + d) { var f = (e - acc) / d; v = i2 === 0 ? ease(f) : i2 === 1 ? 1 : i2 === 2 ? 1 - ease(f) : 0; break; } acc += d; } setBreath(v); }
+      var now = performance.now(), dt = Math.min(0.1, (now - prev) / 1000); prev = now;
+      if (!api.driven) { var cl = cycLen() || 8, e = ((now - t0) / 1000) % cl, acc = 0, v = 0; for (var i = 0; i < 4; i++) { var d = S.ph[i]; if (d > 0 && e < acc + d) { var f = (e - acc) / d; v = i === 0 ? ease(f) : i === 1 ? 1 : i === 2 ? 1 - ease(f) : 0; break; } acc += d; } setBreath(v); }
       if (!drag) yaw += (yawT - yaw) * Math.min(1, dt * 4);
-      root.rotation.y = yaw + (api.driven ? 0 : Math.sin(now / 4000) * 0.04);
-      apply(); flow(dt); ren.render(scene, cam); labels();
+      root.rotation.y = yaw; apply(); flow(dt); ren.render(scene, cam); labels();
     }
     /* подписи */
-    var LAB = [["Трахея", V(0, 1.4, 0.035), -1], ["Лёгкие", V(0.1, 1.24, 0.02), 1], ["Рёбра", V(-0.15, 1.16, 0.05), -1], ["Диафрагма", V(0.1, 1.03, 0.04), 1], ["Грудина", V(0, 1.27, 0.09), -1], ["Позвоночник", V(0, 0.93, -0.04), 1]];
+    var LAB = [["Мозг", "brain", [0.5, 0.7, 0.5], -1], ["Трахея", "trachea", [0.5, 0.85, 0.5], 1], ["Лёгкие", "lungL", [0.6, 0.6, 0.6], 1], ["Рёбра", "ribs", [0.08, 0.45, 0.6], -1], ["Диафрагма", "diaphragm", [0.75, 0.6, 0.6], 1], ["Позвоночник", "spine", [0.5, 0.25, 0.4], -1]];
     var lw = document.createElement("div"); lw.className = "ws2-labs"; box.appendChild(lw);
-    LAB.forEach(function (l) { var d = document.createElement("div"); d.className = "ws2-lab " + (l[2] < 0 ? "l" : "r"); d.innerHTML = "<i></i><span>" + l[0] + "</span>"; lw.appendChild(d); l.el = d; });
+    LAB = LAB.filter(function (l) { return N[l[1]]; });
+    LAB.forEach(function (l) { l.p = wp(N[l[1]], l[2][0], l[2][1], l[2][2]); var d = document.createElement("div"); d.className = "ws2-lab " + (l[3] < 0 ? "l" : "r"); d.innerHTML = "<i></i><span>" + l[0] + "</span>"; lw.appendChild(d); l.el = d; });
     var tmp = new T.Vector3();
     function labels() {
       lw.style.display = S.lab ? "" : "none"; if (!S.lab) return; var w = ren.domElement.clientWidth, h = ren.domElement.clientHeight;
-      LAB.forEach(function (l) { tmp.copy(l[1]); root.localToWorld(tmp); tmp.project(cam); l.el.style.transform = "translate(" + ((tmp.x + 1) / 2 * w).toFixed(1) + "px," + ((1 - tmp.y) / 2 * h).toFixed(1) + "px)"; });
+      LAB.forEach(function (l) { tmp.copy(l.p); root.localToWorld(tmp); tmp.project(cam); l.el.style.transform = "translate(" + ((tmp.x + 1) / 2 * w).toFixed(1) + "px," + ((1 - tmp.y) / 2 * h).toFixed(1) + "px)"; });
     }
     /* поворот пальцем */
-    var drag = false, dx0 = 0, yaw0 = 0, cvs = ren.domElement; cvs.style.touchAction = "pan-y";
+    var dx0 = 0, yaw0 = 0, cvs = ren.domElement; cvs.style.touchAction = "pan-y";
     cvs.addEventListener("pointerdown", function (e) { drag = true; dx0 = e.clientX; yaw0 = yaw; try { cvs.setPointerCapture(e.pointerId); } catch (x) {} });
     cvs.addEventListener("pointermove", function (e) { if (!drag) return; yaw = yaw0 + (e.clientX - dx0) / 120; yawT = yaw; });
     function up() { if (drag) { drag = false; markView(""); } }
     cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", up);
-    var ro = new ResizeObserver(function () { var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; ren.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }); ro.observe(box);
-    function layers() { G.bone.visible = S.lay.bone; G.lung.visible = S.lay.lung; G.flow.visible = S.lay.flow; }
+    var ro = new ResizeObserver(function () { var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; ren.setSize(w, h); cam.aspect = w / h; frame(); cam.updateProjectionMatrix(); }); ro.observe(box);
+    function layers() { BONES.forEach(function (k) { if (N[k]) N[k].visible = S.lay.bone; }); RESP.forEach(function (k) { if (N[k]) N[k].visible = S.lay.lung; }); flowG.visible = S.lay.flow; }
     var api = { setBreath: setBreath, driven: false, setView: function (v) { yawT = viewYaw(v); }, layers: layers, reset: function () { t0 = performance.now(); },
-      move: function (to) { to.appendChild(box); }, stop: function () { alive = false; cancelAnimationFrame(raf); }, start: function () { if (!alive) { alive = true; prev = performance.now(); loop(); } } };
+      stop: function () { alive = false; cancelAnimationFrame(raf); }, start: function () { if (!alive) { alive = true; prev = performance.now(); loop(); } } };
     layers(); loop(); return api;
   }
   function ease(f) { return 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, f))); }
@@ -5257,7 +5233,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     var mine = ld(KM, []);
     return '<header class="ws2-h"><button type="button" data-a="close">‹ В книгу</button><b>Мастерская дыхания</b><button type="button" data-a="guide" aria-label="Как пользоваться">?</button></header>' +
       '<div class="ws2-sc"><div class="ws2-in">' +
-      '<div class="ws2-stw" id="ws2Home"><div class="ws2-stage" id="ws2Stage"><div class="ws2-load">Загружаю 3D-модель дыхания…</div>' +
+      '<div class="ws2-stw" id="ws2Home"><div class="ws2-stage" id="ws2Stage"><div class="ws2-load">Загружаю 3D-модель человека…</div>' +
       '<div class="ws2-tgl">' + chip("ws2-p", S.lay.bone, 'data-ly="bone"', "Скелет") + chip("ws2-p", S.lay.lung, 'data-ly="lung"', "Лёгкие") + chip("ws2-p", S.lay.flow, 'data-ly="flow"', "Поток воздуха") + "</div>" +
       '<div class="ws2-vw">' + [["front", "Спереди"], ["q", "¾"], ["side", "Сбоку"], ["back", "Сзади"]].map(function (v) { return chip("ws2-p", S.view === v[0], 'data-vw="' + v[0] + '"', v[1]); }).join("") + chip("ws2-p", S.lab, 'data-a="lab"', "Подписи") + "</div></div></div>" +
       '<section class="ws2-c"><h3>Готовые практики</h3><div class="ws2-ch">' + PRE.map(function (p) { return chip("ws2-b", S.pre === p.id && !S.name, 'data-pre="' + p.id + '"', esc(p.t) + "<small>" + (p.ph ? rhythmStr(p.ph) : "настройте сами") + "</small>"); }).join("") + "</div>" +
@@ -5275,7 +5251,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
       '<button type="button" class="ws2-sv" data-a="save">' + (ED ? "Сохранить изменения" : "Сохранить в «Мои практики»") + '</button><div id="ws2Nm"></div>' +
       '<section class="ws2-c" id="ws2Mine"><h3>Мои практики</h3>' + (mine.length ? mine.map(function (m, i) { return '<div class="ws2-mi"><div><b>' + esc(m.n) + "</b><small>" + rhythmStr(m.ph) + " · " + cycWord(m.cyc) + " · около " + minutes((m.ph[0] + m.ph[1] + m.ph[2] + m.ph[3]) * m.cyc) + '</small></div><button type="button" class="go" data-mi="run" data-i="' + i + '" aria-label="Запустить">▶</button><button type="button" data-mi="edit" data-i="' + i + '" aria-label="Изменить">✎</button><button type="button" data-mi="copy" data-i="' + i + '" aria-label="Копия">⧉</button><button type="button" class="del" data-mi="del" data-i="' + i + '" aria-label="Удалить">✕</button></div>'; }).join("") : '<p class="ws2-emp">Здесь появятся ваши настройки. Выберите ритм и звук, затем нажмите «Сохранить в „Мои практики“».</p>') + "</section>" +
       '<section class="ws2-c" id="ws2Hist"><h3>История занятий</h3>' + histHtml() + "</section>" +
-      '<section class="ws2-c"><h3>Безопасность</h3><p>Не практикуйте через силу и не удлиняйте дыхание резко. При головокружении, выраженном дискомфорте или нехватке воздуха остановите практику и вернитесь к обычному дыханию.</p><p>3D-модель — упрощённая учебная схема. Мастерская не измеряет показатели здоровья и не ставит диагнозов.</p><button type="button" class="ws2-lnk" data-a="contra">Противопоказания и важное →</button></section>' +
+      '<section class="ws2-c"><h3>Безопасность</h3><p>Не практикуйте через силу и не удлиняйте дыхание резко. При головокружении, выраженном дискомфорте или нехватке воздуха остановите практику и вернитесь к обычному дыханию.</p><p>3D-модель — упрощённая учебная схема. Мастерская не измеряет показатели здоровья и не ставит диагнозов.</p><button type="button" class="ws2-lnk" data-a="contra">Противопоказания и важное →</button><p style="margin-top:10px;font-size:12.5px;color:#6f8a7d">3D-модель: BodyParts3D, © The Database Center for Life Science (DBCLS), лицензия <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.ru" target="_blank" rel="noopener" style="color:#2f6b4f">CC BY-SA 2.1 Japan</a>; поза на стуле, упрощение и стул — Мастерская Sergiy Logos.</p></section>' +
       '<section class="ws2-c"><h3>Частые вопросы</h3>' + [
         ["Нужна ли регистрация?", "Нет. Настройки, ваши практики и история занятий хранятся только на этом устройстве, в браузере."],
         ["Можно ли заниматься с закрытыми глазами?", "Да. Выберите звук вдоха и выдоха: каждая фаза начинается своим звуком, пауза отмечается тихим сигналом, в конце звучит звук окончания."],
@@ -5314,7 +5290,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function markView(v) { S.view = v; save(); syncStageUi(); }
   function initStage() {
     var ld0 = BOX.querySelector(".ws2-load");
-    loadThree().then(function () { if (!ST) ST = makeStage(BOX); else ST.start(); if (ld0) ld0.remove(); })
+    (ST ? Promise.resolve(ST.start()) : loadThree().then(loadBody).then(function (g) { ST = makeStage(BOX, g); })).then(function () { if (ld0) ld0.remove(); })
       .catch(function () { if (ld0) ld0.innerHTML = "3D-модель не загрузилась: нужен интернет.<br>Таймер и звук работают и без неё."; });
   }
   function open(where) {
