@@ -3978,9 +3978,9 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     '<p class="bk-p">Нажмите на нужную строку — всё откроется сразу. Листайте страницы пальцем в сторону или стрелками внизу. Кнопка «Содержание» вверху всегда возвращает к оглавлению.</p>';
   text(c1, "Начало пути", actRow("go_struct", "Как устроена книга", "") + actRow("go_start", "С чего начать", "") +
     actRow("test", "Пройти тест дыхания", "узнайте, с чего начать") +
-    acc("Как проходят практики", vp("Как проходит практика", "how") + windowText("how"), "Практики") +
-    acc("Знакомство с дыханием", vp("Знакомство с дыханием", "znakomstvo") + introText(), "Как устроена книга") +
-    acc("Противопоказания и важное", contraHtml(), "Противопоказания"));
+    icRow("go_c1_0", "Как проходят практики", "Практики") + icRow("go_c1_1", "Знакомство с дыханием", "Как устроена книга") + icRow("go_c1_2", "Противопоказания и важное", "Противопоказания"));
+  var C1H = [vp("Как проходит практика", "how") + windowText("how"), vp("Знакомство с дыханием", "znakomstvo") + introText(), contraHtml()];
+  function icRow(act, t, ico) { return '<button class="bk-row" data-act="' + act + '">' + icFrom(ico).replace('<span class="ic">', '<i class="bk-qi">').replace(/<\/span>$/, "</i>") + '<span class="bk-t">' + esc(t) + '</span></button>'; }
 
   var STACTS = {};
   var c2 = chapter("II", "Как вы себя чувствуете?", "Выберите состояние, и книга подберёт практику");
@@ -3990,7 +3990,9 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   var structSec = text(c1, "Как устроена книга", '<p class="bk-p">В книге семь глав. Нажмите на главу, чтобы перейти к ней.</p>' + CHL.map(function (x, i) { STACTS["go_ch" + i] = function () { var c = [c1, c2, c3, c4, c5, c6, c7][i]; go2(i === 0 ? c1.sections[0].page : c.page); }; return actRow("go_ch" + i, x[0] + " · " + x[1], ""); }).join(""));
   structSec.sub = true; STACTS.go_struct = function () { go2(structSec.page); };
   var startSec = text(c1, "С чего начать", START_H); STACTS.go_start = function () { go2(startSec.page); }; var C1L = ["Как проходят практики", "Знакомство с дыханием", "Противопоказания и важное"];
-  C1L.forEach(function (n, i) { STACTS["go_c1_" + i] = function () { var hp = c1.sections[0].page; go2(hp); setTimeout(function () { var pg = document.querySelector('.bk-page[data-n="' + hp + '"]'); if (!pg) return; var ac = [].filter.call(pg.querySelectorAll(".bk-ac"), function (x) { return x.querySelector(".ach").textContent.indexOf(n) >= 0; })[0]; if (ac && !ac.classList.contains("open")) ac.querySelector(".ach").click(); }, 950); }; });
+  /* v3.63: три пункта «Начала пути» — отдельные страницы (видео/описание из прототипа 1), а не раскрывашки на общей странице */
+  var c1p = C1L.map(function (n, i) { var x = text(c1, n, C1H[i]); x.sub = true; return x; });
+  C1L.forEach(function (n, i) { STACTS["go_c1_" + i] = function () { go2(c1p[i].page); }; });
   function tl(act, n) { return '<button class="bk-line" data-act="' + act + '"><span>' + n + '</span><i></i><em>›</em></button>'; }
   startSec.tocAcc = tl("go_struct", "Как устроена книга") + tl("go_start", "С чего начать") + tl("test", "Пройти тест дыхания") + C1L.map(function (n, i) { return tl("go_c1_" + i, n); }).join("");
   var resSec = text(c1, "Результаты теста", '<div class="bk-tres" id="bkTestRes"></div>' + actRow("go_c1hub", "Вернуться назад", "к началу пути")); resSec.sub = true; window.__bkResSec = resSec; STACTS.go_c1hub = function () { go2(c1.sections[0].page); };
@@ -4330,7 +4332,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.62";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.63";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
