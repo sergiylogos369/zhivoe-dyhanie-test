@@ -141,6 +141,29 @@ for v in sk.data.vertices:
     if sum(g.weight for g in v.groups) < 1e-3:
         best = min(segs, key=lambda s: (mathutils.geometry.intersect_point_line(v.co, s[1], s[2])[0] - v.co).length if 0 <= mathutils.geometry.intersect_point_line(v.co, s[1], s[2])[1] <= 1 else min((v.co - s[1]).length, (v.co - s[2]).length))
         sk.vertex_groups[best[0]].add([v.index], 1.0, 'REPLACE')
+# кожа туловища — только к туловищу: веса рук гасятся внутри плечевого пояса, веса бёдер — выше паха
+def sstep(a, b, x): t = min(1.0, max(0.0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
+gi = {g.name: g.index for g in sk.vertex_groups}; tor = sk.vertex_groups["torso"]
+ARM = {"L": ["upperL", "foreL", "handL"], "R": ["upperR", "foreR", "handR"]}; LEG = {"L": ["thighL", "shinL", "footL"], "R": ["thighR", "shinR", "footR"]}
+moved = 0
+for v in sk.data.vertices:
+    co = v.co; gw = {sk.vertex_groups[g.group].name: g.weight for g in v.groups}
+    if not gw: continue
+    take = 0.0
+    for sd, names in ARM.items():
+        Sx = abs(J["S" + sd].x); f = sstep(Sx - 0.075, Sx - 0.005, abs(co.x)) if co.z > J["E" + sd].z else 1.0
+        if (co.x > 0) != (sd == "L"): f = 0.0 if co.z > J["E" + sd].z else f
+        for n in names:
+            if n in gw and f < 1.0: d = gw[n] * (1 - f); take += d; gw[n] -= d
+    for sd, names in LEG.items():
+        f = 1.0 - sstep(J["H" + sd].z - 0.02, J["H" + sd].z + 0.09, co.z)
+        for n in names:
+            if n in gw and f < 1.0: d = gw[n] * (1 - f); take += d; gw[n] -= d
+    if take > 1e-4:
+        moved += 1
+        for n, w in gw.items(): sk.vertex_groups[n].add([v.index], w, 'REPLACE')
+        tor.add([v.index], gw.get("torso", 0.0) + take, 'REPLACE')
+print("torso-locked verts", moved)
 # кости скелета — жёстко к своим костям рига
 RIGID = {"thighL": "thighL", "thighR": "thighR", "shinL": "shinL", "shinR": "shinR", "upperL": "upperL", "upperR": "upperR", "foreL": "foreL", "foreR": "foreR", "handL": "handL", "handR": "handR"}
 for g, bn in RIGID.items():
