@@ -4024,7 +4024,8 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   text(c3, "Конструктор дыхания", actRow("m_sergiy", "С Сергием Логосом", "дышите вместе в комнате") + actRow("m_geo", "Сакральная геометрия", "фигура раскрывается на вдохе") + actRow("m_simple", "Простые фигуры", "круг, квадрат, треугольник") +
     "");
 
-  function helper(label, key) { return acc("Голосовой помощник", vp(label, key), '<svg viewBox="0 0 24 24" aria-hidden="true">' + ((window.__BK3IC || {}).mic || '') + '</svg>'); }
+  /* v3.61: голосовой помощник — не кнопка, а часть страницы (виден сразу; звук только по нажатию — без автозапуска) */
+  function helper(label, key) { return vp(label, key); }
   var LV = [["novichok", "Новичок"], ["uchenik", "Ученик"], ["praktik", "Практик"], ["master", "Мастер"]];
   function levelList(l) {
     var list = D.cat.filter(function (c) { return c.l === l[0]; });
@@ -4067,10 +4068,14 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   (function () { var b = q("#supContact .alla-t b"); if (b) b.textContent = "Алла Пси Баланс"; })();
   function soon(t) { return '<button class="bk-row off" disabled><span class="bk-t">' + esc(t) + '</span><span class="bk-d">скоро</span></button>'; }
   /* v3.54: раздел по заданию 11.12 — текстовый чат (вопрос голосом или текстом, ответ текстом), точки входа (наполнение — после материалов Сергия), внизу психолог */
-  text(c6, "Психологическая поддержка", helper("Психологическая поддержка", "psy") +
-    actRow("psychat", "Чат поддержки", "голосом или текстом") +
+  var psySec = text(c6, "Психологическая поддержка", helper("Психологическая поддержка", "psy") +
+    actRow("psychat", "Чат поддержки", "") +
     soon("Пройти опросник") + soon("Разобраться в своём состоянии") + soon("Получить психологическую практику") + soon("Медитации") + soon("Мои карточки") +
     acc("Связаться с психологом", supportText(1), "Психологическая поддержка"));
+  /* v3.61: все пункты главы VI — строками в Содержании */
+  STACTS.go_c6 = function () { go2(psySec.page); };
+  STACTS.go_c6_psy = function () { go2(psySec.page); setTimeout(function () { var pg = document.querySelector('.bk-page[data-n="' + psySec.page + '"]'); var ac = pg && [].filter.call(pg.querySelectorAll(".bk-ac"), function (x) { return x.querySelector(".ach").textContent.indexOf("Связаться с психологом") >= 0; })[0]; if (ac && !ac.classList.contains("open")) { ac.querySelector(".ach").click(); setTimeout(function () { ac.scrollIntoView({ block: "start", behavior: "smooth" }); }, 200); } }, 950); };
+  psySec.tocAcc = tl("psychat", "Чат поддержки") + ["Пройти опросник", "Разобраться в своём состоянии", "Получить психологическую практику", "Медитации", "Мои карточки"].map(function (n) { return tl("go_c6", n); }).join("") + tl("go_c6_psy", "Связаться с психологом");
 
   var c7 = chapter("VII", "Ваш дневник", "Отметки после практик");
   text(c7, "Ваш дневник", actRow("diary", "Ваш дневник", "отметки после практик"));
@@ -4177,7 +4182,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
       '<div class="bk-found"></div><nav class="bk-toc"><section><button class="bk-ch bk-chat" data-act="chat"><i class="bk-qi" data-qi="twohearts"></i><span>Чат с цифровым помощником</span><em>›</em></button></section>' +
       chapters.map(function (c) {
         return '<section><button class="bk-ch" data-p="' + c.page + '"><b>' + c.num + '</b><span>' + esc(c.title) + '</span><em>' + (c.page + 1) + '</em></button>' +
-          c.sections.filter(function (s) { return !s.sub && s.title !== c.title; }).map(function (s) { return s.tocAcc ? '<div class="bk-tocacc">' + s.tocAcc + '</div>' : '<button class="bk-line" data-p="' + s.page + '"><span>' + esc(s.title) + (s.tag ? ' <span class="bk-tag">' + s.tag + '</span>' : '') + '</span><i></i><em>' + (s.page + 1) + '</em></button>'; }).join("") + '</section>';
+          c.sections.filter(function (s) { return s.tocAcc || (!s.sub && s.title !== c.title); }).map(function (s) { return s.tocAcc ? '<div class="bk-tocacc">' + s.tocAcc + '</div>' : '<button class="bk-line" data-p="' + s.page + '"><span>' + esc(s.title) + (s.tag ? ' <span class="bk-tag">' + s.tag + '</span>' : '') + '</span><i></i><em>' + (s.page + 1) + '</em></button>'; }).join("") + '</section>';
       }).join("") + '</nav>';
   }
 
@@ -4315,7 +4320,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.60";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.61";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
