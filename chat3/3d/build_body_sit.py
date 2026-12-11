@@ -122,17 +122,21 @@ for b in eb:
 bpy.ops.object.mode_set(mode='OBJECT')
 # кожа: сначала упростить (bone heat на плотной сетке медленный), затем авто-веса
 sk = OB["skin"]; n0 = len(sk.data.polygons)
-bpy.context.view_layer.objects.active = sk; m = sk.modifiers.new("d", 'DECIMATE'); m.ratio = 70000 / n0; bpy.ops.object.modifier_apply(modifier="d")
+bpy.context.view_layer.objects.active = sk
+m = sk.modifiers.new("vr", 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = 0.004; m.adaptivity = 0; bpy.ops.object.modifier_apply(modifier="vr")
+m = sk.modifiers.new("d", 'DECIMATE'); m.ratio = 60000 / len(sk.data.polygons); bpy.ops.object.modifier_apply(modifier="d")
+print("closed skin", len(sk.data.polygons))
 bpy.ops.object.select_all(action='DESELECT'); sk.select_set(True); RIG.select_set(True); bpy.context.view_layer.objects.active = RIG
-bpy.ops.object.parent_set(type='ARMATURE_ENVELOPE')
+bpy.ops.object.parent_set(type='ARMATURE_AUTO')
 bpy.ops.object.select_all(action='DESELECT'); sk.select_set(True); bpy.context.view_layer.objects.active = sk
 try:
     bpy.ops.object.mode_set(mode='WEIGHT_PAINT'); bpy.ops.object.vertex_group_normalize_all(lock_active=False)
-    bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=6); bpy.ops.object.vertex_group_normalize_all(lock_active=False)
+    bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=8); bpy.ops.object.vertex_group_normalize_all(lock_active=False)
     bpy.ops.object.mode_set(mode='OBJECT'); print("weights smoothed")
 except Exception as e:
     print("smooth fail", e); bpy.ops.object.mode_set(mode='OBJECT')
 print("skin groups", [g.name for g in sk.vertex_groups], "verts", len(sk.data.vertices))
+print("unweighted", sum(1 for v in sk.data.vertices if sum(g.weight for g in v.groups) < 1e-3))
 # вершины кожи без весов (bone heat не нашёл решения) — к ближайшей кости
 import mathutils
 segs = [(b.name, b.head_local.copy(), b.tail_local.copy()) for b in arm_d.bones]
@@ -146,17 +150,23 @@ def sstep(a, b, x): t = min(1.0, max(0.0, (x - a) / (b - a))); return t * t * (3
 gi = {g.name: g.index for g in sk.vertex_groups}; tor = sk.vertex_groups["torso"]
 ARM = {"L": ["upperL", "foreL", "handL"], "R": ["upperR", "foreR", "handR"]}; LEG = {"L": ["thighL", "shinL", "footL"], "R": ["thighR", "shinR", "footR"]}
 moved = 0
-for v in sk.data.vertices:
+LOCK = False
+for v in (sk.data.vertices if LOCK else []):
     co = v.co; gw = {sk.vertex_groups[g.group].name: g.weight for g in v.groups}
     if not gw: continue
     take = 0.0
     for sd, names in ARM.items():
-        Sx = abs(J["S" + sd].x); f = sstep(Sx - 0.075, Sx - 0.005, abs(co.x)) if co.z > J["E" + sd].z else 1.0
-        if (co.x > 0) != (sd == "L"): f = 0.0 if co.z > J["E" + sd].z else f
+        sg_ = 1 if sd == "L" else -1; f = 1.0
+        if co.x * sg_ < 0.0: f = 0.0
+        elif co.z < J["S" + sd].z - 0.05 and co.z > J["W" + sd].z - 0.1:
+            t_ = min(1.0, max(0.0, (J["S" + sd].z - co.z) / max(1e-6, J["S" + sd].z - J["W" + sd].z)))
+            bx = abs(J["S" + sd].x + (J["W" + sd].x - J["S" + sd].x) * t_)
+            if v.normal.x * sg_ > 0.25 and abs(co.x) < bx - 0.012: f = 0.0
+            elif v.normal.x * sg_ > 0.05 and abs(co.x) < bx - 0.03: f = 0.0
         for n in names:
             if n in gw and f < 1.0: d = gw[n] * (1 - f); take += d; gw[n] -= d
     for sd, names in LEG.items():
-        f = 1.0 - sstep(J["H" + sd].z - 0.02, J["H" + sd].z + 0.09, co.z)
+        f = 1.0
         for n in names:
             if n in gw and f < 1.0: d = gw[n] * (1 - f); take += d; gw[n] -= d
     if take > 1e-4:
@@ -164,6 +174,8 @@ for v in sk.data.vertices:
         for n, w in gw.items(): sk.vertex_groups[n].add([v.index], w, 'REPLACE')
         tor.add([v.index], gw.get("torso", 0.0) + take, 'REPLACE')
 print("torso-locked verts", moved)
+cs = sk.modifiers.new("cs", 'CORRECTIVE_SMOOTH'); cs.factor = 1.0; cs.iterations = 14; cs.scale = 1.0; cs.smooth_type = 'LENGTH_WEIGHTED'; cs.rest_source = 'ORCO'
+print("skin modifiers", [m.type for m in sk.modifiers])
 # кости скелета — жёстко к своим костям рига
 RIGID = {"thighL": "thighL", "thighR": "thighR", "shinL": "shinL", "shinR": "shinR", "upperL": "upperL", "upperR": "upperR", "foreL": "foreL", "foreR": "foreR", "handL": "handL", "handR": "handR"}
 for g, bn in RIGID.items():
@@ -202,10 +214,23 @@ for sd, sg in (("L", 1), ("R", -1)):
 bpy.ops.object.mode_set(mode='OBJECT')
 # применить позу: взять вычисленную сетку
 dg = bpy.context.evaluated_depsgraph_get()
+SK_REST = V(OB["skin"]).copy()
 for g in ["skin"] + list(RIGID):
     o = OB[g]; ev = o.evaluated_get(dg); me = bpy.data.meshes.new_from_object(ev); old = o.data
     o.modifiers.clear(); o.parent = None; o.matrix_world = Matrix.Identity(4); o.data = me; o.vertex_groups.clear(); me.name = g
 bpy.data.objects.remove(RIG)
+# убрать растянутые позой перепонки (площадь грани выросла в разы)
+def face_areas(o, co):
+    f = np.array([list(p.vertices) for p in o.data.polygons if len(p.vertices) == 3]); idx = [i for i, p in enumerate(o.data.polygons) if len(p.vertices) == 3]
+    a, b, c = co[f[:, 0]], co[f[:, 1]], co[f[:, 2]]; return np.array(idx), 0.5 * np.linalg.norm(np.cross(b - a, c - a), axis=1)
+sk_ = OB["skin"]; bpy.context.view_layer.objects.active = sk_; bpy.ops.object.select_all(action='DESELECT'); sk_.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.quads_convert_to_tris(); bpy.ops.object.mode_set(mode='OBJECT')
+print("skin verts after tris", len(sk_.data.vertices), "rest", len(SK_REST))
+if len(sk_.data.vertices) == len(SK_REST):
+    i0, a0 = face_areas(sk_, SK_REST); i1, a1 = face_areas(sk_, V(sk_)); r = a1 / np.maximum(a0, 1e-12)
+    bad = set(i0[(r > 3.0) | (r < 0.15)].tolist()); print("stretched faces removed", len(bad), "of", len(i0))
+    for p in sk_.data.polygons: p.select = p.index in bad
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_mode(type='FACE'); bpy.ops.mesh.delete(type='FACE'); bpy.ops.object.mode_set(mode='OBJECT')
 def merge(names, new):
     bpy.ops.object.select_all(action='DESELECT')
     for n in names: OB[n].select_set(True)

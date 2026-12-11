@@ -4334,7 +4334,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.69";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.70";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5032,7 +5032,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   }
 
   /* ---------- 3D-сцена: прозрачный человек на стуле (BodyParts3D, © DBCLS, CC BY-SA 2.1 JP) ---------- */
-  var THREE = null, LOADERS = null, ST = null, GLB = "3d/body_sit.glb?v=4";
+  var THREE = null, LOADERS = null, ST = null, GLB = "3d/body_sit.glb?v=5";
   function loadThree() {
     if (THREE) return Promise.resolve(THREE);
     var B = "https://cdn.jsdelivr.net/npm/three@0.160.0";
