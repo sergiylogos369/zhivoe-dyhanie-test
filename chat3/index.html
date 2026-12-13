@@ -4339,7 +4339,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.75";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.76";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -4645,12 +4645,12 @@ body:has(.bk-eng) #bk2fab{display:none!important}
        Внутренний край = край фото, внешний = шкала времени. Пересечения дают сетку ромбов.
        Голос: тор «дышит» (внешний край подходит к шкале), сетка вращается по часовой, по ней бежит волна света. */
     var avg = 0; for (i = 0; i < N; i++) avg += lvl[i]; avg /= N;
-    var ri = rPh + R * 0.02, ro = R * (0.8 + 0.08 * Math.min(1, avg * 1.4)), rho = (ro + ri) / 2, d = (ro - ri) / 2;
-    var C = 36, rot = now / 6000;
-    g.lineWidth = Math.max(0.6, R * 0.0045);
+    var ri = rPh + R * 0.02, ro = R * (0.83 + 0.05 * Math.min(1, avg * 1.4)), rho = (ro + ri) / 2, d = (ro - ri) / 2;
+    var C = 18, rot = now / 6000;
+    g.lineWidth = Math.max(0.9, R * 0.007);
     for (i = 0; i < C; i++) {
       var ang = i / C * 6.2832 + rot, wave = 0.5 + 0.5 * Math.sin(ang - now / 900);
-      g.strokeStyle = mixCol.replace(",.97)", "," + (0.16 + 0.14 * wave + (0.15 + 0.45 * avg) * wave) + ")");
+      g.strokeStyle = mixCol.replace(",.97)", "," + (0.3 + 0.2 * wave + (0.1 + 0.4 * avg) * wave) + ")");
       g.beginPath(); g.arc(Math.cos(ang) * d, Math.sin(ang) * d, rho, 0, 6.2832); g.stroke();
     }
     g.shadowBlur = 0;
