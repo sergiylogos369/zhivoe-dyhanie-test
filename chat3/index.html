@@ -3099,11 +3099,16 @@ let micT0 = "";
 function recUI(on){ q("obForm").classList.toggle("recording", on); q("obMic").classList.toggle("rec", on); q("obHint").textContent = on ? "Слушаю — говорите сколько хотите. Нажмите микрофон, когда закончите." : ""; }
 function finishVoice(){ if (finishing) return; finishing = true; const t = micText(); recBase = ""; recSess = ""; recUI(false); msg.value = ""; autoGrow(); if (t) send(t); setTimeout(() => { finishing = false; }, 600); }
 function startRec(){
-  const r = new SR(); rec = r; r.lang = "ru-RU"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1; recSess = "";
-  r.onresult = e => { if (rec !== r) return; let s = ""; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript + " "; recSess = s.replace(/\s+/g, " ").trim(); msg.value = micText(); autoGrow(); };
+  // 13.12.2026: одна непрерывная сессия вместо перезапуска после каждой фразы (мигание низа экрана на Android)
+  const r = new SR(); rec = r; r.lang = "ru-RU"; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1; recSess = "";
+  let shown = "";
+  r.onresult = e => { if (rec !== r) return; const parts = [];
+    for (let i = 0; i < e.results.length; i++) { const t = e.results[i][0].transcript.replace(/\s+/g, " ").trim(); if (!t) continue;
+      const last = parts.length ? parts[parts.length - 1] : ""; if (last && t.toLowerCase().startsWith(last.toLowerCase())) parts[parts.length - 1] = t; else if (!last || !last.toLowerCase().endsWith(t.toLowerCase())) parts.push(t); }
+    recSess = parts.join(" "); const v = micText(); if (v !== shown) { shown = v; msg.value = v; autoGrow(); } };
   r.onerror = e => { if (rec !== r) return; if (e.error === "no-speech" || e.error === "aborted") return; recOn = false; rec = null; recUI(false); q("obHint").textContent = e.error === "not-allowed" || e.error === "service-not-allowed" ? "Нет доступа к микрофону. Разрешите его в настройках браузера или напишите текстом." : "Не получилось распознать речь (" + e.error + "). Можно написать текстом."; };
   r.onend = () => { if (rec !== r) return; recBase = micText(); recSess = ""; rec = null;
-    if (recOn) { setTimeout(() => { if (recOn && !rec) { try { startRec(); } catch (e2) { recOn = false; finishVoice(); } } }, 150); } else finishVoice(); };
+    if (recOn) { setTimeout(() => { if (recOn && !rec) { try { startRec(); } catch (e2) { recOn = false; finishVoice(); } } }, 600); } else finishVoice(); };
   try { r.start(); } catch (e) { rec = null; recOn = false; recUI(false); } }
 q("obMic").addEventListener("click", () => {
   if (dict) { if (dict.active()) { dict.stop(); return; } micT0 = ""; msg.value = ""; autoGrow(); dict.start({language:"ru"}).catch(err => { if (!err || err.code !== "stopped") q("obHint").textContent = "Не получилось включить микрофон (код: " + (err && err.code) + ")."; }); return; }
