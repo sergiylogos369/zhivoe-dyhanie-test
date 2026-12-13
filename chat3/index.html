@@ -4339,7 +4339,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.82";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.83";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5077,13 +5077,15 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     var model = gltf.scene; root.add(model);
     var N = {}; model.traverse(function (o) { if (o.isMesh) { var k = o.name.replace(/[._]\d+$/, ""); N[k] = o; } });
     function std(c, op, em, extra) { return new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0.02, emissive: em || 0x000000, transparent: op < 1, opacity: op, depthWrite: op >= 1 }, extra || {})); }
-    var mShell = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.FrontSide, uniforms: { c: { value: new T.Color(0x86e8c4) }, o: { value: 0.85 } },
+    var mShell = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.NormalBlending, side: T.FrontSide, uniforms: { c: { value: new T.Color(0xe9bd9c) }, o: { value: 0.85 } },
       vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }",
-      fragmentShader: "uniform vec3 c; uniform float o; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0-abs(dot(normalize(vN),normalize(vV))), 2.2); gl_FragColor = vec4(c, f*o + 0.03); }" });
+      fragmentShader: "uniform vec3 c; uniform float o; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0-abs(dot(normalize(vN),normalize(vV))), 2.2); vec3 L = normalize(vec3(0.4,0.8,0.6)); float d = max(dot(normalize(vN),L),0.0); vec3 col = c*(0.55+0.45*d) + vec3(1.0,0.93,0.86)*f*0.35; gl_FragColor = vec4(col, 0.16 + f*o*0.55); }" });
     var mBone = std(0xf2e9d4, 0.94, 0x2a2416), mCart = std(0xcfeee2, 0.6, 0x0d2a22), mLung = std(0xf0897a, 0.6, 0x4a1410), mDia = std(0xf2b35e, 0.5, 0x4a2a08, { side: T.DoubleSide }),
       mTra = std(0xa8e6f0, 0.75, 0x0d3a40), mBrain = std(0xf3cfd6, 0.7, 0x3a1f26), mChair = std(0xc8913f, 0.38, 0x3a2408);
     var mAir = std(0xbfe9f5, 0.32, 0x1d4a55, { side: T.DoubleSide }); mLung.opacity = 0.42;
     var MAT = { bronchi: mTra, airway: mAir, skin: mShell, cartilage: mCart, lungL: mLung, lungR: mLung, diaphragm: mDia, trachea: mTra, brain: mBrain, chair: mChair };
+    if (N.chair) try { var cg = N.chair.geometry, cp = cg.attributes.position; cg.computeBoundingBox(); var top = cg.boundingBox.max.y, ax = top - cg.boundingBox.min.y > 1.5 ? 1 : 1, seatY = top - 0.84; for (var ci = 0; ci < cp.count; ci++) { var yy = cp.getY(ci); if (yy > seatY + 0.03) cp.setY(ci, seatY + 0.03 + (yy - seatY - 0.03) * 0.45); } cp.needsUpdate = true; cg.computeBoundingBox(); cg.computeBoundingSphere(); } catch (x) {}
+    mChair.opacity = 0.28;
     Object.keys(N).forEach(function (k) { N[k].material = MAT[k] || mBone; N[k].renderOrder = k === "skin" ? 10 : k === "chair" ? 5 : MAT[k] ? 3 : 1; });
     var BONES = ["skull", "spine", "ribs", "cartilage", "girdle", "arms", "pelvis", "thigh", "shin"], RESP = ["lungL", "lungR", "diaphragm", "trachea", "bronchi", "airway"];
     /* центр вращения — туловище; рамка — вся фигура со стулом */
@@ -5176,7 +5178,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
       m.opacity = op; var e = new T.Mesh(new T.SphereGeometry(1, 64, 48), m); e.position.copy(fc); e.position.y += fsz.y * 0.04;
       e.userData.s = new T.Vector3(Math.max(fsz.x, fsz.z) * 0.62 * sc, fsz.y * 0.62 * sc, Math.max(fsz.x, fsz.z) * 0.62 * sc); e.scale.copy(e.userData.s); e.renderOrder = 15; enG.add(e); return e;
     }
-    var auras = [aura(0.92, 0xffe6a0, 0xfff7e0, 1.6, 1), aura(1.12, 0x7f6bff, 0x5fd8ff, 2.4, 1)];
+    var auras = [];   /* поле убрано по решению Сергия 13.12 — остаются чакры и центральный канал */
     var enLab = null;
     function energy(now) {
       if (!enG.visible) return;
@@ -5239,12 +5241,12 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     }
     /* поворот пальцем */
     var dx0 = 0, yaw0 = 0, cvs = ren.domElement; cvs.style.touchAction = "pan-y";
-    cvs.addEventListener("pointerdown", function (e) { drag = true; dx0 = e.clientX; yaw0 = yaw; try { cvs.setPointerCapture(e.pointerId); } catch (x) {} });
+    cvs.addEventListener("pointerdown", function (e) { try { var h3 = document.querySelector(".ws2-360"); if (h3) h3.classList.add("gone"); } catch (x) {} drag = true; dx0 = e.clientX; yaw0 = yaw; try { cvs.setPointerCapture(e.pointerId); } catch (x) {} });
     cvs.addEventListener("pointermove", function (e) { if (!drag) return; yaw = yaw0 + (e.clientX - dx0) / 120; yawT = yaw; });
     function up() { if (drag) { drag = false; markView(""); } }
     cvs.addEventListener("pointerup", up); cvs.addEventListener("pointercancel", up);
     var ro = new ResizeObserver(function () { var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; ren.setSize(w, h); cam.aspect = w / h; frame(); cam.updateProjectionMatrix(); }); ro.observe(box);
-    function layers() { BONES.forEach(function (k) { if (N[k]) N[k].visible = S.lay.bone; }); RESP.forEach(function (k) { if (N[k]) N[k].visible = S.lay.lung; }); flowG.visible = S.lay.flow; enG.visible = !!S.lay.energy; mShell.uniforms.o.value = S.lay.energy ? 0.5 : 0.85; }
+    function layers() { S.lab = false; BONES.forEach(function (k) { if (N[k]) N[k].visible = false; }); RESP.forEach(function (k) { if (N[k]) N[k].visible = S.lay.lung; }); flowG.visible = S.lay.flow; enG.visible = !!S.lay.energy; mShell.uniforms.o.value = S.lay.energy ? 0.5 : 0.85; }
     var api = { route: function () { buildPaths(); }, setBreath: setBreath, driven: false, setView: function (v) { yawT = viewYaw(v); zoomFor(v); }, layers: layers, reset: function () { t0 = performance.now(); },
       stop: function () { alive = false; cancelAnimationFrame(raf); }, start: function () { if (!alive) { alive = true; prev = performance.now(); loop(); } } };
     zoomFor(S.view); ZC.f = ZT.f; ZC.p.copy(ZT.p); layers(); loop(); return api;
@@ -5265,6 +5267,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     ".ws2-stage canvas{display:block;width:100%!important;height:100%!important}" +
     ".ws2-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cdeee0;font-size:14.5px;text-align:center;padding:20px}" +
     ".ws2-tgl{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:3}" +
+    ".ws2-360{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:rgba(250,247,239,.85);font-size:12px;pointer-events:none;z-index:2;transition:opacity .8s}.ws2-360 svg{width:110px;height:34px;animation:ws2spin 3.2s ease-in-out infinite}.ws2-360.gone{opacity:0}@keyframes ws2spin{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}#ws2r .ws2-360{display:none}" +
     ".ws2-vw{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;z-index:3}" +
     ".ws2-p{border:1px solid rgba(221,231,207,.5);background:rgba(86,112,74,.72);color:#faf7ef;border-radius:999px;min-height:36px;padding:0 12px;font:inherit;font-size:13.5px;backdrop-filter:blur(4px)}" +
     ".ws2-p.on{background:#dde7cf;color:#3f5636;border-color:#dde7cf;font-weight:600}" +
@@ -5343,8 +5346,9 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     return '<header class="ws2-h"><button type="button" data-a="close">‹ В книгу</button><b>Мастерская дыхания</b><button type="button" data-a="guide" aria-label="Как пользоваться">?</button></header>' +
       '<div class="ws2-sc"><div class="ws2-in">' +
       '<div class="ws2-stw" id="ws2Home"><div class="ws2-stage" id="ws2Stage"><div class="ws2-load">Загружаю 3D-модель человека…</div>' +
-      '<div class="ws2-tgl">' + chip("ws2-p", S.lay.bone, 'data-ly="bone"', "Скелет") + chip("ws2-p", S.lay.lung, 'data-ly="lung"', "Лёгкие") + chip("ws2-p", S.lay.flow, 'data-ly="flow"', "Поток воздуха") + chip("ws2-p", S.lay.energy, 'data-ly="energy"', "Поле и чакры") + '<button type="button" class="ws2-p on" data-a="route">' + (S.route === "mouth" ? "Дыхание: рот" : "Дыхание: нос") + "</button></div>" +
-      '<div class="ws2-vw">' + [["front", "Спереди"], ["q", "¾"], ["side", "Сбоку"], ["back", "Сзади"], ["head", "Нос и горло"], ["chest", "Лёгкие крупно"]].map(function (v) { return chip("ws2-p", S.view === v[0], 'data-vw="' + v[0] + '"', v[1]); }).join("") + chip("ws2-p", S.lab, 'data-a="lab"', "Подписи") + "</div></div></div>" +
+      '<div class="ws2-tgl">' + chip("ws2-p", S.lay.lung, 'data-ly="lung"', "Лёгкие") + chip("ws2-p", S.lay.flow, 'data-ly="flow"', "Поток воздуха") + chip("ws2-p", S.lay.energy, 'data-ly="energy"', "Чакры") + '<button type="button" class="ws2-p on" data-a="route">' + (S.route === "mouth" ? "Дыхание: рот" : "Дыхание: нос") + "</button></div>" +
+      '<div class="ws2-vw">' + [["chest", "Лёгкие крупно"], ["head", "Нос и горло крупно"]].map(function (v) { return chip("ws2-p", S.view === v[0], 'data-vw="' + v[0] + '"', v[1]); }).join("") + "</div>" +
+      '<div class="ws2-360" aria-hidden="true"><svg viewBox="0 0 120 40"><path d="M14 22 C 30 36, 90 36, 106 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M98 15 L107 22 L96 27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 15 L13 22 L24 27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>360° — крутите пальцем</span></div></div></div>" +
       '<section class="ws2-c"><h3>Готовые практики</h3><div class="ws2-ch">' + PRE.map(function (p) { return chip("ws2-b", S.pre === p.id && !S.name, 'data-pre="' + p.id + '"', esc(p.t) + "<small>" + (p.ph ? rhythmStr(p.ph) : "настройте сами") + "</small>"); }).join("") + "</div>" +
       SPECIAL.map(function (x) { return '<button type="button" class="ws2-row' + (x[2] ? "" : " off") + '" data-sp="' + esc(x[2]) + '"' + (x[2] ? "" : " disabled") + "><b>" + x[0] + "</b><small>" + x[1] + "</small></button>"; }).join("") +
       '<select class="ws2-row" data-a="lib" style="appearance:auto">' + libOptions() + "</select></section>" +
@@ -5448,7 +5452,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     if (g("data-a") === "lab") { S.lab = !S.lab; save(); return syncStageUi(); }
     if (g("data-a") === "route") { S.route = S.route === "mouth" ? "nose" : "mouth"; save(); b.textContent = S.route === "mouth" ? "Дыхание: рот" : "Дыхание: нос"; if (ST) ST.route(); return; }
     if (g("data-ly")) { var k = g("data-ly"); S.lay[k] = !S.lay[k]; save(); syncStageUi(); if (ST) ST.layers(); return; }
-    if (g("data-vw")) { markView(g("data-vw")); if (ST) ST.setView(S.view); return; }
+    if (g("data-vw")) { markView(S.view === g("data-vw") ? "front" : g("data-vw")); if (ST) ST.setView(S.view); return; }
     if (g("data-pre")) return setPre(g("data-pre"));
     if (g("data-sp") !== null && g("data-sp")) { var nm = g("data-sp"); close(); if (window.__ws2Go) window.__ws2Go(nm); return; }
     if (g("data-st")) { var i = +g("data-st"), d = +g("data-d"), lo = i === 0 || i === 2 ? 2 : 0; S.ph[i] = Math.max(lo, Math.min(20, S.ph[i] + d)); var p = PRE.filter(function (x) { return x.id === S.pre; })[0]; if (p && p.ph && p.ph.join() !== S.ph.join()) { S.pre = "own"; } if (!ED) S.name = ""; save(); b.parentNode.parentNode.querySelector("b").textContent = S.ph[i]; [].forEach.call(OV.querySelectorAll("[data-pre]"), function (x) { x.classList.toggle("on", x.getAttribute("data-pre") === S.pre && !S.name); }); sum(); if (ST) ST.reset(); return; }
@@ -5543,7 +5547,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   /* ---------- гид из 5 шагов ---------- */
   var GD = [
     ["Живая модель дыхания", "Прозрачная фигура показывает, что происходит в теле: на вдохе диафрагма опускается, рёбра расходятся, лёгкие наполняются. На выдохе всё возвращается."],
-    ["Слои и ракурсы", "Кнопки вверху включают скелет, лёгкие с диафрагмой и поток воздуха. Внизу — ракурс; фигуру можно повернуть пальцем. «Подписи» показывают названия."],
+    ["Слои и ракурсы", "Кнопки вверху включают лёгкие с диафрагмой, поток воздуха и чакры. Фигуру можно крутить пальцем на 360°. Внизу — крупные планы лёгких и носа с горлом; повторное нажатие возвращает общий вид."],
     ["Ритм и циклы", "Выберите готовую практику или задайте свой ритм: вдох, пауза, выдох, пауза. Затем — количество циклов. Под кнопкой запуска видно, сколько займёт практика."],
     ["Звук для закрытых глаз", "Выберите звук вдоха и выдоха, фон и звук окончания. Кнопка «Послушать» даёт проверить всё до начала."],
     ["Мои практики и история", "Сохраните настройку под своим названием — она появится в «Моих практиках». Каждое занятие записывается в историю. Всё хранится только на вашем устройстве."]
