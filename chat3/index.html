@@ -1736,6 +1736,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #obsh #ob-test > .ob-row{flex:none!important;height:auto!important}
 #obsh #ob-test #obTestSay{height:100px!important;min-height:0!important;max-height:100px!important;overflow:hidden!important;display:flex!important;align-items:center!important;font-size:14.5px!important;line-height:1.38!important}
 #obsh #ob-test .ob-stage{flex:none!important;height:auto!important;min-height:0!important;display:block!important;position:relative;margin:0;border-radius:18px;overflow:hidden;background:#fbfaf6;border:1px solid var(--nb-bd);box-shadow:var(--nb-sh)}
+.ob-stage.ob-warm{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 #obsh #ob-test .ob-stage canvas{display:block!important;margin:0 auto;width:auto!important;max-width:100%!important;height:min(calc((100vw - 34px) * 460 / 680),29svh,250px)!important;aspect-ratio:680/460;border-radius:0!important;box-shadow:none!important}
 #obsh #ob-test .ob-cap{position:absolute;left:0;right:0;bottom:8px;text-align:center;pointer-events:none}
 #obsh #ob-test .ob-cap span{display:inline-block;background:rgba(255,255,255,.93);padding:3px 11px;border-radius:999px;font:700 12.5px var(--font);color:#3c4a39;box-shadow:0 1px 4px rgba(60,74,57,.14)}
@@ -2238,7 +2239,7 @@ const GRASS = Array.from({length:26}, () => ({x:Math.random(), h:.08 + Math.rand
 function semW(n){ const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? "семя" : a >= 2 && a <= 4 && (b < 10 || b >= 20) ? "семени" : "семян"; }
 const DCX = .36, DCY = .4, DR = .2; // одуванчик: центр шара (доли ширины/высоты), радиус (доля высоты)
 function setCap(t){ q("obCap").innerHTML = t ? "<span>" + t + "</span>" : ""; }
-function flatBg(W, H){ sx.fillStyle = "#fbfaf6"; sx.fillRect(0, 0, W, H); }
+function flatBg(W, H){ try { const st = sph.parentNode; if (st) st.classList.toggle("ob-warm", MODEV === "warm"); } catch (e) {} if (MODEV === "warm") return; sx.fillStyle = "#fbfaf6"; sx.fillRect(0, 0, W, H); }
 function windLines(x0, x1, y, k){ if (k < .04) return; const t = performance.now() / 1000; sx.save(); sx.lineCap = "round"; sx.lineWidth = 3.4;
   [-1, 0, 1].forEach((j, n) => { const yy = y + j * 28, ph = (t * 1.5 + n * .37) % 1, len = (x1 - x0) * .5, xa = x0 + (x1 - x0 - len) * ph, al = Math.min(.85, k * 1.3) * Math.sin(Math.PI * ph);
     sx.strokeStyle = "rgba(79,166,166," + al + ")"; sx.beginPath(); sx.moveTo(xa, yy); sx.bezierCurveTo(xa + len * .3, yy - 9, xa + len * .6, yy + 9, xa + len, yy); sx.stroke(); });
@@ -2283,7 +2284,7 @@ function drawDand(){
     flyerFlat(s); });
   wind += (windT - wind) * .07; windT *= .97;
 }
-function release(){ const W = sph.width, H = sph.height, cx = W * DCX, cy = H * DCY, R = H * DR, target = Math.min(N, Math.floor(N * Math.min(1, energy / 7)));
+function release(){ const W = sph.width, H = sph.height, cx = W * DCX, cy = H * DCY, R = H * DR, target = Math.min(N, Math.floor(N * Math.min(1, energy / 5)));
   for (let i = 0; i < target; i++) if (!seeds[i].free) { const s = seeds[i]; s.free = true; s.x = cx + s.ux * R * 1.1; s.y = cy + s.uy * R * 1.1; s.vx = 60 + 140 * Math.random() + 120 * wind; s.vy = -40 - 80 * Math.random(); }
   blown = seeds.filter(s => s.free).length; }
 function loop(){ if (MODEV === "warm") sph.classList.remove("night"); MODEV === "warm" ? drawSphere() : MODEV === "candle" ? drawCandle() : drawDand(); sRaf = requestAnimationFrame(loop); }
@@ -2346,7 +2347,7 @@ const INFO = {
 function showInfo(k){ const el = q(k === "belly" ? "obBInfo" : "obInfo"); el.innerHTML = INFO[k]; el.hidden = false; el.scrollTop = 0; if (k !== "belly") q("ob-test").classList.add("ob-showinfo"); }
 function hideInfo(){ q("ob-test").classList.remove("ob-showinfo"); q("obInfo").hidden = true; }
 // --- свеча ---
-const CEN = 2.1; let smoke = [], outAt = 0;
+const CEN = 1.5; let smoke = [], outAt = 0;
 function toCandle(){
   cancelAnimationFrame(warmRaf); stopMic(); hideInfo(); setCap("Подуйте на пламя — ровно и сильно"); MODEV = "candle"; cEx = 0; windT = 0; wind = 0; energy = 0; blown = 0; smoke = []; outAt = 0;
   const g = q("obTestGo"); delete g.dataset.warm; delete g.dataset.retry; g.hidden = false; g.disabled = false; g.textContent = "Начать";
@@ -2403,7 +2404,7 @@ async function startMic(){
   const src = ex.ctx.createMediaStreamSource(ex.stream), hp = ex.ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 90;
   const an = ex.ctx.createAnalyser(); an.fftSize = 1024; src.connect(hp); hp.connect(an);
   const buf = new Float32Array(an.fftSize), lv = q("obLvl"), bar = lv.firstElementChild; lv.hidden = false;
-  const MINT = .012; // абсолютный минимум порога: тихая комната сама счёт не запускает
+  const MINT = .007; // абсолютный минимум порога: тихая комната сама счёт не запускает
   let sm = 0, cal = [], calT = performance.now(), floor = null, T = MINT, on = false, st = 0, above = 0, quiet = 0, prev = performance.now(), t0 = performance.now(), fb = false;
   const vEl = q("obTestVal"); let cdLast = null;
   const cdShow = n => { vEl.className = "ob-big cd"; vEl.innerHTML = "<b>" + n + "</b>вдохните и ждите сигнала"; };
@@ -2415,15 +2416,15 @@ async function startMic(){
       if (el >= 0) { if (left !== cdLast) { cdLast = left; cdShow(left); } if (el > 700) cal.push(sm); }
       if (el > 3000) { cal.sort((a, b) => a - b); const med = cal.length ? cal[cal.length >> 1] : 0;
         if (med > .03) { q("obTestMsg").textContent = "Шумно или дыхание попало на микрофон. Ещё раз — тишина…"; cal = []; calT = now + 600; cdLast = null; }
-        else { floor = med; T = Math.max(floor * 4, MINT); goShow(); q("obTestMsg").textContent = MODEV === "candle" ? "Подуйте на свечу — сильно и ровно" : "Подуйте на одуванчик — долго и плавно"; t0 = now; } } }
+        else { floor = med; T = Math.max(floor * 2.6, MINT); goShow(); q("obTestMsg").textContent = MODEV === "candle" ? "Подуйте на свечу — сильно и ровно" : "Подуйте на одуванчик — долго и плавно"; t0 = now; } } }
     else {
       bar.style.width = Math.min(100, sm / (T * 3) * 100) + "%";
-      if (!on) { windT = Math.max(windT * .92, Math.max(0, Math.min(.45, (sm - floor * 1.6) / (T * 2.2)))); floor = floor * .995 + Math.min(sm, T) * .005; T = Math.max(floor * 4, MINT);
-        if (sm > T) { if (!above) above = now; if (now - above > 220) { on = true; fb = true; st = above; quiet = 0; } } else above = 0; }
-      if (on) { const f = Math.max(0, Math.min(1, (sm - T) / (T * 3))); windT = Math.max(windT * .9, f); energy += (.35 + f) * dt; const d = (now - st) / 1000;
+      if (!on) { windT = Math.max(windT * .92, Math.max(0, Math.min(.45, (sm - floor * 1.6) / (T * 2.2)))); if (sm < floor * 1.4) floor = floor * .995 + sm * .005; T = Math.max(floor * 2.6, MINT);
+        if (sm > T) { if (!above) above = now; if (now - above > 150) { on = true; fb = true; st = above; quiet = 0; } } else above = 0; }
+      if (on) { const f = Math.max(0, Math.min(1, (sm - T) / (T * 3))); windT = Math.max(windT * .9, f); energy += (.6 + 1.6 * f) * dt; const d = (now - st) / 1000;
         vEl.className = "ob-big"; q("obTestVal").innerHTML = valHtml(d);
         if (blown >= N) { if (MODEV === "dand") { dEx++; dMax = Math.max(dMax, d); } else cEx++; finishTest(MODEV === "dand" ? dMax : d); return; }
-        if (sm < T * .55) { if (!quiet) quiet = now; if (now - quiet > 900) { on = false; above = 0; const dd = (quiet - st) / 1000; if (MODEV === "dand") { if (dd >= .8) { dEx++; dMax = Math.max(dMax, dd); } if (blown >= N || dEx >= 6) { finishTest(dMax); return; } q("obTestMsg").textContent = dd < .8 ? "Совсем коротко — подуйте медленно и долго." : "Выдох " + dEx + " — хорошо! Осталось " + (N - blown) + " " + semW(N - blown) + ". Вдохните и подуйте ещё."; } else { if (dd >= .6) cEx++; if (cEx >= 6) { finishTest(dd); return; } q("obTestMsg").textContent = dd < .6 ? "Совсем коротко — подуйте сильнее и дольше." : "Пламя держится (" + Math.round(100 - Math.min(1, energy / CEN) * 100) + "%) — вдохните и подуйте ещё."; } } } else quiet = 0; }
+        if (sm < T * .45) { if (!quiet) quiet = now; if (now - quiet > 1200) { on = false; above = 0; const dd = (quiet - st) / 1000; if (MODEV === "dand") { if (dd >= .8) { dEx++; dMax = Math.max(dMax, dd); } if (blown >= N || dEx >= 6) { finishTest(dMax); return; } q("obTestMsg").textContent = dd < .8 ? "Совсем коротко — подуйте медленно и долго." : "Выдох " + dEx + " — хорошо! Осталось " + (N - blown) + " " + semW(N - blown) + ". Вдохните и подуйте ещё."; } else { if (dd >= .6) cEx++; if (cEx >= 6) { finishTest(dd); return; } q("obTestMsg").textContent = dd < .6 ? "Совсем коротко — подуйте сильнее и дольше." : "Пламя держится (" + Math.round(100 - Math.min(1, energy / CEN) * 100) + "%) — вдохните и подуйте ещё."; } } } else quiet = 0; }
       else if (!fb && now - t0 > 9000) { fb = true; q("obTestMsg").textContent = ex.ctx && ex.ctx.state !== "running" ? "Микрофон не включился. Нажмите на экран и попробуйте ещё раз." : "Не слышу выдоха. Подуйте ближе к микрофону — он внизу телефона."; }
     }
     ex.raf = requestAnimationFrame(tick); };
@@ -4339,7 +4340,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.83";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.84";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5084,6 +5085,16 @@ body:has(.bk-eng) #bk2fab{display:none!important}
       mTra = std(0xa8e6f0, 0.75, 0x0d3a40), mBrain = std(0xf3cfd6, 0.7, 0x3a1f26), mChair = std(0xc8913f, 0.38, 0x3a2408);
     var mAir = std(0xbfe9f5, 0.32, 0x1d4a55, { side: T.DoubleSide }); mLung.opacity = 0.42;
     var MAT = { bronchi: mTra, airway: mAir, skin: mShell, cartilage: mCart, lungL: mLung, lungR: mLung, diaphragm: mDia, trachea: mTra, brain: mBrain, chair: mChair };
+    if (N.skin) try { (function () { /* 13.12: анатомия паха сглажена (выступ убран), бёдра не тронуты */
+      var sg = N.skin.geometry, sp = sg.attributes.position, ix = sg.index, cx = 0.001, cy = -0.131, cz = -0.187, rr = 0.06, key = {}, id = new Int32Array(sp.count), P = [], i, k;
+      for (i = 0; i < sp.count; i++) { var kk = Math.round(sp.getX(i) * 2e4) + "," + Math.round(sp.getY(i) * 2e4) + "," + Math.round(sp.getZ(i) * 2e4); if (key[kk] === undefined) { key[kk] = P.length; P.push([sp.getX(i), sp.getY(i), sp.getZ(i)]); } id[i] = key[kk]; }
+      var inR = P.map(function (q) { var dx = q[0] - cx, dy = q[1] - cy, dz = q[2] - cz; return dx * dx + dy * dy + dz * dz < rr * rr; }), nb = P.map(function () { return []; });
+      var tri = ix ? ix.array : null, nT = tri ? tri.length : sp.count;
+      for (i = 0; i < nT; i += 3) { var a = id[tri ? tri[i] : i], b = id[tri ? tri[i + 1] : i + 1], c = id[tri ? tri[i + 2] : i + 2]; [[a, b], [b, c], [c, a]].forEach(function (e) { if (inR[e[0]]) nb[e[0]].push(e[1]); if (inR[e[1]]) nb[e[1]].push(e[0]); }); }
+      var R = []; for (i = 0; i < P.length; i++) if (inR[i] && nb[i].length) R.push(i);
+      for (k = 0; k < 600; k++) { var NP = R.map(function (v) { var m = [0, 0, 0]; nb[v].forEach(function (u) { m[0] += P[u][0]; m[1] += P[u][1]; m[2] += P[u][2]; }); var n = nb[v].length; return [m[0] / n, m[1] / n, m[2] / n]; }); R.forEach(function (v, j) { P[v] = NP[j]; }); }
+      for (i = 0; i < sp.count; i++) if (inR[id[i]]) { var q = P[id[i]]; sp.setXYZ(i, q[0], q[1], q[2]); }
+      sp.needsUpdate = true; sg.computeVertexNormals(); })(); } catch (x) {}
     if (N.chair) try { var cg = N.chair.geometry, cp = cg.attributes.position; cg.computeBoundingBox(); var top = cg.boundingBox.max.y, ax = top - cg.boundingBox.min.y > 1.5 ? 1 : 1, seatY = top - 0.84; for (var ci = 0; ci < cp.count; ci++) { var yy = cp.getY(ci); if (yy > seatY + 0.03) cp.setY(ci, seatY + 0.03 + (yy - seatY - 0.03) * 0.45); } cp.needsUpdate = true; cg.computeBoundingBox(); cg.computeBoundingSphere(); } catch (x) {}
     mChair.opacity = 0.28;
     Object.keys(N).forEach(function (k) { N[k].material = MAT[k] || mBone; N[k].renderOrder = k === "skin" ? 10 : k === "chair" ? 5 : MAT[k] ? 3 : 1; });
@@ -5267,7 +5278,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     ".ws2-stage canvas{display:block;width:100%!important;height:100%!important}" +
     ".ws2-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cdeee0;font-size:14.5px;text-align:center;padding:20px}" +
     ".ws2-tgl{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:3}" +
-    ".ws2-360{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:rgba(250,247,239,.85);font-size:12px;pointer-events:none;z-index:2;transition:opacity .8s}.ws2-360 svg{width:110px;height:34px;animation:ws2spin 3.2s ease-in-out infinite}.ws2-360.gone{opacity:0}@keyframes ws2spin{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}#ws2r .ws2-360{display:none}" +
+    ".ws2-360{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:rgba(250,247,239,.85);font-size:12px;pointer-events:none;z-index:2;transition:opacity .8s}.ws2-360 span{background:rgba(20,40,30,.55);padding:3px 10px;border-radius:999px;font-size:12.5px}.ws2-360 b{font-size:14px}.ws2-360 svg{width:150px;height:40px;animation:ws2spin 3.2s ease-in-out infinite}.ws2-360.gone{opacity:.75}@keyframes ws2spin{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}#ws2r .ws2-360{display:none}" +
     ".ws2-vw{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;z-index:3}" +
     ".ws2-p{border:1px solid rgba(221,231,207,.5);background:rgba(86,112,74,.72);color:#faf7ef;border-radius:999px;min-height:36px;padding:0 12px;font:inherit;font-size:13.5px;backdrop-filter:blur(4px)}" +
     ".ws2-p.on{background:#dde7cf;color:#3f5636;border-color:#dde7cf;font-weight:600}" +
@@ -5348,7 +5359,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
       '<div class="ws2-stw" id="ws2Home"><div class="ws2-stage" id="ws2Stage"><div class="ws2-load">Загружаю 3D-модель человека…</div>' +
       '<div class="ws2-tgl">' + chip("ws2-p", S.lay.lung, 'data-ly="lung"', "Лёгкие") + chip("ws2-p", S.lay.flow, 'data-ly="flow"', "Поток воздуха") + chip("ws2-p", S.lay.energy, 'data-ly="energy"', "Чакры") + '<button type="button" class="ws2-p on" data-a="route">' + (S.route === "mouth" ? "Дыхание: рот" : "Дыхание: нос") + "</button></div>" +
       '<div class="ws2-vw">' + [["chest", "Лёгкие крупно"], ["head", "Нос и горло крупно"]].map(function (v) { return chip("ws2-p", S.view === v[0], 'data-vw="' + v[0] + '"', v[1]); }).join("") + "</div>" +
-      '<div class="ws2-360" aria-hidden="true"><svg viewBox="0 0 120 40"><path d="M14 22 C 30 36, 90 36, 106 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M98 15 L107 22 L96 27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 15 L13 22 L24 27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>360° — крутите пальцем</span></div>' + "</div></div>" +
+      '<div class="ws2-360" aria-hidden="true"><svg viewBox="0 0 160 44"><ellipse cx="80" cy="22" rx="70" ry="15" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" opacity=".55"/><path d="M128 10 L150 22 L126 31" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>360°</b> · крутите фигуру пальцем по кругу</span></div>' + "</div></div>" +
       '<section class="ws2-c"><h3>Готовые практики</h3><div class="ws2-ch">' + PRE.map(function (p) { return chip("ws2-b", S.pre === p.id && !S.name, 'data-pre="' + p.id + '"', esc(p.t) + "<small>" + (p.ph ? rhythmStr(p.ph) : "настройте сами") + "</small>"); }).join("") + "</div>" +
       SPECIAL.map(function (x) { return '<button type="button" class="ws2-row' + (x[2] ? "" : " off") + '" data-sp="' + esc(x[2]) + '"' + (x[2] ? "" : " disabled") + "><b>" + x[0] + "</b><small>" + x[1] + "</small></button>"; }).join("") +
       '<select class="ws2-row" data-a="lib" style="appearance:auto">' + libOptions() + "</select></section>" +
