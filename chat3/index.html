@@ -4340,7 +4340,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.84";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v3.85";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5214,7 +5214,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
       glow.material.opacity = 0.04 + 0.1 * v;
     }
     var lastV = 0, air = document.createElement("div"), airS = "", cIn = new T.Color(0xbff6ff), cOut = new T.Color(0xffc98a);
-    air.className = "ws2-air"; air.style.cssText = "position:absolute;left:50%;bottom:104px;transform:translateX(-50%);padding:5px 12px;border-radius:14px;background:rgba(10,40,32,.7);color:#e9fff6;font-size:13px;white-space:nowrap;pointer-events:none;transition:color .3s"; box.appendChild(air);
+    air.className = "ws2-air"; air.style.cssText = "position:absolute;left:50%;bottom:118px;transform:translateX(-50%);padding:5px 12px;border-radius:14px;background:rgba(10,40,32,.7);color:#e9fff6;font-size:13px;white-space:nowrap;pointer-events:none;transition:color .3s"; box.appendChild(air);
     function flow(dt) {
       if (!paths.length) return;
       var dir = breath - lastV; lastV = breath; var mov = dir > 0.0004 ? 1 : dir < -0.0004 ? -1 : 0, t = performance.now() / 1000;
@@ -5278,7 +5278,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     ".ws2-stage canvas{display:block;width:100%!important;height:100%!important}" +
     ".ws2-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cdeee0;font-size:14.5px;text-align:center;padding:20px}" +
     ".ws2-tgl{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:3}" +
-    ".ws2-360{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:rgba(250,247,239,.85);font-size:12px;pointer-events:none;z-index:2;transition:opacity .8s}.ws2-360 span{background:rgba(20,40,30,.55);padding:3px 10px;border-radius:999px;font-size:12.5px}.ws2-360 b{font-size:14px}.ws2-360 svg{width:150px;height:40px;animation:ws2spin 3.2s ease-in-out infinite}.ws2-360.gone{opacity:.75}@keyframes ws2spin{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}#ws2r .ws2-360{display:none}" +
+    ".ws2-360{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:rgba(250,247,239,.85);font-size:12px;pointer-events:none;z-index:2;transition:opacity .8s}.ws2-360 span{background:rgba(20,40,30,.6);padding:2px 10px;border-radius:999px;font-size:12px;white-space:nowrap}.ws2-360 b{font-size:13px}.ws2-360 svg{width:130px;height:22px;margin-bottom:-2px;animation:ws2spin 3.2s ease-in-out infinite}.ws2-360.gone{opacity:.75}@keyframes ws2spin{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}#ws2r .ws2-360{display:none}" +
     ".ws2-vw{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;z-index:3}" +
     ".ws2-p{border:1px solid rgba(221,231,207,.5);background:rgba(86,112,74,.72);color:#faf7ef;border-radius:999px;min-height:36px;padding:0 12px;font:inherit;font-size:13.5px;backdrop-filter:blur(4px)}" +
     ".ws2-p.on{background:#dde7cf;color:#3f5636;border-color:#dde7cf;font-weight:600}" +
@@ -5359,7 +5359,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
       '<div class="ws2-stw" id="ws2Home"><div class="ws2-stage" id="ws2Stage"><div class="ws2-load">Загружаю 3D-модель человека…</div>' +
       '<div class="ws2-tgl">' + chip("ws2-p", S.lay.lung, 'data-ly="lung"', "Лёгкие") + chip("ws2-p", S.lay.flow, 'data-ly="flow"', "Поток воздуха") + chip("ws2-p", S.lay.energy, 'data-ly="energy"', "Чакры") + '<button type="button" class="ws2-p on" data-a="route">' + (S.route === "mouth" ? "Дыхание: рот" : "Дыхание: нос") + "</button></div>" +
       '<div class="ws2-vw">' + [["chest", "Лёгкие крупно"], ["head", "Нос и горло крупно"]].map(function (v) { return chip("ws2-p", S.view === v[0], 'data-vw="' + v[0] + '"', v[1]); }).join("") + "</div>" +
-      '<div class="ws2-360" aria-hidden="true"><svg viewBox="0 0 160 44"><ellipse cx="80" cy="22" rx="70" ry="15" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" opacity=".55"/><path d="M128 10 L150 22 L126 31" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>360°</b> · крутите фигуру пальцем по кругу</span></div>' + "</div></div>" +
+      '<div class="ws2-360" aria-hidden="true"><svg viewBox="0 6 160 32"><ellipse cx="80" cy="22" rx="70" ry="13" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" opacity=".55"/><path d="M128 10 L150 22 L126 31" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>360°</b> · крутите пальцем по кругу</span></div>' + "</div></div>" +
       '<section class="ws2-c"><h3>Готовые практики</h3><div class="ws2-ch">' + PRE.map(function (p) { return chip("ws2-b", S.pre === p.id && !S.name, 'data-pre="' + p.id + '"', esc(p.t) + "<small>" + (p.ph ? rhythmStr(p.ph) : "настройте сами") + "</small>"); }).join("") + "</div>" +
       SPECIAL.map(function (x) { return '<button type="button" class="ws2-row' + (x[2] ? "" : " off") + '" data-sp="' + esc(x[2]) + '"' + (x[2] ? "" : " disabled") + "><b>" + x[0] + "</b><small>" + x[1] + "</small></button>"; }).join("") +
       '<select class="ws2-row" data-a="lib" style="appearance:auto">' + libOptions() + "</select></section>" +
