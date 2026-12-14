@@ -4340,7 +4340,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.02";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.03";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5685,7 +5685,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   /* ---------- распознавание свободного текста ---------- */
   var INT = [
     [/стрельников/i, "p:strel"], [/бутейко/i, "p:but"], [/(вим|хоф|хофа)/i, "p:wim"], [/(тест|одуванч|свеч)/i, "p:test"],
-    [/(квадрат|бокс)/i, "p:box"], [/(когерент)/i, "p:coh"], [/(4.?7.?8|баланс)/i, "p:exh"], [/(усн|сон|засып|бессонн)/i, "n:sleep"],
+    [/(квадрат|бокс)/i, "p:box"], [/(когерент)/i, "p:coh"], [/(4.?7.?8|баланс)/i, "p:exh"], [/(сплю|спит|спать|уснуть|засып|бессонн|сон[^а-я]|сон$|сна[^а-я]|сна$)/i, "n:sleep"],
     [/(тревог|волну|беспоко|паник|страшн|нерв)/i, "m:anxiety"], [/(устал|сил нет|вымот|утомл|разбит)/i, "m:tired"],
     [/(хорош|отличн|прекрасн|радост)/i, "m:good"], [/(энерг|бодр|взбодр)/i, "n:energy"], [/(расслаб|отдохн)/i, "n:relax"],
     [/(сосредот|концентр|внимани|мысл)/i, "n:focus"], [/(успок|спокой)/i, "n:calm"], [/(подбер|подобр|что попробовать|что мне)/i, "a:pick"],
@@ -5865,7 +5865,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     if (pd && Date.now() - pd.t < 6 * 3600e3) return feedback(pd);
     if (FIRST) { s(INTRO, function () { s(INTRO2, function () { consent(function () { askMood("С чего начнём? Как ваше настроение сегодня?"); }); }); }); return; }
     var L = lastDone(), hi = say("hello_back");
-    if (L && Date.now() - L.t < 14 * 864e5) { s(hi.replace(/ Как.*$/, ""), function () { askMood(say("after_prev", { p: L.practice })); }); }
+    if (L && Date.now() - L.t < 14 * 864e5) { s(hi.split("!")[0] + "!", function () { askMood(say("after_prev", { p: L.practice })); }); }
     else askMood(hi);
   }
   function build() {
