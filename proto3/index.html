@@ -4340,7 +4340,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.01";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.02";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5785,7 +5785,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   }
   function run(g) {
     try {
-      if (g[0] === "ws2") { if (window.WS2) { window.WS2.open(); if (window.WS2.pre) window.WS2.pre(g[1]); } }
+      if (g[0] === "ws2") { try { localStorage.setItem("azb.ws2.guide", "true"); } catch (e) {} if (window.WS2) { window.WS2.open(); if (window.WS2.pre) window.WS2.pre(g[1]); } }
       else if (g[0] === "book") { if (window.__bk2) window.__bk2.open(1); setTimeout(function () { if (window.__bkAct) window.__bkAct(g[1]); }, 700); }
       else if (g[0] === "act") { if (window.__bk2) window.__bk2.open(1); setTimeout(function () { if (window.__bkAct) window.__bkAct(g[1]); }, 700); }
     } catch (e) {}
@@ -5888,7 +5888,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     f.onclick = show; document.body.appendChild(f); return f;
   }
   function show() {
-    try { if (window.WS2) window.WS2.close(); } catch (e) {}
+    try { if (window.WS2) window.WS2.close(); } catch (e) {} [].forEach.call(document.querySelectorAll(".ws2-gd"), function (g) { g.remove(); });
     if (!EL) build(); EL.style.display = "flex"; fab().style.display = "none";
     FEED.innerHTML = ""; D.visits++; FIRST = !D.met; if (!D.met) D.met = Date.now(); D.last = Date.now(); sv(); begin();
   }
