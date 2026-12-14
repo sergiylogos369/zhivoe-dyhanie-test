@@ -4342,7 +4342,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.10";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.11";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5719,7 +5719,7 @@ window.SG_DIARY = (function () {
     "#sg .sg-nm{position:absolute;left:0;right:0;top:146px;text-align:center;transition:all .35s ease}#sg .sg-nm b{display:block;font-size:17px;letter-spacing:.3px}#sg .sg-nm small{color:#5d7455;font-size:12.5px}" +
     "#sg.compact .sg-nm{left:88px;top:20px;text-align:left}" +
     "#sg .sg-tools{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}" +
-    "#sg.compact .sg-tools{flex-direction:row;top:22px}" +
+    "#sg.compact .sg-tools{flex-direction:row;top:22px;gap:6px}#sg.compact .sg-ib{padding:7px 9px}#sg.compact .sg-ib span{display:none}#sg.compact .sg-nm b{font-size:15.5px}" +
     "#sg .sg-ib{border:0;background:rgba(226,235,213,.95);color:#3f5636;border-radius:14px;padding:7px 11px;font:inherit;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.08)}" +
     "#sg .sg-ib[aria-pressed=true]{background:#56704a;color:#f6f3ea}" +
     "#sg .sg-feed{flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}" +
@@ -5949,7 +5949,7 @@ window.SG_DIARY = (function () {
     if (!document.getElementById("sgcss")) { var st = document.createElement("style"); st.id = "sgcss"; st.textContent = CSS; document.head.appendChild(st); }
     EL = document.createElement("div"); EL.id = "sg";
     EL.innerHTML = '<div class="sg-hero"><canvas></canvas><div class="sg-av"></div><div class="sg-nm"><b>Сергий Логос</b><small>цифровой проводник</small></div>' +
-      '<div class="sg-tools">' + (speakable() ? '<button class="sg-ib" data-v aria-pressed="' + VOICE_ON + '">🔊 Голос</button>' : "") + '<button class="sg-ib" data-d>Дневник</button></div></div>' +
+      '<div class="sg-tools">' + (speakable() ? '<button class="sg-ib" data-v aria-pressed="' + VOICE_ON + '">🔊<span> Голос</span></button>' : "") + '<button class="sg-ib" data-d>📖<span> Дневник</span></button></div></div>' +
       '<div class="sg-feed"></div><div class="sg-bar"><button data-toc>Содержание книги</button><button data-book>Открыть книгу</button></div>' +
       '<form class="sg-in">' + (SRC ? '<button type="button" class="sg-mic" aria-label="Сказать голосом">' + MIC + "</button>" : "") +
       '<input type="text" placeholder="Напишите или скажите…" enterkeyhint="send" autocomplete="off"><button type="submit" class="sg-send" aria-label="Отправить">➤</button></form>';
