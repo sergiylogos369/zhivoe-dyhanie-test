@@ -4340,7 +4340,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.03";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.04";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5807,14 +5807,33 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function menu() { s(say("next"), function () { chips([
     ["Ещё практика", function () { askMood("Как вы сейчас?"); }], ["Содержание книги", function () { toBook(1); }],
     ["Поговорить", talk], ["Мой дневник", diary]]); }); }
-  function talk() { s("С удовольствием. Напишите, что у вас на душе или что хотите узнать, — отвечу подробно в чате.", function () {
-    WAIT = function (t) { toChat(t); }; IN.focus(); chips([["Открыть чат", function () { toChat(""); }], ["Вернуться к выбору", function () { askMood(); }]]); }); }
+  function talk() { s("С удовольствием. Напишите, что у вас на душе или что хотите узнать.", function () {
+    WAIT = function (t) { ask(t); }; IN.focus(); chips([["Вернуться к выбору", function () { askMood(); }]]); }); }
   function toChat(t) {
     hide(); try { if (window.__bkAct) window.__bkAct("chat"); } catch (e) {}
     if (t) setTimeout(function () { var m = document.getElementById("obMsg"), b = document.getElementById("obSend"); if (m && b) { m.value = t; m.dispatchEvent(new Event("input", { bubbles: true })); b.click(); } }, 1200);
   }
   function toBook(pg) { hide(); try { if (window.__bk2) window.__bk2.open(pg); } catch (e) {} }
 
+
+  /* ---------- ответ цифрового Сергия прямо в окне (мозг = тот же worker, что в чате книги) ---------- */
+  function ask(t) {
+    if (typeof window.brainAsk !== "function") return toChat(t);
+    busy = true; var ty = document.createElement("div"); ty.className = "sg-typ"; ty.textContent = "•••"; FEED.appendChild(ty); scroll();
+    try { hist.push({ role: "user", content: t }); } catch (e) {}
+    window.brainAsk(t).then(function (res) {
+      ty.remove(); busy = false;
+      var a = res && res.answer;
+      if (!a) { a = res && res.limit ? "На сегодня развёрнутые ответы закончились. Завтра они снова будут доступны, а пока я рядом: можно выбрать практику." : "Простите, связь с моей базой знаний сейчас недоступна. Давайте пока подберём практику."; }
+      else { try { hist.push({ role: "assistant", content: a }); } catch (e) {} }
+      msg(a, "s"); rec({ mood: CUR.mood, note: "", asked: t.slice(0, 120) });
+      var pr = (res && res.practices) || [], ch = pr.slice(0, 3).map(function (p) { return ["▶ " + p.name, function () {
+        var B = window.__azbBridge; hide(); try { if (B && B.startPractice) B.startPractice(Object.assign({ dur: [1, 3, 10] }, p)); } catch (e) {} }]; });
+      ch.push(["Спросить ещё", function () { s("Слушаю вас.", function () { IN.focus(); }); }]);
+      ch.push(["Подобрать практику", function () { askMood("Как вы себя ощущаете сейчас?"); }]);
+      chips(ch);
+    }).catch(function () { ty.remove(); busy = false; s("Простите, ответ не дошёл. Попробуйте ещё раз чуть позже.", menu); });
+  }
   /* ---------- свободный текст ---------- */
   function free(t) {
     msg(t, "u"); clearChips();
@@ -5830,7 +5849,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
       if (a[1] === "toc") return s("Открываю содержание.", function () { toBook(1); });
       if (a[1] === "diary") return diary();
     }
-    s("Хороший вопрос — отвечу подробно в чате.", function () { toChat(t); });
+    ask(t);
   }
 
   /* ---------- дневник ---------- */
