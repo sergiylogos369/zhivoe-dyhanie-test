@@ -2656,6 +2656,7 @@ async function brainAsk(t){ const ctl = new AbortController(), to = setTimeout((
     const res = await r.json(); if (typeof res.left === "number") { BRAIN.left = res.left; brainFoot(); } return res; }
   finally { clearTimeout(to); } }
 let busy = false, lastSent = "", lastSentAt = 0;
+window.__sgSay = function (t, el) { return sayVoice(t, null, el); }; window.__sgStop = function () { stopVoice(); }; window.__sgSpeaking = function () { return !!(VOICE.el && !VOICE.el.paused); };
 window.__sgAsk = function (t) { hist.push({role:"user", content:t}); return brainAsk(t).then(function (r) { if (r && r.answer) hist.push({role:"assistant", content:r.answer}); return r; }); };
 // ===== правки 04.12 (вечер) =====
 // живые сцены: ветерок, «пружина» головки одуванчика, пылинки, лепестки и частицы у сферы, пламя
@@ -4341,7 +4342,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.05";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.10";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5575,220 +5576,283 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   }
   window.WS2 = { open: open, close: close, pre: function (id) { try { setPre(id); } catch (e) {} } };
 })();
-</script><script>/* Прототип 3 — «Цифровой проводник Сергий Логос», окно вступления (PROPOSED, 14.12.2026).
-   Слой поверх Прототипа 2: сценарий разговора + банк формулировок + дневник на устройстве.
-   Языковая модель здесь не нужна: свободный текст распознаётся по ключевым словам,
-   а всё, что не распознано, уходит в существующий чат цифрового Сергия. */
-(function () {
+</script><script>/* ИСТОЧНИК 1 — БИБЛИОТЕКА (знания). Не знает о человеке и о разговоре. PROPOSED, 14.12.2026.
+   Практики, таблица подбора, безопасность, контакты помощи по направлениям. */
+window.SG_LIB = (function () {
   "use strict";
-  var K = "azb.sg.v1";
-  function ld() { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } }
-  var D = Object.assign({ consent: null, met: 0, visits: 0, last: 0, diary: [], used: {}, pending: null }, ld());
-  function sv() { try { var c = D; if (D.consent !== true) { c = Object.assign({}, D, { diary: [], pending: null }); } localStorage.setItem(K, JSON.stringify(c)); } catch (e) {} }
-
-  /* ---------- банк формулировок: у каждой реплики своя задача, варианты не повторяются подряд ---------- */
-  var P = {
-    hello_back: [
-      "Здравствуйте! Рад снова вас видеть. Как ваше настроение сегодня?",
-      "Здравствуйте! С каким настроением вы сегодня заглянули ко мне?",
-      "Рад вам! Как проходит ваш день?",
-      "Здравствуйте! Как вы сегодня? Всё спокойно?",
-      "С возвращением! Как вы себя ощущаете сегодня?"
-    ],
-    after_prev: [
-      "В прошлый раз мы с вами уделили время практике «{p}». Как ощущения сегодня?",
-      "Помню, в прошлый раз была практика «{p}». Удалось ли с тех пор найти немного времени для себя?",
-      "В прошлый раз вы выбрали «{p}». Хочется сегодня вернуться к ней или попробовать что-то другое?"
-    ],
-    ask_mood: [
-      "Как ваше настроение сейчас?",
-      "Как вы себя ощущаете прямо сейчас?",
-      "С каким настроением вы сейчас?"
-    ],
-    tired: [
-      "Понимаю. А чего вам сейчас больше хотелось бы — немного восстановить силы, расслабиться или просто переключиться?",
-      "Бывает. Что сейчас было бы ценнее — добавить немного энергии, отдохнуть или освободить голову?"
-    ],
-    anxiety: [
-      "Спасибо, что сказали. Что сейчас могло бы помочь вам почувствовать себя немного спокойнее?",
-      "Понимаю вас. Давайте выберем, что сейчас ближе — замедлиться, отвлечься или просто поговорить?"
-    ],
-    good: [
-      "Как хорошо! Что хотелось бы — поддержать это состояние, узнать что-то новое или просто осмотреться?",
-      "Рад слышать! Хочется закрепить это состояние или исследовать что-то новое?"
-    ],
-    unsure: [
-      "Так бывает, и это нормально. Можно начать с малого: пару минут спокойно подышать и прислушаться к себе. Или пройти короткий тест дыхания.",
-      "Ничего страшного. Давайте просто понаблюдаем: короткая спокойная практика часто помогает понять, чего хочется."
-    ],
-    change: [
-      "Хорошее желание. Что хочется изменить в первую очередь?",
-      "Давайте. В какую сторону хочется сдвинуться?"
-    ],
-    offer: [
-      "Тогда предлагаю попробовать «{p}». {w} Хотите, проведу вас через неё?",
-      "Мне кажется, сейчас подойдёт «{p}». {w} Попробуем?",
-      "Можно попробовать «{p}». {w} Начнём?"
-    ],
-    decline: [
-      "Конечно, выбор за вами. Я рядом, если захотите вернуться.",
-      "Хорошо, никакой спешки. Можно просто полистать книгу или поговорить."
-    ],
-    feedback: [
-      "Как вам практика «{p}»? Что изменилось в ощущениях?",
-      "Вы вернулись после практики «{p}». Как вы сейчас?",
-      "Как прошла «{p}»? Что заметили в себе?"
-    ],
-    thanks: [
-      "Спасибо, что поделились. Я записал это в ваш дневник.",
-      "Спасибо! Записал. Это поможет нам в следующий раз.",
-      "Благодарю. Запомню это для наших следующих встреч."
-    ],
-    thanks_nosave: [
-      "Спасибо, что поделились.",
-      "Благодарю вас."
-    ],
-    next: [
-      "Чем ещё могу помочь?",
-      "Что дальше — ещё одна практика, книга или просто разговор?",
-      "Я рядом. Куда двинемся дальше?"
-    ]
+  var PRACTICES = {
+    coh: { t: "Когерентное дыхание", w: "Ровный вдох и выдох по 6 секунд, без задержек, около 2–5 минут.", go: ["ws2", "coh"], hold: false, intense: false },
+    exh: { t: "Эмоциональный баланс", w: "Спокойный вдох и длинный выдох. Если задержка неприятна — просто дышите мягко.", go: ["ws2", "478"], hold: true, intense: false },
+    harm: { t: "Гармония", w: "Лёгкий ровный ритм 4–2–4–2, около двух минут.", go: ["ws2", "harm"], hold: true, intense: false },
+    box: { t: "Квадратное дыхание", w: "Четыре равные части: вдох, пауза, выдох, пауза. Хорошо собирает внимание.", go: ["ws2", "box"], hold: true, intense: false },
+    sleep: { t: "Дыхание для сна", w: "Мягкий ритм с удлинённым выдохом, удобно перед сном.", go: ["ws2", "sleep"], hold: true, intense: false },
+    strel: { t: "Гимнастика Стрельниковой", w: "Короткие активные вдохи в движении — бодрит.", go: ["book", "go_strel"], hold: false, intense: true },
+    but: { t: "Метод Бутейко", w: "Спокойное уменьшенное дыхание. Перед началом прочитайте противопоказания.", go: ["book", "go_but"], hold: true, intense: false },
+    wim: { t: "Метод Вима Хофа", w: "Интенсивная практика с задержками. Не выполняйте в воде, за рулём и стоя.", go: ["book", "go_wim"], hold: true, intense: true },
+    test: { t: "Тест дыхания", w: "Три коротких теста: одуванчик, свеча и дыхание животом.", go: ["act", "test"], hold: false, intense: false }
   };
-  function say(id, v) {
-    var a = P[id], u = D.used[id] || [], free = a.map(function (_, i) { return i; }).filter(function (i) { return u.indexOf(i) < 0; });
-    if (!free.length) { free = a.map(function (_, i) { return i; }).filter(function (i) { return i !== u[u.length - 1]; }); u = []; }
-    var i = free[Math.floor(Math.random() * free.length)]; u.push(i); D.used[id] = u.slice(-Math.max(1, a.length - 1)); sv();
-    return a[i].replace(/\{(\w)\}/g, function (_, k) { return (v && v[k]) || ""; });
-  }
-
-  /* ---------- практики: подбор по правилам (не языковой моделью) ---------- */
-  var PR = {
-    coh: { t: "Когерентное дыхание", w: "Ровный вдох и выдох по 6 секунд, без задержек, около 2–5 минут.", go: ["ws2", "coh"] },
-    exh: { t: "Эмоциональный баланс", w: "Спокойный вдох и длинный выдох. Если задержка неприятна — просто дышите мягко.", go: ["ws2", "478"] },
-    harm: { t: "Гармония", w: "Лёгкий ровный ритм 4–2–4–2, около двух минут.", go: ["ws2", "harm"] },
-    box: { t: "Квадратное дыхание", w: "Четыре равные части: вдох, пауза, выдох, пауза. Хорошо собирает внимание.", go: ["ws2", "box"] },
-    sleep: { t: "Дыхание для сна", w: "Мягкий ритм с удлинённым выдохом, удобно перед сном.", go: ["ws2", "sleep"] },
-    strel: { t: "Гимнастика Стрельниковой", w: "Короткие активные вдохи в движении — бодрит.", go: ["book", "go_strel"] },
-    but: { t: "Метод Бутейко", w: "Спокойное уменьшенное дыхание. Перед началом прочитайте противопоказания.", go: ["book", "go_but"] },
-    wim: { t: "Метод Вима Хофа", w: "Интенсивная практика с задержками. Обязательно прочитайте противопоказания; не выполняйте в воде, за рулём и стоя.", go: ["book", "go_wim"] },
-    test: { t: "Тест дыхания", w: "Три коротких теста: одуванчик, свеча и дыхание животом.", go: ["act", "test"] }
-  };
-  /* что предлагать: [основная, запасная] */
-  var PICK = {
+  /* Таблица подбора: потребность → [основная, запасная]. ЧЕРНОВИК Claude, ждёт утверждения Сергия.
+     Позже: отдельные таблицы для направлений ru / eu. */
+  var MAP = {
     energy: ["harm", "strel"], relax: ["coh", "exh"], head: ["box", "coh"], calm: ["coh", "exh"], distract: ["box", "harm"],
     keep: ["harm", "coh"], learn: ["test", "box"], sleep: ["sleep", "exh"], focus: ["box", "harm"], unsure: ["coh", "test"]
   };
-
-  /* ---------- безопасность ---------- */
-  var CRISIS = /(покончить|суицид|не хочу жить|убить себя|умереть хочу|хочу умереть|навредить себе|самоповрежд|порезать себя)/i;
-  var MED = /(боль в груди|задыхаюсь|не могу дышать|теряю сознание|потерял сознание|сильное головокружение|приступ астмы)/i;
-
-  /* ---------- распознавание свободного текста ---------- */
-  var INT = [
+  /* Короткое напоминание — только для практик с задержками (решение Сергия 14.12) */
+  var HOLD_NOTE = "В этой практике есть задержки дыхания: если появится дискомфорт, просто дышите мягко, без пауз.";
+  var SAFETY = {
+    crisis: /(покончить|суицид|не хочу жить|убить себя|умереть хочу|хочу умереть|навредить себе|самоповрежд|порезать себя)/i,
+    medical: /(боль в груди|задыхаюсь|не могу дышать|теряю сознание|потерял сознание|потеряла сознание|сильное головокружение|приступ астмы)/i
+  };
+  /* Контакты — NEEDS VERIFICATION до публичного запуска */
+  var HELP = {
+    ru: "• Экстренно: 112 (скорая — 103)\n• Телефон доверия: 8-800-2000-122 (бесплатно)",
+    eu: "• Экстренно: 112\n• Линия эмоциональной поддержки: 116 123 (в ряде стран Европы)"
+  };
+  /* Словарь намерений и «крошек»: фраза человека → метка */
+  var INTENTS = [
     [/стрельников/i, "p:strel"], [/бутейко/i, "p:but"], [/(вим|хоф|хофа)/i, "p:wim"], [/(тест|одуванч|свеч)/i, "p:test"],
-    [/(квадрат|бокс)/i, "p:box"], [/(когерент)/i, "p:coh"], [/(4.?7.?8|баланс)/i, "p:exh"], [/(сплю|спит|спать|уснуть|засып|бессонн|сон[^а-я]|сон$|сна[^а-я]|сна$)/i, "n:sleep"],
+    [/(квадрат|бокс)/i, "p:box"], [/(когерент)/i, "p:coh"], [/(4.?7.?8|баланс)/i, "p:exh"],
+    [/(сплю|спит|спать|уснуть|засып|бессонн|сон[^а-я]|сон$|сна[^а-я]|сна$)/i, "n:sleep"],
     [/(тревог|волну|беспоко|паник|страшн|нерв)/i, "m:anxiety"], [/(устал|сил нет|вымот|утомл|разбит)/i, "m:tired"],
     [/(хорош|отличн|прекрасн|радост)/i, "m:good"], [/(энерг|бодр|взбодр)/i, "n:energy"], [/(расслаб|отдохн)/i, "n:relax"],
     [/(сосредот|концентр|внимани|мысл)/i, "n:focus"], [/(успок|спокой)/i, "n:calm"], [/(подбер|подобр|что попробовать|что мне)/i, "a:pick"],
     [/(содержан|оглавлен)/i, "a:toc"], [/(дневник)/i, "a:diary"]
   ];
+  function pick(need) { return MAP[need] || MAP.unsure; }
+  function intent(t) { for (var i = 0; i < INTENTS.length; i++) if (INTENTS[i][0].test(t)) return INTENTS[i][1]; return null; }
+  return { practices: PRACTICES, pick: pick, intent: intent, safety: SAFETY, help: HELP, holdNote: HOLD_NOTE,
+    list: ["coh", "harm", "box", "exh", "sleep", "strel", "but", "wim", "test"] };
+})();
 
-  /* ---------- интерфейс ---------- */
+/* ИСТОЧНИК 2а — БАНК ФОРМУЛИРОВОК (часть диалогового движка). Не содержит знаний и истории человека.
+   Всё, кроме приветствия из ТЗ Сергия, — черновик Claude (PROPOSED). Будет заменено банком GPT после утверждения. */
+window.SG_PHRASES = {
+  intro: [
+    "Здравствуйте! Меня зовут Сергий Логос. Я ваш цифровой проводник в интерактивном пространстве «Азбука здорового дыхания».\n\nЗдесь собраны дыхательные практики, инструменты саморегуляции, материалы для работы с эмоциональным состоянием и многое другое.",
+    "Вы можете общаться со мной свободно: задавать вопросы, рассказывать о своём самочувствии, выбирать практики или просить меня подобрать подходящий вариант.\n\nВыбор всегда остаётся за вами. Можете начать прямо здесь или перейти в содержание книги — я буду рядом в любом разделе."
+  ],
+  consent: ["Чтобы я лучше узнавал вас, могу вести небольшой дневник: настроение, выбранные практики и ваши впечатления. Он хранится только на этом устройстве, его можно посмотреть и удалить в любой момент. Вести дневник?"],
+  ask_name: ["Как мне к вам обращаться? Можно написать имя или пропустить."],
+  hello_back: ["Здравствуйте{, name}! Рад снова вас видеть.", "Здравствуйте{, name}!", "Рад вам{, name}!", "С возвращением{, name}!", "Добрый день{, name}! Хорошо, что вы заглянули."],
+  after_prev: [
+    "В прошлый раз мы с вами уделили время практике «{p}». Как ощущения сегодня?",
+    "Помню, в прошлый раз была практика «{p}». Удалось ли с тех пор найти немного времени для себя?",
+    "В прошлый раз вы выбрали «{p}». Хочется сегодня вернуться к ней или попробовать что-то другое?"
+  ],
+  ask_mood: ["Как ваше настроение сейчас?", "Как вы себя ощущаете прямо сейчас?", "С каким настроением вы сейчас?", "Как проходит ваш день?"],
+  tired: ["Понимаю. А чего вам сейчас больше хотелось бы — немного восстановить силы, расслабиться или просто переключиться?", "Бывает. Что сейчас было бы ценнее — добавить немного энергии, отдохнуть или освободить голову?"],
+  anxiety: ["Спасибо, что сказали. Что сейчас могло бы помочь вам почувствовать себя немного спокойнее?", "Понимаю вас. Давайте выберем, что сейчас ближе — замедлиться, отвлечься или просто поговорить?"],
+  good: ["Как хорошо! Что хотелось бы — поддержать это состояние, узнать что-то новое или просто осмотреться?", "Рад слышать! Хочется закрепить это состояние или исследовать что-то новое?"],
+  unsure: ["Так бывает, и это нормально. Можно начать с малого: пару минут спокойно подышать и прислушаться к себе. Или пройти короткий тест дыхания.", "Ничего страшного. Давайте просто понаблюдаем: короткая спокойная практика часто помогает понять, чего хочется."],
+  change: ["Хорошее желание. Что хочется изменить в первую очередь?", "Давайте. В какую сторону хочется сдвинуться?"],
+  offer: ["Тогда предлагаю попробовать «{p}». Хотите, проведу вас через неё?", "Мне кажется, сейчас подойдёт «{p}». Попробуем?", "Можно попробовать «{p}». Начнём?"],
+  offer_known: ["В похожем состоянии вам помогла «{p}». Повторим?", "Помню, «{p}» вам подошла. Начнём с неё?"],
+  decline: ["Конечно, выбор за вами. Я рядом, если захотите вернуться.", "Хорошо, никакой спешки. Можно просто полистать книгу или поговорить."],
+  feedback: ["Как вам практика «{p}»? Что изменилось в ощущениях?", "Вы вернулись после практики «{p}». Как вы сейчас?", "Как прошла «{p}»? Что заметили в себе?"],
+  thanks: ["Спасибо, что поделились. Я записал это в ваш дневник.", "Спасибо! Записал. Это поможет нам в следующий раз.", "Благодарю. Запомню это для наших следующих встреч."],
+  thanks_nosave: ["Спасибо, что поделились.", "Благодарю вас."],
+  next: ["Чем ещё могу помочь?", "Что дальше — ещё одна практика, книга или просто разговор?", "Я рядом. Куда двинемся дальше?"],
+  crisis: ["Спасибо, что вы мне это сказали. Мне важно, что с вами происходит, и вы сейчас не одни.\n\nСейчас самое важное — поговорить с живым человеком, который умеет помогать в такие минуты. Это можно сделать прямо сейчас, бесплатно и анонимно:\n{help}\n\nЕсли можете, напишите или позвоните кому-то из близких: просто «мне сейчас тяжело».\nЯ рядом и могу побыть с вами в разговоре."],
+  medical: ["Остановите практику. Сядьте, дышите спокойно и естественно, без задержек.\nЕсли симптомы сильные или не проходят за несколько минут — вызовите скорую: 112{ru103}."]
+};
+
+/* ИСТОЧНИК 3 — ДНЕВНИК (история человека). Только на этом устройстве (решение Сергия 14.12).
+   Не содержит знаний и реплик: только ответы человека, id практик и «крошки» (метки из его слов). */
+window.SG_DIARY = (function () {
+  "use strict";
+  var K = "azb.sg.v1";
+  function ld() { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } }
+  var D = Object.assign({ consent: null, met: 0, visits: 0, last: 0, name: "", region: "", diary: [], crumbs: {}, used: {}, pending: null, swept: 0 }, ld());
+  function save() {
+    try { var c = D; if (D.consent !== true) c = Object.assign({}, D, { diary: [], crumbs: {}, name: "", pending: null }); localStorage.setItem(K, JSON.stringify(c)); } catch (e) {}
+  }
+  function rec(e) { if (D.consent !== true) return; e.t = Date.now(); D.diary.push(e); if (D.diary.length > 300) D.diary = D.diary.slice(-300); save(); }
+  /* «крошка»: метка из слов человека, вес растёт при повторе */
+  function crumb(tag) { if (D.consent !== true || !tag) return; var c = D.crumbs[tag] || { n: 0, t: 0 }; c.n++; c.t = Date.now(); D.crumbs[tag] = c; save(); }
+  function lastDone() { for (var i = D.diary.length - 1; i >= 0; i--) if (D.diary[i].practice) return D.diary[i]; return null; }
+  /* что помогло раньше при похожем состоянии (оценка: спокойнее/энергия = +1, без изменений = 0, не получилось = −1) */
+  function helped(mood) {
+    var sc = {};
+    D.diary.forEach(function (e) { if (!e.pk || (mood && e.mood !== mood)) return;
+      var v = /спокойн|энерги/.test(e.after || "") ? 1 : e.done === false ? -1 : 0; sc[e.pk] = (sc[e.pk] || 0) + v; });
+    var best = null; Object.keys(sc).forEach(function (k) { if (sc[k] > 0 && (!best || sc[k] > sc[best])) best = k; }); return best;
+  }
+  /* недельная чистка: записи старше 30 дней → сводка; разовые крошки старше 30 дней удаляются */
+  function sweep() {
+    var now = Date.now(); if (now - (D.swept || 0) < 7 * 864e5) return; var old = now - 30 * 864e5;
+    var keep = D.diary.filter(function (e) { return e.t >= old; }), gone = D.diary.length - keep.length;
+    if (gone) { var sum = { t: old, summary: true, note: "Сводка старых записей: " + gone }; keep.unshift(sum); }
+    D.diary = keep; Object.keys(D.crumbs).forEach(function (k) { var c = D.crumbs[k]; if (c.n < 2 && c.t < old) delete D.crumbs[k]; });
+    D.swept = now; save();
+  }
+  function topics() { return Object.keys(D.crumbs).filter(function (k) { return D.crumbs[k].n >= 2; }); }
+  return { d: D, save: save, rec: rec, crumb: crumb, lastDone: lastDone, helped: helped, sweep: sweep, topics: topics,
+    reset: function () { localStorage.removeItem(K); } };
+})();
+
+/* ПРОВОДНИК — диалоговый движок + оркестратор (PROPOSED, 14.12.2026).
+   Берёт знания из SG_LIB, слова из SG_PHRASES, историю из SG_DIARY и решает следующий шаг.
+   Свободные вопросы — мозг цифрового Сергия (window.__sgAsk), голос — window.__sgSay (тот же сервер, что в книге). */
+(function () {
+  "use strict";
+  var L = window.SG_LIB, PH = window.SG_PHRASES, DI = window.SG_DIARY, D = DI.d, PR = L.practices;
+  var RU_TZ = /^(Europe\/(Moscow|Kaliningrad|Samara|Volgograd|Saratov|Ulyanovsk|Astrakhan|Kirov)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Barnaul|Tomsk|Novokuznetsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Vladivostok|Ust-Nera|Magadan|Sakhalin|Srednekolymsk|Kamchatka|Anadyr))$/;
+  if (!D.region) { var tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {} D.region = RU_TZ.test(tz) ? "ru" : "eu"; DI.save(); }
+
+  /* ---------- банк формулировок: без повторов, пока не прозвучат остальные ---------- */
+  function say(id, v) {
+    var a = PH[id], u = D.used[id] || [], all = a.map(function (_, i) { return i; }), free = all.filter(function (i) { return u.indexOf(i) < 0; });
+    if (!free.length) { free = all.filter(function (i) { return i !== u[u.length - 1]; }); if (!free.length) free = all; u = []; }
+    var i = free[Math.floor(Math.random() * free.length)]; u.push(i); D.used[id] = u.slice(-Math.max(1, a.length - 1)); DI.save();
+    return a[i].replace(/\{, name\}/g, D.name ? ", " + D.name : "").replace(/\{ru103\}/g, D.region === "ru" ? " (или 103)" : "")
+      .replace(/\{(\w+)\}/g, function (_, k) { return (v && v[k]) || ""; });
+  }
+
+  /* ---------- оформление ---------- */
   var CSS =
-    "#sg{position:fixed;inset:0;z-index:2147480000;background:#ece6d4;display:flex;flex-direction:column;font-family:inherit;color:#1e2b1d}" +
-    "#sg .sg-top{display:flex;align-items:center;gap:12px;padding:14px 16px 10px;background:#f2efe6;box-shadow:0 1px 0 rgba(0,0,0,.06)}" +
-    "#sg .sg-av{width:54px;height:54px;border-radius:50%;background:#56704a center/cover no-repeat;box-shadow:0 0 0 3px #f2efe6,0 0 0 4px #9fb39a;flex:none}" +
-    "#sg .sg-nm{flex:1;min-width:0}#sg .sg-nm b{display:block;font-size:17px}#sg .sg-nm small{color:#5d7455;font-size:12.5px}" +
-    "#sg .sg-ib{border:0;background:#e2ebd5;color:#3f5636;border-radius:14px;padding:8px 11px;font:inherit;font-size:13px}" +
-    "#sg .sg-feed{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}" +
+    "#sg{position:fixed;inset:0;z-index:2147480000;background:radial-gradient(120% 60% at 50% 0%,#f4f1e8 0%,#ece6d4 55%,#e3dcc8 100%);display:flex;flex-direction:column;font-family:inherit;color:#1e2b1d}" +
+    "#sg .sg-hero{position:relative;flex:none;height:186px;transition:height .35s ease}#sg.compact .sg-hero{height:78px}" +
+    "#sg .sg-hero canvas{position:absolute;left:50%;top:2px;margin-left:-75px;width:150px;height:150px;transition:all .35s ease}" +
+    "#sg.compact .sg-hero canvas{width:70px;height:70px;margin-left:0;left:10px;top:4px}" +
+    "#sg .sg-av{position:absolute;left:50%;top:39px;margin-left:-38px;width:76px;height:76px;border-radius:50%;background:#56704a center/cover no-repeat;box-shadow:0 0 0 3px #f4f1e8,0 4px 14px rgba(40,60,30,.25);transition:all .35s ease}" +
+    "#sg.compact .sg-av{width:40px;height:40px;margin-left:0;left:25px;top:19px}" +
+    "#sg .sg-nm{position:absolute;left:0;right:0;top:146px;text-align:center;transition:all .35s ease}#sg .sg-nm b{display:block;font-size:17px;letter-spacing:.3px}#sg .sg-nm small{color:#5d7455;font-size:12.5px}" +
+    "#sg.compact .sg-nm{left:88px;top:20px;text-align:left}" +
+    "#sg .sg-tools{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}" +
+    "#sg.compact .sg-tools{flex-direction:row;top:22px}" +
+    "#sg .sg-ib{border:0;background:rgba(226,235,213,.95);color:#3f5636;border-radius:14px;padding:7px 11px;font:inherit;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.08)}" +
+    "#sg .sg-ib[aria-pressed=true]{background:#56704a;color:#f6f3ea}" +
+    "#sg .sg-feed{flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}" +
     "#sg .sg-m{max-width:86%;padding:11px 14px;border-radius:18px;line-height:1.45;font-size:15.5px;white-space:pre-wrap;animation:sgIn .35s ease}" +
-    "#sg .sg-s{background:#f7f4ec;border:1px solid rgba(86,112,74,.18);border-top-left-radius:6px;align-self:flex-start}" +
+    "#sg .sg-s{background:#fbf9f3;border:1px solid rgba(86,112,74,.16);border-top-left-radius:6px;align-self:flex-start;box-shadow:0 2px 6px rgba(60,70,40,.06)}" +
+    "#sg .sg-s.talk{border-color:#7f9c6c;box-shadow:0 0 0 3px rgba(127,156,108,.18)}" +
     "#sg .sg-u{background:#56704a;color:#f6f3ea;border-top-right-radius:6px;align-self:flex-end}" +
-    "#sg .sg-card{align-self:stretch;background:#fff;border:1px solid rgba(86,112,74,.25);border-radius:16px;padding:12px 14px}#sg .sg-card b{display:block;font-size:16px;margin-bottom:4px}#sg .sg-card small{color:#5d7455}" +
+    "#sg .sg-m .ob-vnote{display:block;font-size:11.5px;color:#7c977e;margin-top:6px;white-space:normal}" +
+    "#sg .sg-pl{border:0;background:none;color:#56704a;font:inherit;font-size:13px;padding:6px 0 0;display:block}" +
+    "#sg .sg-card{align-self:stretch;background:#fff;border:1px solid rgba(86,112,74,.25);border-radius:16px;padding:12px 14px}#sg .sg-card b{display:block;font-size:16px;margin-bottom:4px}#sg .sg-card small{color:#5d7455;display:block}#sg .sg-card i{display:block;margin-top:6px;font-style:normal;font-size:12.5px;color:#8a6d3b}" +
     "#sg .sg-ch{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 4px}" +
     "#sg .sg-c{border:1px solid rgba(86,112,74,.35);background:#f7f4ec;color:#3f5636;border-radius:999px;padding:9px 14px;font:inherit;font-size:14.5px;min-height:40px}" +
     "#sg .sg-c.pri{background:#56704a;color:#f6f3ea;border-color:#56704a}" +
-    "#sg .sg-in{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#f2efe6}" +
-    "#sg .sg-in input{flex:1;min-width:0;border:1px solid rgba(86,112,74,.3);border-radius:999px;padding:0 16px;height:46px;font:inherit;font-size:15.5px;background:#fff}" +
-    "#sg .sg-in button{border:0;border-radius:999px;background:#56704a;color:#fff;width:46px;height:46px;font-size:18px}" +
-    "#sg .sg-bar{display:flex;gap:8px;padding:0 12px 8px;background:#f2efe6}#sg .sg-bar button{flex:1;border:1px solid rgba(86,112,74,.3);background:#e2ebd5;color:#3f5636;border-radius:14px;height:42px;font:inherit;font-size:14px}" +
+    "#sg .sg-bar{display:flex;gap:8px;padding:6px 12px}#sg .sg-bar button{flex:1;border:1px solid rgba(86,112,74,.3);background:#e2ebd5;color:#3f5636;border-radius:14px;height:40px;font:inherit;font-size:14px}" +
+    "#sg .sg-in{display:flex;gap:8px;align-items:center;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(242,239,230,.92)}" +
+    "#sg .sg-in input{flex:1;min-width:0;border:1px solid rgba(86,112,74,.3);border-radius:999px;padding:0 16px;height:48px;font:inherit;font-size:15.5px;background:#fff}" +
+    "#sg .sg-in button{flex:none;border:0;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;padding:0}" +
+    "#sg .sg-send{background:#56704a;color:#fff;font-size:18px}" +
+    "#sg .sg-mic{background:#e2ebd5;color:#3f5636}#sg .sg-mic svg{width:22px;height:22px}" +
+    "#sg .sg-mic.on{background:#b4553f;color:#fff;animation:sgPulse 1.2s ease-in-out infinite}" +
     "#sg .sg-typ{align-self:flex-start;color:#7c977e;font-size:22px;letter-spacing:3px;padding:0 10px}" +
-    "#sg .sg-dr{position:absolute;inset:0;background:#ece6d4;display:flex;flex-direction:column;z-index:2}#sg .sg-dr .sg-feed{gap:8px}" +
+    "#sg .sg-dr{position:absolute;inset:0;background:#ece6d4;display:flex;flex-direction:column;z-index:2}" +
+    "#sg .sg-dr .sg-top{display:flex;align-items:center;gap:12px;padding:14px 16px 10px;background:#f2efe6}#sg .sg-dr .sg-top div{flex:1}#sg .sg-dr .sg-top b{display:block;font-size:17px}#sg .sg-dr .sg-top small{color:#5d7455}" +
+    "#sg .sg-dr .sg-bar{background:#f2efe6;padding-bottom:calc(10px + env(safe-area-inset-bottom))}" +
     "#sg .sg-e{background:#fff;border-radius:14px;padding:10px 12px;border:1px solid rgba(86,112,74,.2);font-size:14px;line-height:1.45}#sg .sg-e i{color:#5d7455;font-style:normal;font-size:12.5px}" +
     "#sg .sg-e button{float:right;border:0;background:none;color:#9b5b4a;font:inherit;font-size:13px}" +
-    "#sgFab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147479000;width:52px;height:52px;border-radius:50%;border:3px solid #f2efe6;box-shadow:0 4px 14px rgba(30,40,25,.3);background:#56704a center/cover no-repeat;display:none}" +
-    "@keyframes sgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}";
+    "#sgFab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147479000;width:56px;height:56px;border-radius:50%;border:3px solid #f2efe6;box-shadow:0 0 0 2px rgba(127,156,108,.55),0 4px 14px rgba(30,40,25,.3);background:#56704a center/cover no-repeat;display:none;animation:sgGlow 6s ease-in-out infinite}" +
+    "@keyframes sgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}" +
+    "@keyframes sgPulse{50%{box-shadow:0 0 0 8px rgba(180,85,63,.18)}}" +
+    "@keyframes sgGlow{50%{box-shadow:0 0 0 6px rgba(127,156,108,.25),0 4px 14px rgba(30,40,25,.3)}}";
 
-  var EL, FEED, IN, busy = false, CUR = { mood: "", need: "" }, FIRST = false;
+  var EL, FEED, IN, CV, busy = false, CUR = { mood: "", need: "" }, FIRST = false, WAIT = null, VOICE_ON = D.voice === true;
   function photo() {
     var im = document.getElementById("obEntryPh"); if (im && im.src && im.src.length > 30) return im.src;
-    var t = document.querySelector(".tp-ph"); if (t) { var b = getComputedStyle(t).backgroundImage; var m = b && b.match(/url\("?(.*?)"?\)/); if (m) return m[1]; }
+    var t = document.querySelector(".tp-ph"); if (t) { var m = (getComputedStyle(t).backgroundImage || "").match(/url\("?(.*?)"?\)/); if (m) return m[1]; }
     return "";
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function scroll() { FEED.scrollTop = FEED.scrollHeight; }
+  function scroll() { FEED.scrollTop = FEED.scrollHeight; compact(); }
+  function compact() { if (EL) EL.classList.toggle("compact", FEED.scrollHeight > FEED.clientHeight + 40); }
   function clearChips() { [].forEach.call(FEED.querySelectorAll(".sg-ch"), function (c) { c.remove(); }); }
-  function msg(text, who) { var d = document.createElement("div"); d.className = "sg-m " + (who === "u" ? "sg-u" : "sg-s"); d.textContent = text; FEED.appendChild(d); scroll(); return d; }
-  /* реплика проводника с паузой «печатает…» */
+
+  /* ---------- голос: синтезированный голос Сергия с сервера книги ---------- */
+  function speakable() { return typeof window.__sgSay === "function"; }
+  function speak(text, el) {
+    if (!speakable()) return; [].forEach.call(FEED.querySelectorAll(".sg-s.talk"), function (x) { x.classList.remove("talk"); });
+    el.classList.add("talk"); window.__sgSay(text.replace(/[•«»]/g, ""), el);
+  }
+  function msg(text, who) {
+    var d = document.createElement("div"); d.className = "sg-m " + (who === "u" ? "sg-u" : "sg-s"); d.textContent = text;
+    if (who !== "u" && speakable()) { var b = document.createElement("button"); b.type = "button"; b.className = "sg-pl"; b.textContent = "▶ послушать";
+      b.onclick = function () { speak(text, d); }; d.appendChild(b); d.setAttribute("data-say", text); if (VOICE_ON) setTimeout(function () { speak(text, d); }, 0); }
+    FEED.appendChild(d); scroll(); return d;
+  }
   function s(text, then) {
     busy = true; var t = document.createElement("div"); t.className = "sg-typ"; t.textContent = "•••"; FEED.appendChild(t); scroll();
     setTimeout(function () { t.remove(); msg(text, "s"); busy = false; if (then) then(); }, Math.min(1400, 450 + text.length * 9));
   }
   function chips(list) {
     clearChips(); var w = document.createElement("div"); w.className = "sg-ch";
-    list.forEach(function (c) { var b = document.createElement("button"); b.type = "button"; b.className = "sg-c" + (c[2] ? " pri" : ""); b.textContent = c[0];
+    list.forEach(function (c) { if (!c) return; var b = document.createElement("button"); b.type = "button"; b.className = "sg-c" + (c[2] ? " pri" : ""); b.textContent = c[0];
       b.onclick = function () { if (busy) return; clearChips(); msg(c[0], "u"); c[1](); }; w.appendChild(b); });
     FEED.appendChild(w); scroll();
   }
-  function card(k) { var p = PR[k], d = document.createElement("div"); d.className = "sg-card"; d.innerHTML = "<b>" + esc(p.t) + "</b><small>" + esc(p.w) + "</small>"; FEED.appendChild(d); scroll(); }
-  function rec(e) { if (D.consent !== true) return; e.t = Date.now(); D.diary.push(e); if (D.diary.length > 300) D.diary = D.diary.slice(-300); sv(); }
-  function lastDone() { for (var i = D.diary.length - 1; i >= 0; i--) if (D.diary[i].practice) return D.diary[i]; return null; }
+  function card(k) { var p = PR[k], d = document.createElement("div"); d.className = "sg-card";
+    d.innerHTML = "<b>" + esc(p.t) + "</b><small>" + esc(p.w) + "</small>" + (p.hold ? "<i>" + esc(L.holdNote) + "</i>" : ""); FEED.appendChild(d); scroll(); }
+
+  /* ---------- тор вокруг фото: дышит, оживает, когда Сергий говорит ---------- */
+  function torus() {
+    var x = CV.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1), W = 150 * dpr; CV.width = CV.height = W;
+    function frame(now) {
+      requestAnimationFrame(frame); if (!EL || EL.style.display === "none") return;
+      var talking = typeof window.__sgSpeaking === "function" && window.__sgSpeaking();
+      var br = (Math.sin(now / 1600) + 1) / 2, act = talking ? .6 + .4 * Math.abs(Math.sin(now / 170)) : 0;
+      x.clearRect(0, 0, W, W); x.save(); x.translate(W / 2, W / 2); x.rotate(now / 9000);
+      var R = W * (.2 + .03 * br + .02 * act), n = 12;
+      for (var k = 0; k < n; k++) { var a = k * Math.PI * 2 / n; x.strokeStyle = "rgba(86,112,74," + (.16 + .14 * br + .3 * act) + ")"; x.lineWidth = 1.3 * dpr;
+        x.beginPath(); x.arc(Math.cos(a) * R, Math.sin(a) * R, R * (1.02 + .04 * act), 0, 7); x.stroke(); }
+      x.rotate(-now / 4500); x.strokeStyle = "rgba(150,186,110," + (.3 + .4 * act) + ")"; x.lineWidth = 2 * dpr;
+      x.beginPath(); x.arc(0, 0, W * (.46 - .02 * br), 0, 7); x.stroke(); x.restore();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- микрофон: голосовой набор для человека ---------- */
+  var SRC = window.SpeechRecognition || window.webkitSpeechRecognition, recog = null;
+  function mic(btn) {
+    if (recog) { recog.stop(); return; }
+    try { if (typeof window.__sgStop === "function") window.__sgStop(); } catch (e) {}
+    recog = new SRC(); recog.lang = "ru-RU"; recog.interimResults = true; recog.continuous = false; var fin = "";
+    recog.onresult = function (e) { var t = ""; for (var i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript; else t += e.results[i][0].transcript; } IN.value = (fin + " " + t).trim(); };
+    recog.onend = function () { btn.classList.remove("on"); recog = null; var v = IN.value.trim(); if (v && !busy) { IN.value = ""; free(v); } };
+    recog.onerror = function () { btn.classList.remove("on"); };
+    btn.classList.add("on"); try { recog.start(); } catch (e) { btn.classList.remove("on"); recog = null; }
+  }
 
   /* ---------- сценарий ---------- */
-  var MOODS = function () { return [
-    ["Хорошее", function () { CUR.mood = "хорошее"; good(); }],
-    ["Немного устал(а)", function () { CUR.mood = "усталость"; tired(); }],
-    ["Есть тревога", function () { CUR.mood = "тревога"; anxiety(); }],
-    ["Не могу определить", function () { CUR.mood = "не определено"; unsure(); }],
-    ["Хочу что-то изменить", function () { CUR.mood = "хочу изменений"; change(); }],
-    ["Выбрать практику самому", function () { list(); }]
-  ]; };
+  function MOODS() { return [
+    ["Хорошее", function () { CUR.mood = "хорошее"; good(); }], ["Немного устал(а)", function () { CUR.mood = "усталость"; tired(); }],
+    ["Есть тревога", function () { CUR.mood = "тревога"; anxiety(); }], ["Не могу определить", function () { CUR.mood = "не определено"; unsure(); }],
+    ["Хочу что-то изменить", function () { CUR.mood = "хочу изменений"; change(); }], ["Выбрать практику самому", list]
+  ]; }
   function askMood(text) { s(text || say("ask_mood"), function () { chips(MOODS()); }); }
-  function good() { s(say("good"), function () { chips([
-    ["Поддержать состояние", function () { offer("keep"); }], ["Узнать новое", function () { offer("learn"); }],
+  function good() { s(say("good"), function () { chips([["Поддержать состояние", function () { offer("keep"); }], ["Узнать новое", function () { offer("learn"); }],
     ["Просто осмотреться", function () { s("Тогда открою книгу — содержание всегда под рукой, а я рядом.", function () { toBook(1); }); }]]); }); }
-  function tired() { s(say("tired"), function () { chips([
-    ["Восстановить энергию", function () { offer("energy"); }], ["Расслабиться", function () { offer("relax"); }],
+  function tired() { s(say("tired"), function () { chips([["Восстановить энергию", function () { offer("energy"); }], ["Расслабиться", function () { offer("relax"); }],
     ["Освободить голову", function () { offer("head"); }], ["Пока просто пообщаться", talk]]); }); }
-  function anxiety() { s(say("anxiety"), function () { chips([
-    ["Замедлиться и успокоиться", function () { offer("calm"); }], ["Отвлечься", function () { offer("distract"); }],
-    ["Просто поговорить", talk]]); }); }
-  function unsure() { s(say("unsure"), function () { chips([
-    ["Пару минут подышать", function () { offer("unsure"); }], ["Пройти тест дыхания", function () { offer("learn", "test"); }],
-    ["Поговорить", talk]]); }); }
-  function change() { s(say("change"), function () { chips([
-    ["Больше энергии", function () { offer("energy"); }], ["Больше спокойствия", function () { offer("calm"); }],
+  function anxiety() { s(say("anxiety"), function () { chips([["Замедлиться и успокоиться", function () { offer("calm"); }], ["Отвлечься", function () { offer("distract"); }], ["Просто поговорить", talk]]); }); }
+  function unsure() { s(say("unsure"), function () { chips([["Пару минут подышать", function () { offer("unsure"); }], ["Пройти тест дыхания", function () { offer("learn", "test"); }], ["Поговорить", talk]]); }); }
+  function change() { s(say("change"), function () { chips([["Больше энергии", function () { offer("energy"); }], ["Больше спокойствия", function () { offer("calm"); }],
     ["Лучше спать", function () { offer("sleep"); }], ["Собраться с мыслями", function () { offer("focus"); }]]); }); }
-  function list() { s("Выберите, что хочется сделать:", function () {
-    chips(["coh", "harm", "box", "exh", "sleep", "strel", "but", "wim", "test"].map(function (k) { return [PR[k].t, function () { CUR.need = "выбор сам"; offerKey(k); }]; })); }); }
-  function offer(need, force) { CUR.need = need; var arr = PICK[need]; offerKey(force || arr[0], arr); }
-  function offerKey(k, arr) {
-    var p = PR[k]; s(say("offer", { p: p.t, w: "" }).replace(/\s+\?/, "?").replace("  ", " "), function () { card(k); chips([
+  function list() { s("Выберите, что хочется сделать:", function () { chips(L.list.map(function (k) { return [PR[k].t, function () { CUR.need = "выбор сам"; offerKey(k); }]; })); }); }
+  /* подбор: таблица библиотеки + личная история (что помогло раньше в похожем состоянии) */
+  function offer(need, force) {
+    CUR.need = need; var arr = L.pick(need).slice(), known = DI.helped(CUR.mood);
+    if (!force && known && PR[known]) { arr = [known].concat(arr.filter(function (k) { return k !== known; })); return offerKey(known, arr, true); }
+    offerKey(force || arr[0], arr);
+  }
+  function offerKey(k, arr, known) {
+    var p = PR[k]; s(say(known ? "offer_known" : "offer", { p: p.t }), function () { card(k); chips([
       ["Давайте", function () { start(k); }, 1],
-      arr && arr[1] && arr[1] !== k ? ["Другой вариант", function () { offerKey(arr[1]); }] : ["Выбрать из списка", list],
-      ["Не сейчас", function () { rec({ mood: CUR.mood, need: CUR.need, practice: "", declined: p.t }); s(say("decline"), menu); }]]); });
+      arr && arr[1] && arr[1] !== k ? ["Другой вариант", function () { offerKey(arr[1], arr.slice(1)); }] : ["Выбрать из списка", list],
+      ["Не сейчас", function () { DI.rec({ mood: CUR.mood, need: CUR.need, declined: p.t }); s(say("decline"), menu); }]]); });
   }
   function start(k) {
-    var p = PR[k]; D.pending = { k: k, t: Date.now(), mood: CUR.mood, need: CUR.need }; sv();
-    if (D.consent !== true) D.pendingMem = D.pending;
-    s("Хорошо. Открываю «" + p.t + "». Когда закончите — нажмите на мой кружок внизу слева, и расскажете, как прошло.", function () {
-      setTimeout(function () { hide(); run(p.go); }, 900); });
+    var p = PR[k]; D.pending = { k: k, t: Date.now(), mood: CUR.mood, need: CUR.need }; DI.save(); if (D.consent !== true) D.pendingMem = D.pending;
+    s("Хорошо. Открываю «" + p.t + "». Когда закончите — нажмите на мой кружок внизу слева, и расскажете, как прошло.", function () { setTimeout(function () { hide(); run(p.go); }, 900); });
   }
   function run(g) {
     try {
+      if (typeof window.__sgStop === "function") window.__sgStop();
       if (g[0] === "ws2") { try { localStorage.setItem("azb.ws2.guide", "true"); } catch (e) {} if (window.WS2) { window.WS2.open(); if (window.WS2.pre) window.WS2.pre(g[1]); } }
-      else if (g[0] === "book") { if (window.__bk2) window.__bk2.open(1); setTimeout(function () { if (window.__bkAct) window.__bkAct(g[1]); }, 700); }
-      else if (g[0] === "act") { if (window.__bk2) window.__bk2.open(1); setTimeout(function () { if (window.__bkAct) window.__bkAct(g[1]); }, 700); }
+      else { if (window.__bk2) window.__bk2.open(1); setTimeout(function () { if (window.__bkAct) window.__bkAct(g[1]); }, 700); }
     } catch (e) {}
   }
   function feedback(pd) {
@@ -5796,51 +5860,44 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     s(say("feedback", { p: p.t }), function () { chips([
       ["Стало спокойнее", function () { after(pd, "стало спокойнее"); }], ["Появилась энергия", function () { after(pd, "появилась энергия"); }],
       ["Без особых изменений", function () { after(pd, "без изменений"); }], ["Не получилось сделать", function () { after(pd, "не получилось", true); }],
-      ["Напишу своими словами", function () { s("Напишите в поле внизу — я запишу.", function () { WAIT = function (t) { after(pd, "свой ответ", false, t); }; IN.focus(); }); }]]); });
+      ["Напишу своими словами", function () { s("Напишите или скажите в микрофон — я запишу.", function () { WAIT = function (t) { after(pd, "свой ответ", false, t); }; IN.focus(); }); }]]); });
   }
-  var WAIT = null;
   function after(pd, how, notDone, note) {
-    rec({ mood: pd.mood, need: pd.need, practice: (PR[pd.k] || {}).t || "", done: !notDone, after: how, note: note || "" });
-    D.pending = null; D.pendingMem = null; sv();
-    var extra = notDone ? " Ничего страшного — можно попробовать в другой раз или выбрать что-то полегче." : "";
-    s(say(D.consent === true ? "thanks" : "thanks_nosave") + extra, menu);
+    DI.rec({ mood: pd.mood, need: pd.need, pk: pd.k, practice: (PR[pd.k] || {}).t || "", done: !notDone, after: how, note: note || "" });
+    D.pending = null; D.pendingMem = null; DI.save();
+    s(say(D.consent === true ? "thanks" : "thanks_nosave") + (notDone ? " Ничего страшного — можно попробовать в другой раз или выбрать что-то полегче." : ""), menu);
   }
-  function menu() { s(say("next"), function () { chips([
-    ["Ещё практика", function () { askMood("Как вы сейчас?"); }], ["Содержание книги", function () { toBook(1); }],
+  function menu() { s(say("next"), function () { chips([["Ещё практика", function () { askMood("Как вы сейчас?"); }], ["Содержание книги", function () { toBook(1); }],
     ["Поговорить", talk], ["Мой дневник", diary]]); }); }
-  function talk() { s("С удовольствием. Напишите, что у вас на душе или что хотите узнать.", function () {
-    WAIT = function (t) { ask(t); }; IN.focus(); chips([["Вернуться к выбору", function () { askMood(); }]]); }); }
+  function talk() { s("С удовольствием. Напишите или скажите в микрофон, что у вас на душе или что хотите узнать.", function () {
+    WAIT = function (t) { ask(t); }; IN.focus(); chips([["Вернуться к выбору", function () { WAIT = null; askMood(); }]]); }); }
   function toChat(t) {
     hide(); try { if (window.__bkAct) window.__bkAct("chat"); } catch (e) {}
     if (t) setTimeout(function () { var m = document.getElementById("obMsg"), b = document.getElementById("obSend"); if (m && b) { m.value = t; m.dispatchEvent(new Event("input", { bubbles: true })); b.click(); } }, 1200);
   }
-  function toBook(pg) { hide(); try { if (window.__bk2) window.__bk2.open(pg); } catch (e) {} }
+  function toBook(pg) { hide(); try { if (typeof window.__sgStop === "function") window.__sgStop(); if (window.__bk2) window.__bk2.open(pg); } catch (e) {} }
 
-
-  /* ---------- ответ цифрового Сергия прямо в окне (мозг = тот же worker, что в чате книги) ---------- */
+  /* ---------- свободный разговор: мозг цифрового Сергия прямо в окне ---------- */
   function ask(t) {
     if (typeof window.__sgAsk !== "function") return toChat(t);
     busy = true; var ty = document.createElement("div"); ty.className = "sg-typ"; ty.textContent = "•••"; FEED.appendChild(ty); scroll();
     window.__sgAsk(t).then(function (res) {
-      ty.remove(); busy = false;
-      var a = res && res.answer;
-      if (!a) { a = res && res.limit ? "На сегодня развёрнутые ответы закончились. Завтра они снова будут доступны, а пока я рядом: можно выбрать практику." : "Простите, связь с моей базой знаний сейчас недоступна. Давайте пока подберём практику."; }
-      msg(a, "s"); rec({ mood: CUR.mood, note: "", asked: t.slice(0, 120) });
-      var pr = (res && res.practices) || [], ch = pr.slice(0, 3).map(function (p) { return ["▶ " + p.name, function () {
+      ty.remove(); busy = false; var a = res && res.answer;
+      if (!a) a = res && res.limit ? "На сегодня развёрнутые ответы закончились. Завтра они снова будут доступны, а пока я рядом: можно выбрать практику." : "Простите, связь с моей базой знаний сейчас недоступна. Давайте пока подберём практику.";
+      msg(a, "s"); DI.rec({ mood: CUR.mood, asked: t.slice(0, 120) });
+      var ch = ((res && res.practices) || []).slice(0, 3).map(function (p) { return ["▶ " + p.name, function () {
         var B = window.__azbBridge; hide(); try { if (B && B.startPractice) B.startPractice(Object.assign({ dur: [1, 3, 10] }, p)); } catch (e) {} }]; });
-      ch.push(["Спросить ещё", function () { s("Слушаю вас.", function () { IN.focus(); }); }]);
-      ch.push(["Подобрать практику", function () { askMood("Как вы себя ощущаете сейчас?"); }]);
+      ch.push(["Спросить ещё", function () { s("Слушаю вас.", function () { IN.focus(); }); }]); ch.push(["Подобрать практику", function () { askMood("Как вы себя ощущаете сейчас?"); }]);
       chips(ch);
     }).catch(function () { ty.remove(); busy = false; s("Простите, ответ не дошёл. Попробуйте ещё раз чуть позже.", menu); });
   }
-  /* ---------- свободный текст ---------- */
   function free(t) {
     msg(t, "u"); clearChips();
-    if (CRISIS.test(t)) { rec({ mood: "нужна поддержка", note: "" });
-      return s("Мне очень важно, что вы об этом сказали. Сейчас лучше всего поговорить с живым человеком. Если есть опасность — позвоните в экстренную службу 112 или на телефон доверия вашей страны. Можно также написать близкому человеку прямо сейчас.\n\nЯ рядом и могу просто побыть с вами в разговоре.", function () { chips([["Поговорить", talk], ["Записаться к Сергию", function () { toBook(1); }]]); }); }
-    if (MED.test(t)) return s("Это похоже на состояние, при котором дыхательные практики делать не стоит. Остановитесь, сядьте и дышите спокойно. Если симптомы сильные или не проходят — вызовите скорую помощь (112).", menu);
+    if (L.safety.crisis.test(t)) { DI.rec({ mood: "нужна поддержка" }); WAIT = null;
+      return s(say("crisis", { help: L.help[D.region] || L.help.eu }), function () { chips([["Поговорить", talk], ["Записаться к Сергию", function () { toBook(1); }]]); }); }
+    if (L.safety.medical.test(t)) return s(say("medical"), menu);
     if (WAIT) { var w = WAIT; WAIT = null; return w(t); }
-    for (var i = 0; i < INT.length; i++) if (INT[i][0].test(t)) { var a = INT[i][1].split(":");
+    var it = L.intent(t); if (it) { var a = it.split(":"); DI.crumb(a[1]);
       if (a[0] === "p") { CUR.need = "по запросу"; return offerKey(a[1]); }
       if (a[0] === "n") return offer(a[1]);
       if (a[0] === "m") { CUR.mood = { anxiety: "тревога", tired: "усталость", good: "хорошее" }[a[1]]; return ({ anxiety: anxiety, tired: tired, good: good })[a[1]](); }
@@ -5851,67 +5908,74 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     ask(t);
   }
 
-  /* ---------- дневник ---------- */
+  /* ---------- дневник (просмотр/удаление) ---------- */
   function fmt(t) { var d = new Date(t); return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + ", " + d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); }
   function diary() {
     var w = document.createElement("div"); w.className = "sg-dr";
     function draw() {
       var rows = D.diary.slice().reverse().map(function (e, i) { var j = D.diary.length - 1 - i;
-        return '<div class="sg-e"><button data-del="' + j + '">удалить</button><i>' + fmt(e.t) + "</i><br>" +
-          (e.mood ? "Настроение: " + esc(e.mood) + "<br>" : "") + (e.practice ? "Практика: " + esc(e.practice) + (e.done === false ? " (не получилось)" : "") + "<br>" : "") +
-          (e.declined ? "Отложено: " + esc(e.declined) + "<br>" : "") + (e.after ? "После: " + esc(e.after) + "<br>" : "") + (e.note ? "«" + esc(e.note) + "»" : "") + "</div>"; }).join("");
-      w.innerHTML = '<div class="sg-top"><div class="sg-nm"><b>Мой дневник</b><small>Хранится только на этом устройстве</small></div><button class="sg-ib" data-x>Закрыть</button></div>' +
-        '<div class="sg-feed">' + (D.consent === true ? (rows || '<div class="sg-e">Пока записей нет. После практики я спрошу, как всё прошло, и запишу сюда.</div>') :
+        return '<div class="sg-e"><button data-del="' + j + '">удалить</button><i>' + fmt(e.t) + "</i><br>" + (e.mood ? "Настроение: " + esc(e.mood) + "<br>" : "") +
+          (e.practice ? "Практика: " + esc(e.practice) + (e.done === false ? " (не получилось)" : "") + "<br>" : "") + (e.declined ? "Отложено: " + esc(e.declined) + "<br>" : "") +
+          (e.asked ? "Вопрос: «" + esc(e.asked) + "»<br>" : "") + (e.after ? "После: " + esc(e.after) + "<br>" : "") + (e.note ? "«" + esc(e.note) + "»" : "") + "</div>"; }).join("");
+      var tp = DI.topics(), head = (D.name ? "Имя: " + esc(D.name) + "<br>" : "") + (tp.length ? "Частые темы: " + esc(tp.join(", ")) : "");
+      w.innerHTML = '<div class="sg-top"><div><b>Мой дневник</b><small>Хранится только на этом устройстве</small></div><button class="sg-ib" data-x>Закрыть</button></div>' +
+        '<div class="sg-feed">' + (D.consent === true ? (head ? '<div class="sg-e">' + head + "</div>" : "") + (rows || '<div class="sg-e">Пока записей нет. После практики я спрошу, как всё прошло, и запишу сюда.</div>') :
           '<div class="sg-e">Запись выключена — я ничего не сохраняю.</div>') + "</div>" +
         '<div class="sg-bar"><button data-tg>' + (D.consent === true ? "Выключить запись" : "Включить запись") + "</button>" + (D.diary.length ? "<button data-all>Удалить всё</button>" : "") + "</div>";
     }
     w.onclick = function (e) { var t = e.target;
       if (t.hasAttribute("data-x")) { w.remove(); return; }
-      if (t.hasAttribute("data-del")) { D.diary.splice(+t.getAttribute("data-del"), 1); sv(); draw(); return; }
-      if (t.hasAttribute("data-all")) { if (confirm("Удалить все записи дневника? Это нельзя отменить.")) { D.diary = []; sv(); draw(); } return; }
-      if (t.hasAttribute("data-tg")) { D.consent = D.consent === true ? false : true; if (!D.consent) D.diary = []; sv(); draw(); } };
+      if (t.hasAttribute("data-del")) { D.diary.splice(+t.getAttribute("data-del"), 1); DI.save(); draw(); return; }
+      if (t.hasAttribute("data-all")) { if (confirm("Удалить все записи дневника и имя? Это нельзя отменить.")) { D.diary = []; D.crumbs = {}; D.name = ""; DI.save(); draw(); } return; }
+      if (t.hasAttribute("data-tg")) { D.consent = D.consent === true ? false : true; if (!D.consent) { D.diary = []; D.crumbs = {}; D.name = ""; } DI.save(); draw(); } };
     draw(); EL.appendChild(w);
   }
 
   /* ---------- вход ---------- */
-  var INTRO = "Здравствуйте! Меня зовут Сергий Логос. Я ваш цифровой проводник в интерактивном пространстве «Азбука здорового дыхания».\n\nЗдесь собраны дыхательные практики, инструменты саморегуляции, материалы для работы с эмоциональным состоянием и многое другое.";
-  var INTRO2 = "Вы можете общаться со мной свободно: задавать вопросы, рассказывать о своём самочувствии, выбирать практики или просить меня подобрать подходящий вариант.\n\nВыбор всегда остаётся за вами. Можете начать прямо здесь или перейти в содержание книги — я буду рядом в любом разделе.";
-  function consent(then) { s("Чтобы я лучше узнавал вас, могу вести небольшой дневник: настроение, выбранные практики и ваши впечатления. Он хранится только на этом устройстве, его можно посмотреть и удалить в любой момент. Вести дневник?", function () {
-    chips([["Да, ведите", function () { D.consent = true; sv(); then(); }, 1], ["Нет, без записей", function () { D.consent = false; D.diary = []; sv(); then(); }]]); }); }
+  function consent(then) { s(say("consent"), function () {
+    chips([["Да, ведите", function () { D.consent = true; DI.save(); askName(then); }, 1], ["Нет, без записей", function () { D.consent = false; D.diary = []; DI.save(); then(); }]]); }); }
+  function askName(then) { s(say("ask_name"), function () {
+    WAIT = function (t) { D.name = (t.replace(/[^А-Яа-яЁёA-Za-z\- ]/g, "").trim().split(" ")[0] || "").slice(0, 20); DI.save(); s(D.name ? "Очень приятно, " + D.name + "!" : "Хорошо.", then); };
+    chips([["Пропустить", function () { WAIT = null; then(); }]]); IN.focus(); }); }
   function begin() {
-    var pd = D.pending || D.pendingMem;
+    DI.sweep(); var pd = D.pending || D.pendingMem;
     if (pd && Date.now() - pd.t < 6 * 3600e3) return feedback(pd);
-    if (FIRST) { s(INTRO, function () { s(INTRO2, function () { consent(function () { askMood("С чего начнём? Как ваше настроение сегодня?"); }); }); }); return; }
-    var L = lastDone(), hi = say("hello_back");
-    if (L && Date.now() - L.t < 14 * 864e5) { s(hi.split("!")[0] + "!", function () { askMood(say("after_prev", { p: L.practice })); }); }
-    else askMood(hi);
+    if (FIRST) { s(PH.intro[0], function () { s(PH.intro[1], function () { consent(function () { askMood("С чего начнём? Как ваше настроение сегодня?"); }); }); }); return; }
+    var Lp = DI.lastDone();
+    s(say("hello_back"), function () { askMood(Lp && Date.now() - Lp.t < 14 * 864e5 ? say("after_prev", { p: Lp.practice }) : null); });
   }
+  var MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
   function build() {
     if (!document.getElementById("sgcss")) { var st = document.createElement("style"); st.id = "sgcss"; st.textContent = CSS; document.head.appendChild(st); }
     EL = document.createElement("div"); EL.id = "sg";
-    EL.innerHTML = '<div class="sg-top"><div class="sg-av"></div><div class="sg-nm"><b>Сергий Логос</b><small>цифровой проводник</small></div><button class="sg-ib" data-d>Дневник</button></div>' +
+    EL.innerHTML = '<div class="sg-hero"><canvas></canvas><div class="sg-av"></div><div class="sg-nm"><b>Сергий Логос</b><small>цифровой проводник</small></div>' +
+      '<div class="sg-tools">' + (speakable() ? '<button class="sg-ib" data-v aria-pressed="' + VOICE_ON + '">🔊 Голос</button>' : "") + '<button class="sg-ib" data-d>Дневник</button></div></div>' +
       '<div class="sg-feed"></div><div class="sg-bar"><button data-toc>Содержание книги</button><button data-book>Открыть книгу</button></div>' +
-      '<form class="sg-in"><input type="text" placeholder="Напишите Сергию…" enterkeyhint="send" autocomplete="off"><button type="submit" aria-label="Отправить">➤</button></form>';
-    document.body.appendChild(EL); FEED = EL.querySelector(".sg-feed"); IN = EL.querySelector("input");
+      '<form class="sg-in">' + (SRC ? '<button type="button" class="sg-mic" aria-label="Сказать голосом">' + MIC + "</button>" : "") +
+      '<input type="text" placeholder="Напишите или скажите…" enterkeyhint="send" autocomplete="off"><button type="submit" class="sg-send" aria-label="Отправить">➤</button></form>';
+    document.body.appendChild(EL); FEED = EL.querySelector(".sg-feed"); IN = EL.querySelector("input"); CV = EL.querySelector("canvas");
     var ph = photo(); if (ph) EL.querySelector(".sg-av").style.backgroundImage = 'url("' + ph + '")';
     EL.querySelector("form").onsubmit = function (e) { e.preventDefault(); var t = IN.value.trim(); if (!t || busy) return; IN.value = ""; free(t); };
+    var mb = EL.querySelector(".sg-mic"); if (mb) mb.onclick = function () { mic(mb); };
+    var vb = EL.querySelector("[data-v]"); if (vb) vb.onclick = function () { VOICE_ON = !VOICE_ON; D.voice = VOICE_ON; DI.save(); vb.setAttribute("aria-pressed", VOICE_ON);
+      if (VOICE_ON) { var last = [].slice.call(FEED.querySelectorAll(".sg-s[data-say]")).pop(); if (last) speak(last.getAttribute("data-say"), last); } else if (window.__sgStop) window.__sgStop(); };
     EL.querySelector("[data-d]").onclick = diary;
     EL.querySelector("[data-toc]").onclick = function () { toBook(1); };
     EL.querySelector("[data-book]").onclick = function () { toBook(0); };
+    torus();
   }
   function fab() {
     var f = document.getElementById("sgFab"); if (f) return f;
     f = document.createElement("button"); f.id = "sgFab"; f.type = "button"; f.setAttribute("aria-label", "Цифровой проводник Сергий Логос");
-    var ph = photo(); if (ph) f.style.backgroundImage = 'url("' + ph + '")';
-    f.onclick = show; document.body.appendChild(f); return f;
+    var ph = photo(); if (ph) f.style.backgroundImage = 'url("' + ph + '")'; f.onclick = show; document.body.appendChild(f); return f;
   }
   function show() {
     try { if (window.WS2) window.WS2.close(); } catch (e) {} [].forEach.call(document.querySelectorAll(".ws2-gd"), function (g) { g.remove(); });
-    if (!EL) build(); EL.style.display = "flex"; fab().style.display = "none";
-    FEED.innerHTML = ""; D.visits++; FIRST = !D.met; if (!D.met) D.met = Date.now(); D.last = Date.now(); sv(); begin();
+    if (!EL) build(); EL.style.display = "flex"; EL.classList.remove("compact"); fab().style.display = "none";
+    FEED.innerHTML = ""; D.visits++; FIRST = !D.met; if (!D.met) D.met = Date.now(); D.last = Date.now(); DI.save(); begin();
   }
   function hide() { if (EL) EL.style.display = "none"; fab().style.display = "block"; }
-  window.SG = { open: show, close: hide, reset: function () { localStorage.removeItem(K); location.reload(); } };
+  window.SG = { open: show, close: hide, reset: function () { DI.reset(); location.reload(); } };
   function boot() { setTimeout(show, 300); }
   if (document.readyState === "complete") boot(); else window.addEventListener("load", boot);
 })();
