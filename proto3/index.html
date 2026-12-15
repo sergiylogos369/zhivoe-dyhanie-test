@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.25";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.26";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6043,7 +6043,7 @@ window.SG_DIARY = (function () {
     D.pending = null; D.pendingMem = null; DI.save();
     s(say(D.consent === true ? "thanks" : "thanks_nosave") + (notDone ? " Ничего страшного — можно попробовать в другой раз или выбрать что-то полегче." : ""), menu);
   }
-  function menu() { s(say("next"), function () { chips([["Ещё практика", function () { askMood("Как вы сейчас?"); }], ["Содержание книги", function () { toBook(1); }],
+  function menu() { s(say("next"), function () { chips([["Ещё практика", function () { askMood("Как вы сейчас?"); }], ["Содержание", function () { toBook(1); }],
     ["Поговорить", talk], ["Мой дневник", diary]]); }); }
   function talk() { s("С удовольствием. Расскажите, что у вас на душе или что хотите узнать. Можно написать или сказать в микрофон.", function () {
     WAIT = function (t) { ask(t); }; IN.focus(); chips([["Вернуться к выбору", function () { WAIT = null; askMood(); }]]); }); }
@@ -6144,7 +6144,7 @@ window.SG_DIARY = (function () {
     EL = document.createElement("div"); EL.id = "sg";
     EL.innerHTML = '<div class="sg-hero"><div class="sg-orb"><canvas></canvas><div class="sg-av"></div></div><div class="sg-rn"><i></i>Я рядом</div>' +
       '<div class="sg-tools"><div class="sg-g">' + '<button class="sg-ib" data-d aria-label="Дневник"><b>📖</b><span>Дневник</span></button>' + (TEST ? '<button class="sg-ib" data-lib title="Выгрузить одобренные"><b>📤</b><span>Библиотека</span><i>0</i></button>' : "") + '</div><div class="sg-g">' + (fsOk() ? '<button class="sg-ib sg-fs" data-fs aria-pressed="false" aria-label="Во весь экран" title="Во весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Экран</span></button>' : "") + (speakable() ? '<button class="sg-ib" data-v aria-pressed="' + VOICE_ON + '" aria-label="Голос"><b>🔊</b><span>Голос</span></button>' : "") + '</div></div></div>' +
-      '<div class="sg-feed"></div><div class="sg-bar"><button data-toc>Содержание книги</button><button data-book>Открыть книгу</button></div>' +
+      '<div class="sg-feed"></div><div class="sg-bar"><button data-book>Вступление</button><button data-toc>Содержание</button></div>' +
       '<form class="sg-in">' + (SRC ? '<button type="button" class="sg-mic" aria-label="Сказать голосом">' + MIC + "</button>" : "") +
       '<input type="text" placeholder="Напишите или скажите…" enterkeyhint="send" autocomplete="off"><button type="submit" class="sg-send" aria-label="Отправить">➤</button>' + (SRC && speakable() ? '<button type="button" class="sg-conv" aria-pressed="false" aria-label="Разговор голосом" title="Разговор голосом">' + WAVE + '</button>' : '') + '</form>';
     document.body.appendChild(EL); FEED = EL.querySelector(".sg-feed"); IN = EL.querySelector("input"); CV = EL.querySelector("canvas");
