@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.24";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.25";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5970,11 +5970,18 @@ window.SG_DIARY = (function () {
   function inEcho() { return talking() || Q.length > 0 || Date.now() - SPOKE < 2500; }
   function convListen() {
     if (!CONV || CREC || EL.style.display === "none" || recog || Date.now() - CLAST < 1500) return;
-    var c = CREC = new SRC(), any = false; c.lang = "ru-RU"; c.interimResults = true; c.continuous = true;
-    function got(v) { IN.value = ""; v = (v || "").trim(); if (!v) return; if (inEcho() && isEcho(v)) return; any = true; stopTalk(); if (busy) { PENDV = v; return; } convHandle(v); }
-    c.onresult = function (e) { var t = ""; for (var i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) got(e.results[i][0].transcript); else t += e.results[i][0].transcript; }
-      t = t.trim(); if (t && inEcho() && !isEcho(t)) stopTalk(); IN.value = t; };
-    c.onend = function () { if (CREC === c) CREC = null; CLAST = Date.now(); IN.value = ""; if (!CONV) return; if (!any && ++SIL >= 3) { convSet(false); s("Я рядом. Когда захотите продолжить, нажмите кнопку разговора."); } };
+    var c = CREC = new SRC(), any = false, BUF = [], FT = 0; c.lang = "ru-RU"; c.interimResults = true; c.continuous = true;
+    function fixNames(v) { var ctx = /(практик|метод|дыхан|упражнен|по\s)/i.test(v); return v.replace(ctx ? /(?<![а-яёА-ЯЁ])(буты?л[кч]\S*|бутейк\S*|бутеко\S*|бутейко\S*)/gi : /(?<![а-яёА-ЯЁ])(бутейк\S*|бутеко\S*|бутейко\S*)/gi, "Бутейко").replace(/(?<![а-яёА-ЯЁ])вим\s*хо\S*/gi, "Вим Хоф"); }
+    function got(v) { IN.value = ""; v = fixNames((v || "").trim()); if (!v) return; if (inEcho() && isEcho(v)) return; any = true; stopTalk(); if (busy) { PENDV = v; return; } convHandle(v); }
+    function flush() { clearTimeout(FT); FT = 0; var v = BUF.join(" ").replace(/\s+/g, " ").trim(); BUF = []; if (v) got(v); }
+    function addFinal(seg) { seg = (seg || "").trim(); if (!seg) return; var l = BUF.length ? BUF[BUF.length - 1] : "", a = norm(seg), b = norm(l);
+      if (l && a.indexOf(b) === 0) BUF[BUF.length - 1] = seg; else if (l && b.indexOf(a) >= 0) return; else BUF.push(seg); }
+    c.onresult = function (e) { var t = ""; for (var i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) addFinal(e.results[i][0].transcript); else t += e.results[i][0].transcript; }
+      t = t.trim(); var live = (BUF.join(" ") + " " + t).trim();
+      if (live && inEcho() && !isEcho(live)) stopTalk();
+      if (inEcho() && BUF.length && isEcho(BUF.join(" ")) && !t) { BUF = []; IN.value = ""; return; }
+      IN.value = live; clearTimeout(FT); if (live) FT = setTimeout(flush, 2500); };
+    c.onend = function () { flush(); if (CREC === c) CREC = null; CLAST = Date.now(); IN.value = ""; if (!CONV) return; if (!any && ++SIL >= 3) { convSet(false); s("Я рядом. Когда захотите продолжить, нажмите кнопку разговора."); } };
     c.onerror = function (e) { if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) { convSet(false); s("Микрофон недоступен. Разрешите доступ к микрофону в браузере и попробуйте снова."); } };
     try { c.start(); } catch (e) { CREC = null; CLAST = Date.now(); }
   }
