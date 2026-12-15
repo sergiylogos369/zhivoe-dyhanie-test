@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.33";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.34";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5765,7 +5765,9 @@ window.SG_DIARY = (function () {
     return "";
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function scroll() { var m = FEED.lastElementChild; while (m && !m.classList.contains("sg-m")) m = m.previousElementSibling;
+  var NEEDBOT = false;
+  function scroll() { var tk = FEED.querySelector(".sg-s.talk"); if (tk) { NEEDBOT = true; var fr0 = FEED.getBoundingClientRect(), r0 = tk.getBoundingClientRect(); if (r0.top < fr0.top + 6 || r0.bottom > fr0.bottom - 6) FEED.scrollTop += r0.top - fr0.top - 8; return; }
+    var m = FEED.lastElementChild; while (m && !m.classList.contains("sg-m")) m = m.previousElementSibling;
     if (m && m.classList.contains("sg-s") && m.offsetHeight > FEED.clientHeight * .55) FEED.scrollTop += m.getBoundingClientRect().top - FEED.getBoundingClientRect().top - 8; else FEED.scrollTop = FEED.scrollHeight; }
   function compact() {}
   /* поле ввода поднимается над клавиатурой: проводник занимает только видимую часть экрана */
@@ -5987,7 +5989,7 @@ window.SG_DIARY = (function () {
     c.onerror = function (e) { if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) { convSet(false); s("Микрофон недоступен. Разрешите доступ к микрофону в браузере и попробуйте снова."); } };
     try { c.start(); } catch (e) { CREC = null; CLAST = Date.now(); }
   }
-  setInterval(function () { if (!EL) return; if (talking()) { SPOKE = Date.now(); if (CONV && CREC) { CREC._ab = true; try { CREC.abort(); } catch (e) {} } } var hh = document.getElementById("sgHint"); if (hh) { var ht = (talking() || Q.length) ? "Нажмите на фото, чтобы убрать звук" : "Нажмите на фото, чтобы закрыть диалог"; if (hh.textContent !== ht) hh.textContent = ht; } if (CONV) { var ph = talking() ? "Коснитесь круга, чтобы перебить" : "Говорите, я слушаю…"; if (IN.placeholder !== ph) IN.placeholder = ph; } if (PENDV && !busy) { var pv = PENDV; PENDV = ""; convHandle(pv); } pump(); convListen(); }, 400);
+  setInterval(function () { if (!EL) return; if (NEEDBOT && !talking() && !Q.length) { NEEDBOT = false; scroll(); } if (talking()) { SPOKE = Date.now(); if (CONV && CREC) { CREC._ab = true; try { CREC.abort(); } catch (e) {} } } var hh = document.getElementById("sgHint"); if (hh) { var ht = (talking() || Q.length) ? "Нажмите на фото, чтобы убрать звук" : "Нажмите на фото, чтобы закрыть диалог"; if (hh.textContent !== ht) hh.textContent = ht; } if (CONV) { var ph = talking() ? "Коснитесь круга, чтобы перебить" : "Говорите, я слушаю…"; if (IN.placeholder !== ph) IN.placeholder = ph; } if (PENDV && !busy) { var pv = PENDV; PENDV = ""; convHandle(pv); } pump(); convListen(); }, 400);
   function MOODS() { return [
     ["Хорошее", function () { CUR.mood = "хорошее"; good(); }], ["Немного устал(а)", function () { CUR.mood = "усталость"; tired(); }],
     ["Есть тревога", function () { CUR.mood = "тревога"; anxiety(); }], ["Не могу определить", function () { CUR.mood = "не определено"; unsure(); }],
@@ -6178,8 +6180,8 @@ window.SG_DIARY = (function () {
     if (!document.getElementById("sgcss")) { var st = document.createElement("style"); st.id = "sgcss"; st.textContent = CSS; document.head.appendChild(st); }
     EL = document.createElement("div"); EL.id = "sg";
     EL.innerHTML = '<div class="sg-hero"><div class="sg-orb"><canvas></canvas><div class="sg-av"></div></div><div class="sg-rn"><i></i><span id="sgHint">Нажмите на фото, чтобы закрыть диалог</span></div>' +
-      '<div class="sg-tools"><div class="sg-g">' + '<button class="sg-ib" data-d aria-label="Дневник"><b>📖</b><span>Дневник</span></button>' + (TEST ? '<button class="sg-ib" data-lib title="Выгрузить одобренные"><b>📤</b><span>Библиотека</span><i>0</i></button>' : "") + '</div><div class="sg-g">' + (fsOk() ? '<button class="sg-ib sg-fs" data-fs aria-pressed="false" aria-label="Во весь экран" title="Во весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Экран</span></button>' : "") + (speakable() ? '<button class="sg-ib" data-v aria-pressed="' + VOICE_ON + '" aria-label="Голос"><b>🔊</b><span>Голос</span></button>' : "") + '</div></div></div>' +
-      '<div class="sg-feed"></div><div class="sg-bar"><button data-toc>Содержание</button></div>' +
+      '<div class="sg-tools"><div class="sg-g">' + '<button class="sg-ib" data-d aria-label="Дневник"><b>📖</b><span>Дневник</span></button>' + (TEST ? '<button class="sg-ib" data-lib title="Выгрузить одобренные"><b>📤</b><span>Библиотека</span><i>0</i></button>' : "") + '</div><div class="sg-g">' + (fsOk() ? '<button class="sg-ib sg-fs" data-fs aria-pressed="false" aria-label="Во весь экран" title="Во весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Экран</span></button>' : "") + (speakable() ? '<button class="sg-ib" data-v aria-pressed="' + VOICE_ON + '" aria-label="Голос"><b>🔊</b><span>Голос</span></button>' : "") + '<button class="sg-ib" data-toc aria-label="Содержание книги"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M7 3h10v18l-5-4-5 4z"/><path d="M10 8h4"/></svg></b><span>Содержание</span></button>' + '</div></div></div>' +
+      '<div class="sg-feed"></div>' +
       '<form class="sg-in">' + (SRC ? '<button type="button" class="sg-mic" aria-label="Сказать голосом">' + MIC + "</button>" : "") +
       '<input type="text" placeholder="Напишите или скажите…" enterkeyhint="send" autocomplete="off"><button type="submit" class="sg-send" aria-label="Отправить">➤</button>' + (SRC && speakable() ? '<button type="button" class="sg-conv" aria-pressed="false" aria-label="Разговор голосом" title="Разговор голосом">' + WAVE + '</button>' : '') + '</form>';
     document.body.appendChild(EL); FEED = EL.querySelector(".sg-feed"); IN = EL.querySelector("input"); CV = EL.querySelector("canvas");
