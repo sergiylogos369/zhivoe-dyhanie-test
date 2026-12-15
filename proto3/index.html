@@ -2659,7 +2659,7 @@ let busy = false, lastSent = "", lastSentAt = 0;
 window.__sgSay = function (t, el) { return sayVoice(t, null, el); }; window.__sgStop = function () { stopVoice(); }; window.__sgTts = function (t) { var b = VCACHE.get(t); if (b) return Promise.resolve(b); return fetch(API + "/api/tts", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text:t, client:CLIENT})}).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { VCACHE.set(t, b); return b; }); }; window.__sgSpeaking = function () { return !!(VOICE.el && !VOICE.el.paused); };
 window.__sgPlay = async function (t, bubEl) { stopVoice(); const my = {}; VOICE.cur = my; let blob = null; for (let k = 0; k < 3 && !blob; k++) { try { blob = await window.__sgTts(t); } catch (e) { await new Promise(function (r) { setTimeout(r, 500); }); } if (VOICE.cur !== my) return false; } if (!blob) return false; const el = new Audio(); el.src = VOICE.url = URL.createObjectURL(blob); VOICE.el = el; return new Promise(function (res) { el.onended = function () { res(true); }; el.onerror = function () { res(false); }; el.onpause = function () { if (VOICE.cur !== my) return res(false); if (el.ended) return; setTimeout(function () { if (VOICE.cur === my && el.paused && !el.ended) el.play().catch(function () { res(false); }); }, 250); }; el.play().catch(function () { res(false); }); }); };
 
-window.__sgAsk = function (t) { hist.push({role:"user", content:t}); return brainAsk(t).then(function (r) { if (r && r.answer) hist.push({role:"assistant", content:r.answer}); return r; }); };
+window.__sgAsk = function (t) { if (window.__sgLast) { hist.push({role:"assistant", content:window.__sgLast}); window.__sgLast = ""; } hist.push({role:"user", content:t}); return brainAsk(t).then(function (r) { if (r && r.answer) hist.push({role:"assistant", content:r.answer}); return r; }); };
 // ===== правки 04.12 (вечер) =====
 // живые сцены: ветерок, «пружина» головки одуванчика, пылинки, лепестки и частицы у сферы, пламя
 let fLean = 0, fV = 0, fT = 0, hdx = 0, hdv = 0, hdT = 0;
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.23";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.24";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5948,14 +5948,16 @@ window.SG_DIARY = (function () {
   function norm(t) { return String(t).toLowerCase().replace(/ё/g, "е").replace(/[^а-яa-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim(); }
   function pickChip(t) {
     var cs = [].slice.call(FEED.querySelectorAll(".sg-ch .sg-c")); if (!cs.length) return null;
-    var tt = norm(t), best = null, bs = 0;
+    var tt = norm(t), nw = tt.split(" ").filter(Boolean).length;
+    var blk = nw > 5 || /(друго|ещё|еще|не то|не хочу|не надо|почему|зачем|как |что |расскаж|объясн)/.test(tt);
+    var best = null, bs = 0, tie = false;
     cs.forEach(function (c) { var l = norm(c.textContent), sc = 0;
-      if (tt === l || tt.indexOf(l) >= 0) sc = 100;
-      else { var tot = 0; l.split(" ").forEach(function (w) { if (w.length < 3) return; tot += w.length; if (tt.indexOf(w.slice(0, Math.min(5, w.length))) >= 0) sc += w.length; }); if (sc < tot * 0.4) sc = 0; }
-      if (!sc && /^(да|давай|давайте|хорошо|ведите|начн|поехали)/.test(tt) && /^(давайте|да)/.test(l)) sc = 50;
-      if (!sc && /^(нет|не сейчас|потом)/.test(tt) && /^(не сейчас|нет)/.test(l)) sc = 50;
-      if (sc > bs) { bs = sc; best = c; } });
-    return best;
+      if (tt === l || (l.length > 5 && tt.indexOf(l) >= 0)) sc = 100;
+      else if (!blk && l.indexOf(" ") > 0) { var tot = 0, hit = 0; l.split(" ").forEach(function (w) { if (w.length < 4) return; tot += w.length; if (tt.indexOf(w.slice(0, Math.min(5, w.length))) >= 0) hit += w.length; }); if (tot && hit >= tot * 0.6 && nw <= 4) sc = 60 * hit / tot; }
+      if (!sc && !blk && /^(да|давай|давайте|хорошо|ведите|начнём|начнем|поехали|ладно|согласен|согласна)( пожалуйста)?$/.test(tt) && /^(давайте|да)/.test(l)) sc = 50;
+      if (!sc && /^(нет|не сейчас|потом|позже)$/.test(tt) && /^(не сейчас|нет)/.test(l)) sc = 50;
+      if (sc > bs) { bs = sc; best = c; tie = false; } else if (sc && sc === bs) tie = true; });
+    return tie ? null : best;
   }
   function convSet(on) {
     CONV = on; if (CB) { CB.classList.toggle("on", on); CB.setAttribute("aria-pressed", on); }
@@ -6060,6 +6062,7 @@ window.SG_DIARY = (function () {
     b.onclick = function () { libAdd(q, a); b.textContent = "✓ в библиотеке"; b.disabled = true; if (speakable() && !d.classList.contains("talk")) speak(a, d); }; d.appendChild(b); }
   function ask(t) {
     if (typeof window.__sgAsk !== "function") return toChat(t);
+    try { var lb = FEED.querySelectorAll(".sg-s[data-say]"); window.__sgLast = lb.length ? (lb[lb.length - 1].getAttribute("data-say") || "").slice(0, 300) : ""; } catch (e) { window.__sgLast = ""; }
     busy = true; var ty = document.createElement("div"); ty.className = "sg-typ"; ty.textContent = "•••"; FEED.appendChild(ty); scroll();
     window.__sgAsk(t).then(function (res) {
       ty.remove(); busy = false; var a = res && res.answer;
