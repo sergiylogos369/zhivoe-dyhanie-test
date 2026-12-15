@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.31";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.32";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6068,6 +6068,16 @@ window.SG_DIARY = (function () {
   function approve(q, a, d) { if (!TEST || !d) return; var b = document.createElement("button"); b.type = "button"; b.className = "sg-pl sg-ok"; b.textContent = "👍 в библиотеку";
     if (libGet().some(function (x) { return x.a === a; })) { b.textContent = "✓ в библиотеке"; b.disabled = true; }
     b.onclick = function () { libAdd(q, a); b.textContent = "✓ в библиотеке"; b.disabled = true; if (speakable() && !d.classList.contains("talk")) speak(a, d); }; d.appendChild(b); }
+  /* краткий ответ + мягкий наводящий вопрос (15.12): ≤ ~430 знаков по границе предложения; вопрос в конце есть всегда */
+  var FOLLOW = ["Что вам сейчас ближе: узнать подробнее или попробовать практику?", "Хотите, расскажу подробнее или подберём практику?", "Как это отзывается у вас? Могу рассказать глубже или предложить практику."];
+  var FI = 0;
+  function shorten(a) {
+    a = String(a || "").replace(/\s+/g, " ").trim(); var ss = a.match(/[^.!?…]+[.!?…]+\s*/g) || [a], o = "", q = "";
+    ss.forEach(function (x) { if (/\?\s*$/.test(x)) q = x.trim(); });
+    for (var i = 0; i < ss.length; i++) { if (o && (o + ss[i]).length > 430) break; if (/\?\s*$/.test(ss[i]) && i === ss.length - 1) break; o += ss[i]; }
+    o = o.trim() || a.slice(0, 430);
+    return o + " " + (q && o.indexOf(q) < 0 && q.length < 170 ? q : (q ? "" : FOLLOW[FI++ % FOLLOW.length]));
+  }
   function ask(t) {
     if (typeof window.__sgAsk !== "function") return toChat(t);
     try { var lb = FEED.querySelectorAll(".sg-s[data-say]"); window.__sgLast = lb.length ? (lb[lb.length - 1].getAttribute("data-say") || "").slice(0, 300) : ""; } catch (e) { window.__sgLast = ""; }
@@ -6075,6 +6085,7 @@ window.SG_DIARY = (function () {
     window.__sgAsk(t).then(function (res) {
       ty.remove(); busy = false; var a = res && res.answer;
       if (!a) a = res && res.limit ? "На сегодня развёрнутые ответы закончились. Завтра они снова будут доступны, а пока я рядом: можно выбрать практику." : "Простите, связь с моей базой знаний сейчас недоступна. Давайте пока подберём практику.";
+      if (res && res.answer) a = shorten(a);
       var dm = msg(a, "s"); if (res && res.answer) approve(t, a, dm); DI.rec({ mood: CUR.mood, asked: t.slice(0, 120) });
       var ch = ((res && res.practices) || []).slice(0, 3).map(function (p) { return ["▶ " + p.name, function () {
         var B = window.__azbBridge; hide(); try { if (B && B.startPractice) B.startPractice(Object.assign({ dur: [1, 3, 10] }, p)); } catch (e) {} }]; });
