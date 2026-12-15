@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.21";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.22";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5751,7 +5751,7 @@ window.SG_DIARY = (function () {
     "#sg .sg-e{background:#fff;border-radius:14px;padding:10px 12px;border:1px solid rgba(86,112,74,.2);font-size:14px;line-height:1.45}#sg .sg-e i{color:#5d7455;font-style:normal;font-size:12.5px}" +
     "#sg .sg-e button{float:right;border:0;background:none;color:#9b5b4a;font:inherit;font-size:13px}" +
     "#sg .sg-k{opacity:.62;transition:opacity .25s,background .25s;border-radius:4px}#sg .sg-k.sg-now{opacity:1;background:rgba(196,154,62,.2);box-decoration-break:clone;-webkit-box-decoration-break:clone}" +
-    "#sgFab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147479000;width:56px;height:56px;border-radius:50%;border:3px solid #f2efe6;box-shadow:0 0 0 2px rgba(127,156,108,.55),0 4px 14px rgba(30,40,25,.3);background:#56704a center/cover no-repeat;display:none;animation:sgGlow 6s ease-in-out infinite}" +
+    "#sgFab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147479000;width:56px;height:56px;border-radius:50%;border:3px solid #f2efe6;box-shadow:0 0 0 2px rgba(127,156,108,.55),0 4px 14px rgba(30,40,25,.3);background:#56704a center/cover no-repeat;display:none;animation:sgFabP 2.4s ease-in-out infinite}#sgFab::after{content:\"Я рядом\";position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;font:300 11.5px/1 system-ui,sans-serif;color:#3f5636;letter-spacing:.3px;text-shadow:0 0 4px #f2efe6,0 0 4px #f2efe6}@keyframes sgFabP{0%,100%{box-shadow:0 0 0 2px rgba(127,156,108,.55),0 0 0 0 rgba(127,156,108,.5),0 4px 14px rgba(30,40,25,.3);transform:scale(1)}50%{box-shadow:0 0 0 2px rgba(127,156,108,.8),0 0 0 12px rgba(127,156,108,0),0 4px 14px rgba(30,40,25,.3);transform:scale(1.07)}}@media(prefers-reduced-motion:reduce){#sgFab{animation:none}}" +
     "@keyframes sgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}" +
     "@keyframes sgPulse{50%{box-shadow:0 0 0 8px rgba(180,85,63,.18)}}" +
     "@keyframes sgGlow{50%{box-shadow:0 0 0 6px rgba(127,156,108,.25),0 4px 14px rgba(30,40,25,.3)}}";
@@ -6035,7 +6035,8 @@ window.SG_DIARY = (function () {
     hide(); try { if (window.__bkAct) window.__bkAct("chat"); } catch (e) {}
     if (t) setTimeout(function () { var m = document.getElementById("obMsg"), b = document.getElementById("obSend"); if (m && b) { m.value = t; m.dispatchEvent(new Event("input", { bubbles: true })); b.click(); } }, 1200);
   }
-  function toBook(pg) { hide(); try { if (typeof window.__sgStop === "function") window.__sgStop(); if (window.__bk2) window.__bk2.open(pg); } catch (e) {} }
+  var UT = 0; document.addEventListener("pointerdown", function () { UT = Date.now(); }, true);
+  function toBook(pg) { if (Date.now() - UT > 1500 && talking()) { try { console.warn("sg: переход в книгу заблокирован (голос во время речи)"); } catch (e) {} return; } hide(); try { if (typeof window.__sgStop === "function") window.__sgStop(); if (window.__bk2) window.__bk2.open(pg); } catch (e) {} }
 
   /* ---------- свободный разговор: мозг цифрового Сергия прямо в окне ---------- */
   /* ---------- режим теста (только для Сергия): ?test=1 — кнопка «👍 в библиотеку» и выгрузка одобренных ---------- */
