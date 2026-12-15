@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.36";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.37";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -4551,7 +4551,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
      Каждый блок: фото в «микшере» (всполохи + шкала времени), утопленная кнопка, перелив света.
      Файл записи: ../chat/voice/<ключ>.mp3. Пока записи нет — демо 14 с. */
   var VOICE_DIR = "../chat/voice/", vA = null, vAn = null, vKey = "", vOn = false, vFail = {}, demoT0 = 0, DEMO_LEN = 14, vBuf = null;
-  try { var vPre = new Audio(VOICE_DIR + "intro_v2.mp3"); vPre.preload = "auto"; vPre.load(); } catch (e) {}   /* заранее грузим введение — старт без задержки */
+  try { var vPre = new Audio(VOICE_DIR + "intro_v3.mp3"); vPre.preload = "auto"; vPre.load(); } catch (e) {}   /* заранее грузим введение — старт без задержки */
   function imgSrc(sel) { var i = q(sel); return i ? i.getAttribute("src") : ""; }
   function photo() { return window.__BK3PH || imgSrc(".auth img") || imgSrc(".say img"); }
   function mic() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>'; }
@@ -4594,7 +4594,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
       if (AC.state === "suspended") AC.resume();
     } catch (e) {}
     if (vFail[key]) { demoT0 = performance.now(); vState(); return; }
-    vA = new Audio(VOICE_DIR + (key === "intro" ? "intro_v2" : key) + ".mp3"); vA.preload = "auto";
+    vA = new Audio(VOICE_DIR + (key === "intro" ? "intro_v3" : key) + ".mp3"); vA.preload = "auto";
     vA.onended = function () { if (vKey === key) { vOn = false; vState(); } };
     vA.onerror = function () { vFail[key] = true; if (vKey === key && vOn) demoT0 = performance.now(); vState(); };
     try { var s = AC.createMediaElementSource(vA); vAn = AC.createAnalyser(); vAn.fftSize = 256; vAn.smoothingTimeConstant = 0.75; s.connect(vAn); vAn.connect(AC.destination); } catch (e) { vAn = null; }
