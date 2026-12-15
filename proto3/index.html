@@ -4342,7 +4342,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.17";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.18";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5713,14 +5713,14 @@ window.SG_DIARY = (function () {
   var CSS =
     "#sg{position:fixed;inset:0;z-index:2147480000;background:radial-gradient(120% 60% at 50% 0%,#f4f1e8 0%,#ece6d4 55%,#e3dcc8 100%);display:flex;flex-direction:column;font-family:inherit;color:#1e2b1d}" +
     "#sg .sg-hero{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 0 4px}" +
-    "#sg .sg-orb{position:relative;width:188px;height:188px;flex:none;transition:all .3s ease}#sg .sg-hero canvas{position:absolute;inset:0;width:100%;height:100%}" +
-    "#sg.compact .sg-orb{width:84px;height:84px}#sg.compact .sg-nm{display:none}" +
+    "#sg .sg-orb{position:relative;width:188px;height:188px;flex:none;animation:sgBr 4s ease-in-out infinite}#sg .sg-hero canvas{position:absolute;inset:0;width:100%;height:100%}@keyframes sgBr{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}@media (prefers-reduced-motion:reduce){#sg .sg-orb{animation:none}}" +
+    "#sg.kb .sg-bar{display:none}" +
     "#sg .sg-av{position:absolute;left:50%;top:50%;margin:-31px 0 0 -31px;width:62px;height:62px;border-radius:50%;background:#56704a center/cover no-repeat;box-shadow:0 0 0 2px #f4f1e8,0 0 0 3px rgba(196,154,62,.55),0 4px 12px rgba(40,60,30,.25);transform:scale(var(--sgs,1));cursor:pointer}" +
-    "#sg.compact .sg-av{margin:-14px 0 0 -14px;width:28px;height:28px}" +
-    "#sg .sg-nm{text-align:center;line-height:1.2;padding-top:2px}#sg .sg-nm b{font-size:15px;letter-spacing:.3px}#sg .sg-nm small{color:#5d7455;font-size:12px}" +
-    "#sg.compact .sg-hero{padding-bottom:0}" +
+    "#sg #sg-dummy{display:none}" +
+    "#sg .sg-nl,#sg .sg-nr{position:absolute;bottom:6px;font-size:12px;line-height:1.2;color:#3f5636;pointer-events:none}#sg .sg-nl{left:12px;text-align:left;font-weight:700}#sg .sg-nr{right:12px;text-align:right;color:#5d7455;font-size:11.5px}" +
+    "#sg .sg-hero{padding-bottom:0}" +
     "#sg .sg-tools{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;pointer-events:none}#sg .sg-g{display:flex;flex-direction:column;gap:8px;pointer-events:auto}" +
-    "#sg.compact .sg-tools{top:calc(8px + env(safe-area-inset-top))}#sg.compact .sg-g{flex-direction:row;gap:6px}#sg.compact .sg-ib{width:44px;height:44px}#sg.compact .sg-ib span{display:none}" +
+    "#sg #sg-dummy2{display:none}" +
     "#sg .sg-ib{position:relative;border:0;background:rgba(226,235,213,.95);color:#3f5636;border-radius:14px;width:58px;height:52px;padding:4px 2px;font:inherit;font-size:10.5px;line-height:1.1;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}#sg .sg-ib b{font-size:17px;line-height:1;font-weight:400}#sg .sg-ib i{position:absolute;top:-4px;right:-4px;background:#b4553f;color:#fff;border-radius:9px;min-width:18px;height:18px;font-size:11px;line-height:18px}" +
     "#sg .sg-ib[aria-pressed=true]{background:#56704a;color:#f6f3ea}#sg .sg-fs svg{width:18px;height:18px}" +
     "#sg .sg-feed{flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}" +
@@ -5761,7 +5761,10 @@ window.SG_DIARY = (function () {
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function scroll() { FEED.scrollTop = FEED.scrollHeight; compact(); }
-  function compact() { if (EL) EL.classList.toggle("compact", (IN && document.activeElement === IN) || window.innerHeight < 640); }
+  function compact() {}
+  /* поле ввода поднимается над клавиатурой: проводник занимает только видимую часть экрана */
+  function fit() { if (!EL || !window.visualViewport) return; var v = window.visualViewport; EL.style.top = v.offsetTop + "px"; EL.style.bottom = "auto"; EL.style.height = v.height + "px"; EL.classList.toggle("kb", v.height < window.innerHeight * .8); }
+  if (window.visualViewport) { window.visualViewport.addEventListener("resize", fit); window.visualViewport.addEventListener("scroll", fit); }
   function clearChips() { [].forEach.call(FEED.querySelectorAll(".sg-ch"), function (c) { c.remove(); }); }
 
   /* ---------- голос: синтезированный голос Сергия с сервера книги ---------- */
@@ -5776,8 +5779,11 @@ window.SG_DIARY = (function () {
   function talking() { return PEND || (typeof window.__sgSpeaking === "function" && window.__sgSpeaking()); }
   var SAYING = "";
   function stopTalk() { Q = []; PEND = false; SAYING = ""; try { if (typeof window.__sgStop === "function") window.__sgStop(); } catch (e) {} [].forEach.call(FEED ? FEED.querySelectorAll(".sg-s.talk") : [], function (x) { x.classList.remove("talk"); }); }
-  function isEcho(v) { var spoken = norm(SAYING + " " + Q.map(function (q) { return q[0]; }).join(" ")), set = {}; spoken.split(" ").forEach(function (w) { set[w.slice(0, 4)] = 1; });
-    var ws = norm(v).split(" ").filter(function (w) { return w.length > 1; }), own = ws.filter(function (w) { return !set[w.slice(0, 4)]; }).length; return !(own >= 2 || (ws.length >= 3 && own / ws.length > .5)); }
+  var SPOKE = 0;
+  function isEcho(v) { if (/(^|\s)(стоп|хватит|подожди|погоди|остановись|тише|помолчи)/i.test(v)) return false;
+    var spoken = norm(SAYING + " " + Q.map(function (q) { return q[0]; }).join(" ")), set = {}; spoken.split(" ").forEach(function (w) { set[w.slice(0, 4)] = 1; });
+    var ws = norm(v).split(" ").filter(function (w) { return w.length > 1; }), own = ws.filter(function (w) { return !set[w.slice(0, 4)]; }).length;
+    return !(own >= 2 || (own >= 1 && ws.length <= 2) || (ws.length >= 3 && own / ws.length > .5)); }
   function queue(text, el) { Q.push([text, el]); pump(); }
   function pump() { if (!Q.length || talking()) return; var n = Q.shift(); if (document.body.contains(n[1])) speak(n[0], n[1]); }
   function msg(text, who) {
@@ -5909,21 +5915,20 @@ window.SG_DIARY = (function () {
     if (on) { SIL = 0; if (!VOICE_ON) { VOICE_ON = true; D.voice = true; DI.save(); var vb = EL.querySelector("[data-v]"); if (vb) vb.setAttribute("aria-pressed", true); } }
     else { if (CREC) try { CREC.abort(); } catch (e) {} CREC = null; }
   }
-  var PENDV = "";
+  var PENDV = "", CLAST = 0;
   function convHandle(v) { SIL = 0; var c = pickChip(v); if (c) c.click(); else { clearChips(); free(v); } }
+  function inEcho() { return talking() || Q.length > 0 || Date.now() - SPOKE < 2500; }
   function convListen() {
-    if (!CONV || CREC || EL.style.display === "none" || recog) return;
-    CREC = new SRC(); CREC.lang = "ru-RU"; CREC.interimResults = true; CREC.continuous = false; var fin = "", wasTalk = talking() || Q.length > 0, barged = false;
-    CREC.onresult = function (e) { var t = ""; for (var i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript; else t += e.results[i][0].transcript; }
-      var v = (fin + " " + t).trim(); if (talking() || Q.length) { if (isEcho(v)) return; stopTalk(); barged = true; } IN.value = v; };
-    CREC.onend = function () { CREC = null; var v = IN.value.trim(); IN.value = "";
-      if (!CONV) return; if (!v) { if (!wasTalk && ++SIL >= 3) { convSet(false); s("Я рядом. Когда захотите продолжить, нажмите кнопку разговора."); } return; }
-      if (wasTalk && !barged && isEcho(v)) return;
-      if (busy) { PENDV = v; return; } convHandle(v); };
-    CREC.onerror = function (e) { if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) { convSet(false); s("Микрофон недоступен. Разрешите доступ к микрофону в браузере и попробуйте снова."); } };
-    try { CREC.start(); } catch (e) { CREC = null; }
+    if (!CONV || CREC || EL.style.display === "none" || recog || Date.now() - CLAST < 1500) return;
+    var c = CREC = new SRC(), any = false; c.lang = "ru-RU"; c.interimResults = true; c.continuous = true;
+    function got(v) { IN.value = ""; v = (v || "").trim(); if (!v) return; if (inEcho() && isEcho(v)) return; any = true; stopTalk(); if (busy) { PENDV = v; return; } convHandle(v); }
+    c.onresult = function (e) { var t = ""; for (var i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) got(e.results[i][0].transcript); else t += e.results[i][0].transcript; }
+      t = t.trim(); if (t && inEcho() && !isEcho(t)) stopTalk(); IN.value = t; };
+    c.onend = function () { if (CREC === c) CREC = null; CLAST = Date.now(); IN.value = ""; if (!CONV) return; if (!any && ++SIL >= 3) { convSet(false); s("Я рядом. Когда захотите продолжить, нажмите кнопку разговора."); } };
+    c.onerror = function (e) { if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) { convSet(false); s("Микрофон недоступен. Разрешите доступ к микрофону в браузере и попробуйте снова."); } };
+    try { c.start(); } catch (e) { CREC = null; CLAST = Date.now(); }
   }
-  setInterval(function () { if (!EL) return; if (PENDV && !busy) { var pv = PENDV; PENDV = ""; convHandle(pv); } pump(); convListen(); }, 400);
+  setInterval(function () { if (!EL) return; if (talking()) SPOKE = Date.now(); if (PENDV && !busy) { var pv = PENDV; PENDV = ""; convHandle(pv); } pump(); convListen(); }, 400);
   function MOODS() { return [
     ["Хорошее", function () { CUR.mood = "хорошее"; good(); }], ["Немного устал(а)", function () { CUR.mood = "усталость"; tired(); }],
     ["Есть тревога", function () { CUR.mood = "тревога"; anxiety(); }], ["Не могу определить", function () { CUR.mood = "не определено"; unsure(); }],
@@ -6068,7 +6073,7 @@ window.SG_DIARY = (function () {
   function build() {
     if (!document.getElementById("sgcss")) { var st = document.createElement("style"); st.id = "sgcss"; st.textContent = CSS; document.head.appendChild(st); }
     EL = document.createElement("div"); EL.id = "sg";
-    EL.innerHTML = '<div class="sg-hero"><div class="sg-orb"><canvas></canvas><div class="sg-av"></div></div><div class="sg-nm"><b>Сергий Логос</b><small> · цифровой проводник</small></div>' +
+    EL.innerHTML = '<div class="sg-hero"><div class="sg-orb"><canvas></canvas><div class="sg-av"></div></div><b class="sg-nl">Сергий<br>Логос</b><small class="sg-nr">цифровой<br>проводник</small>' +
       '<div class="sg-tools"><div class="sg-g">' + '<button class="sg-ib" data-d aria-label="Дневник"><b>📖</b><span>Дневник</span></button>' + (TEST ? '<button class="sg-ib" data-lib title="Выгрузить одобренные"><b>📤</b><span>Библиотека</span><i>0</i></button>' : "") + '</div><div class="sg-g">' + (fsOk() ? '<button class="sg-ib sg-fs" data-fs aria-pressed="false" aria-label="Во весь экран" title="Во весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Экран</span></button>' : "") + (speakable() ? '<button class="sg-ib" data-v aria-pressed="' + VOICE_ON + '" aria-label="Голос"><b>🔊</b><span>Голос</span></button>' : "") + '</div></div></div>' +
       '<div class="sg-feed"></div><div class="sg-bar"><button data-toc>Содержание книги</button><button data-book>Открыть книгу</button></div>' +
       '<form class="sg-in">' + (SRC ? '<button type="button" class="sg-mic" aria-label="Сказать голосом">' + MIC + "</button>" : "") +
@@ -6080,7 +6085,7 @@ window.SG_DIARY = (function () {
     CB = EL.querySelector(".sg-conv"); if (CB) CB.onclick = function () { convSet(!CONV); if (CONV && window.__sgStop && !Q.length) {} };
     var vb = EL.querySelector("[data-v]"); if (vb) vb.onclick = function () { VOICE_ON = !VOICE_ON; D.voice = VOICE_ON; DI.save(); vb.setAttribute("aria-pressed", VOICE_ON);
       if (VOICE_ON) { var last = [].slice.call(FEED.querySelectorAll(".sg-s[data-say]")).pop(); if (last) speak(last.getAttribute("data-say"), last); } else { Q = []; convSet(false); if (window.__sgStop) window.__sgStop(); } };
-    IN.addEventListener("input", function () { if (talking() || Q.length) stopTalk(); }); EL.querySelector(".sg-orb").onclick = function () { if (talking() || Q.length) stopTalk(); }; IN.addEventListener("focus", compact); IN.addEventListener("blur", function () { setTimeout(compact, 150); }); window.addEventListener("resize", compact); EL.querySelector("[data-d]").onclick = diary; var fb = EL.querySelector("[data-fs]"); if (fb) { fb.onclick = fsToggle; document.addEventListener("fullscreenchange", function () { fb.setAttribute("aria-pressed", !!document.fullscreenElement); }); document.addEventListener("webkitfullscreenchange", function () { fb.setAttribute("aria-pressed", !!document.webkitFullscreenElement); }); } var lb = EL.querySelector("[data-lib]"); if (lb) { lb.onclick = libExport; libCount(); }
+    IN.addEventListener("input", function () { if (talking() || Q.length) stopTalk(); }); EL.querySelector(".sg-orb").onclick = function () { if (talking() || Q.length) stopTalk(); }; IN.addEventListener("focus", function () { setTimeout(fit, 250); setTimeout(scroll, 300); }); IN.addEventListener("blur", function () { setTimeout(fit, 200); }); fit(); EL.querySelector("[data-d]").onclick = diary; var fb = EL.querySelector("[data-fs]"); if (fb) { fb.onclick = fsToggle; document.addEventListener("fullscreenchange", function () { fb.setAttribute("aria-pressed", !!document.fullscreenElement); }); document.addEventListener("webkitfullscreenchange", function () { fb.setAttribute("aria-pressed", !!document.webkitFullscreenElement); }); } var lb = EL.querySelector("[data-lib]"); if (lb) { lb.onclick = libExport; libCount(); }
     EL.querySelector("[data-toc]").onclick = function () { toBook(1); };
     EL.querySelector("[data-book]").onclick = function () { toBook(0); };
     torus();
@@ -6093,7 +6098,7 @@ window.SG_DIARY = (function () {
   function show() {
     try { if (window.WS2) window.WS2.close(); } catch (e) {} [].forEach.call(document.querySelectorAll(".ws2-gd"), function (g) { g.remove(); });
     var tip = document.getElementById("sgTip"); if (tip) tip.remove();
-    if (!EL) build(); EL.style.display = "flex"; EL.classList.remove("compact"); fab().style.display = "none";
+    if (!EL) build(); EL.style.display = "flex"; EL.classList.remove("compact"); fit(); fab().style.display = "none";
     FEED.innerHTML = ""; D.visits++; FIRST = !D.met; if (!D.met) D.met = Date.now(); D.last = Date.now(); DI.save(); begin();
   }
   function hide() { if (EL) { EL.style.display = "none"; if (CONV) convSet(false); Q = []; } fab().style.display = "block"; }
