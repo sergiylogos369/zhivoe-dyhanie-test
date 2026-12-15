@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.29";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.30";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5751,7 +5751,7 @@ window.SG_DIARY = (function () {
     "#sg .sg-e{background:#fff;border-radius:14px;padding:10px 12px;border:1px solid rgba(86,112,74,.2);font-size:14px;line-height:1.45}#sg .sg-e i{color:#5d7455;font-style:normal;font-size:12.5px}" +
     "#sg .sg-e button{float:right;border:0;background:none;color:#9b5b4a;font:inherit;font-size:13px}" +
     "#sg .sg-k{opacity:.62;transition:opacity .25s,background .25s;border-radius:4px}#sg .sg-k.sg-now{opacity:1;background:rgba(196,154,62,.2);box-decoration-break:clone;-webkit-box-decoration-break:clone}" +
-    "#sgFab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147479000;width:56px;height:56px;border-radius:50%;border:3px solid #f2efe6;box-shadow:0 0 0 2px rgba(127,156,108,.55),0 4px 14px rgba(30,40,25,.3);background:#56704a center/cover no-repeat;display:none;animation:sgFabP 2.4s ease-in-out infinite}#sgFab::after{content:\"Я рядом\";position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;font:300 13px/1 system-ui,sans-serif;color:#3f5636;letter-spacing:.3px;text-shadow:0 0 4px #f2efe6,0 0 4px #f2efe6}#sgFab.tip::after{opacity:0}#sgFab.inbook{opacity:.62;border-width:2px}#sgFab.inbook::after{display:none}@keyframes sgFabP{0%,100%{box-shadow:0 0 0 2px rgba(127,156,108,.55),0 0 0 0 rgba(127,156,108,.5),0 4px 14px rgba(30,40,25,.3);transform:scale(1)}50%{box-shadow:0 0 0 2px rgba(127,156,108,.8),0 0 0 12px rgba(127,156,108,0),0 4px 14px rgba(30,40,25,.3);transform:scale(1.07)}}@media(prefers-reduced-motion:reduce){#sgFab{animation:none}}" +
+    "#sgFab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147479000;width:56px;height:56px;border-radius:50%;border:3px solid #f2efe6;box-shadow:0 0 0 2px rgba(127,156,108,.55),0 4px 14px rgba(30,40,25,.3);background:#56704a center/cover no-repeat;display:none;animation:sgFabP 2.4s ease-in-out infinite}#sgFab::after{content:\"Я рядом\";position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;font:300 13px/1 system-ui,sans-serif;color:#3f5636;letter-spacing:.3px;text-shadow:0 0 4px #f2efe6,0 0 4px #f2efe6}#sgFab.tip::after{opacity:0}#sgFab.inbook{opacity:.55;border-width:2px;touch-action:none}#sgFab.inbook::after{display:none}@keyframes sgFabP{0%,100%{box-shadow:0 0 0 2px rgba(127,156,108,.55),0 0 0 0 rgba(127,156,108,.5),0 4px 14px rgba(30,40,25,.3);transform:scale(1)}50%{box-shadow:0 0 0 2px rgba(127,156,108,.8),0 0 0 12px rgba(127,156,108,0),0 4px 14px rgba(30,40,25,.3);transform:scale(1.07)}}@media(prefers-reduced-motion:reduce){#sgFab{animation:none}}" +
     "@keyframes sgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}" +
     "@keyframes sgPulse{50%{box-shadow:0 0 0 8px rgba(180,85,63,.18)}}" +
     "@keyframes sgGlow{50%{box-shadow:0 0 0 6px rgba(127,156,108,.25),0 4px 14px rgba(30,40,25,.3)}}";
@@ -5970,7 +5970,7 @@ window.SG_DIARY = (function () {
   function convHandle(v) { SIL = 0; var c = pickChip(v); if (c) c.click(); else { clearChips(); free(v); } }
   function inEcho() { return talking() || Q.length > 0 || Date.now() - SPOKE < 2500; }
   function convListen() {
-    if (!CONV || CREC || EL.style.display === "none" || recog || Date.now() - CLAST < 1500) return;
+    if (!CONV || CREC || EL.style.display === "none" || recog || Date.now() - CLAST < 1500 || talking() || Q.length || Date.now() - SPOKE < 900) return;
     var c = CREC = new SRC(), any = false, BUF = [], FT = 0; c.lang = "ru-RU"; c.interimResults = true; c.continuous = true;
     function fixNames(v) { var ctx = /(практик|метод|дыхан|упражнен|по\s)/i.test(v); return v.replace(ctx ? /(?<![а-яёА-ЯЁ])(буты?л[кч]\S*|бутейк\S*|бутеко\S*|бутейко\S*)/gi : /(?<![а-яёА-ЯЁ])(бутейк\S*|бутеко\S*|бутейко\S*)/gi, "Бутейко").replace(/(?<![а-яёА-ЯЁ])вим\s*хо\S*/gi, "Вим Хоф"); }
     function got(v) { IN.value = ""; v = fixNames((v || "").trim()); if (!v) return; if (inEcho() && isEcho(v)) return; any = true; stopTalk(); if (busy) { PENDV = v; return; } convHandle(v); }
@@ -5979,14 +5979,13 @@ window.SG_DIARY = (function () {
       if (l && a.indexOf(b) === 0) BUF[BUF.length - 1] = seg; else if (l && b.indexOf(a) >= 0) return; else BUF.push(seg); }
     c.onresult = function (e) { var t = ""; for (var i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) addFinal(e.results[i][0].transcript); else t += e.results[i][0].transcript; }
       t = t.trim(); var live = (BUF.join(" ") + " " + t).trim();
-      if (live && inEcho() && !isEcho(live)) stopTalk();
       if (inEcho() && BUF.length && isEcho(BUF.join(" ")) && !t) { BUF = []; IN.value = ""; return; }
       IN.value = live; clearTimeout(FT); if (live) FT = setTimeout(flush, 2500); };
-    c.onend = function () { flush(); if (CREC === c) CREC = null; CLAST = Date.now(); IN.value = ""; if (!CONV) return; if (!any && ++SIL >= 3) { convSet(false); s("Я рядом. Когда захотите продолжить, нажмите кнопку разговора."); } };
+    c.onend = function () { if (c._ab) BUF = []; flush(); if (CREC === c) CREC = null; CLAST = Date.now(); IN.value = ""; if (!CONV) return; if (c._ab) return; if (!any && ++SIL >= 3) { convSet(false); s("Я рядом. Когда захотите продолжить, нажмите кнопку разговора."); } };
     c.onerror = function (e) { if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) { convSet(false); s("Микрофон недоступен. Разрешите доступ к микрофону в браузере и попробуйте снова."); } };
     try { c.start(); } catch (e) { CREC = null; CLAST = Date.now(); }
   }
-  setInterval(function () { if (!EL) return; if (talking()) SPOKE = Date.now(); if (PENDV && !busy) { var pv = PENDV; PENDV = ""; convHandle(pv); } pump(); convListen(); }, 400);
+  setInterval(function () { if (!EL) return; if (talking()) { SPOKE = Date.now(); if (CONV && CREC) { CREC._ab = true; try { CREC.abort(); } catch (e) {} } } if (CONV) { var ph = talking() ? "Коснитесь круга, чтобы перебить" : "Говорите, я слушаю…"; if (IN.placeholder !== ph) IN.placeholder = ph; } if (PENDV && !busy) { var pv = PENDV; PENDV = ""; convHandle(pv); } pump(); convListen(); }, 400);
   function MOODS() { return [
     ["Хорошее", function () { CUR.mood = "хорошее"; good(); }], ["Немного устал(а)", function () { CUR.mood = "усталость"; tired(); }],
     ["Есть тревога", function () { CUR.mood = "тревога"; anxiety(); }], ["Не могу определить", function () { CUR.mood = "не определено"; unsure(); }],
@@ -6185,14 +6184,23 @@ window.SG_DIARY = (function () {
   function fab() {
     var f = document.getElementById("sgFab"); if (f) return f;
     f = document.createElement("button"); f.id = "sgFab"; f.type = "button"; f.setAttribute("aria-label", "Цифровой проводник Сергий Логос");
-    var ph = photo(); if (ph) f.style.backgroundImage = 'url("' + ph + '")'; f.onclick = show; document.body.appendChild(f); return f;
+    var ph = photo(); if (ph) f.style.backgroundImage = 'url("' + ph + '")'; f.onclick = function () { if (f._nc && Date.now() - f._nc < 450) return; show(); };
+    f.addEventListener("pointerdown", function (e) { if (!f.classList.contains("inbook")) return; FABDR = { x: e.clientX, y: e.clientY, m: false }; try { f.setPointerCapture(e.pointerId); } catch (_) {} });
+    f.addEventListener("pointermove", function (e) { if (!FABDR) return; if (!FABDR.m && Math.abs(e.clientX - FABDR.x) + Math.abs(e.clientY - FABDR.y) > 8) FABDR.m = true; if (FABDR.m) { f.style.left = (e.clientX - 17) + "px"; f.style.right = "auto"; f.style.top = (e.clientY - 17) + "px"; f.style.bottom = "auto"; } });
+    var fend = function (e) { if (!FABDR) return; var m = FABDR.m; FABDR = null; if (m) { f._nc = Date.now(); try { localStorage.setItem("azb.sg.fab", JSON.stringify({ s: e.clientX < innerWidth / 2 ? "l" : "r", y: Math.round(Math.min(Math.max(e.clientY - 17, 56), innerHeight - 90)) })); } catch (_) {} placeFab(); } };
+    f.addEventListener("pointerup", fend); f.addEventListener("pointercancel", fend);
+    document.body.appendChild(f); return f;
   }
+  var FABDR = null;
   function placeFab() {
+    if (FABDR && FABDR.m) return;
     var f = document.getElementById("sgFab"); if (!f || f.style.display === "none") return;
     var o = document.getElementById("open"), H = (window.visualViewport ? window.visualViewport.height : innerHeight), vis = false;
     if (o && o.offsetParent) { var q0 = o.getBoundingClientRect(), cx = q0.left + q0.width / 2, cy = q0.top + q0.height / 2;
       if (q0.width > 0 && cx > 0 && cx < innerWidth && cy > 0 && cy < innerHeight) { var top0 = document.elementFromPoint(cx, cy); vis = !!top0 && (top0 === o || o.contains(top0)) && +getComputedStyle(o).opacity > 0.5; } }
-    if (!vis) { f.classList.add("inbook"); f.style.top = "auto"; f.style.width = f.style.height = "34px"; f.style.left = "100px"; f.style.bottom = "calc(14px + env(safe-area-inset-bottom))"; return; }
+    if (!vis) { f.classList.add("inbook"); var ps = { s: "l", y: Math.round(H / 2 - 17) }; try { ps = JSON.parse(localStorage.getItem("azb.sg.fab")) || ps; } catch (_) {}
+      f.style.width = f.style.height = "34px"; f.style.top = Math.min(ps.y, H - 90) + "px"; f.style.bottom = "auto"; if (ps.s === "r") { f.style.left = "auto"; f.style.right = "-12px"; } else { f.style.right = "auto"; f.style.left = "-12px"; } return; }
+    f.style.right = "";
     f.classList.remove("inbook");
     var r = o.getBoundingClientRect(), top = r.bottom + 7, sz = Math.max(40, Math.min(56, Math.floor(H - top - 10)));
     var tp = document.getElementById("sgTip"); f.classList.toggle("tip", !!tp); if (tp) { tp.style.left = (Math.max(12, Math.round(r.left)) + sz + 8) + "px"; tp.style.bottom = "auto"; tp.style.top = Math.max(top - 2, 0) + "px"; tp.style.maxWidth = "calc(100vw - " + (Math.max(12, Math.round(r.left)) + sz + 20) + "px)"; tp.style.fontSize = "12.5px"; }
