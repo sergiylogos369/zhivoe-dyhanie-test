@@ -4342,7 +4342,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.16";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.17";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5712,15 +5712,15 @@ window.SG_DIARY = (function () {
   /* ---------- оформление ---------- */
   var CSS =
     "#sg{position:fixed;inset:0;z-index:2147480000;background:radial-gradient(120% 60% at 50% 0%,#f4f1e8 0%,#ece6d4 55%,#e3dcc8 100%);display:flex;flex-direction:column;font-family:inherit;color:#1e2b1d}" +
-    "#sg .sg-hero{position:relative;flex:none;height:calc(268px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);transition:height .35s ease}#sg.compact .sg-hero{height:calc(80px + env(safe-area-inset-top))}" +
-    "#sg .sg-hero canvas{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top));margin-left:-108px;width:216px;height:216px;transition:all .35s ease}" +
-    "#sg.compact .sg-hero canvas{width:76px;height:76px;margin-left:0;left:6px;top:calc(2px + env(safe-area-inset-top))}" +
-    "#sg .sg-av{position:absolute;left:50%;top:calc(87px + env(safe-area-inset-top));margin-left:-35px;width:70px;height:70px;border-radius:50%;background:#56704a center/cover no-repeat;box-shadow:0 0 0 2px #f4f1e8,0 0 0 3px rgba(196,154,62,.55),0 4px 12px rgba(40,60,30,.25);transform:scale(var(--sgs,1));transition:all .35s ease}" +
-    "#sg.compact .sg-av{width:30px;height:30px;margin-left:0;left:29px;top:calc(25px + env(safe-area-inset-top));box-shadow:0 0 0 2px #f4f1e8}" +
-    "#sg .sg-nm{position:absolute;left:0;right:0;top:calc(234px + env(safe-area-inset-top));text-align:center;transition:all .35s ease}#sg .sg-nm b{display:block;font-size:17px;letter-spacing:.3px}#sg .sg-nm small{color:#5d7455;font-size:12.5px}" +
-    "#sg.compact .sg-nm{left:88px;top:calc(22px + env(safe-area-inset-top));text-align:left}" +
-    "#sg .sg-tools{position:absolute;left:10px;right:10px;top:calc(14px + env(safe-area-inset-top));display:flex;justify-content:space-between;pointer-events:none}#sg .sg-g{display:flex;flex-direction:column;gap:8px;pointer-events:auto}" +
-    "#sg.compact .sg-tools{left:auto;top:calc(16px + env(safe-area-inset-top));gap:6px}#sg.compact .sg-g{flex-direction:row;gap:6px}#sg.compact .sg-ib{width:44px;height:44px}#sg.compact .sg-ib span{display:none}#sg.compact .sg-nm b{font-size:15.5px}" +
+    "#sg .sg-hero{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 0 4px}" +
+    "#sg .sg-orb{position:relative;width:188px;height:188px;flex:none;transition:all .3s ease}#sg .sg-hero canvas{position:absolute;inset:0;width:100%;height:100%}" +
+    "#sg.compact .sg-orb{width:84px;height:84px}#sg.compact .sg-nm{display:none}" +
+    "#sg .sg-av{position:absolute;left:50%;top:50%;margin:-31px 0 0 -31px;width:62px;height:62px;border-radius:50%;background:#56704a center/cover no-repeat;box-shadow:0 0 0 2px #f4f1e8,0 0 0 3px rgba(196,154,62,.55),0 4px 12px rgba(40,60,30,.25);transform:scale(var(--sgs,1));cursor:pointer}" +
+    "#sg.compact .sg-av{margin:-14px 0 0 -14px;width:28px;height:28px}" +
+    "#sg .sg-nm{text-align:center;line-height:1.2;padding-top:2px}#sg .sg-nm b{font-size:15px;letter-spacing:.3px}#sg .sg-nm small{color:#5d7455;font-size:12px}" +
+    "#sg.compact .sg-hero{padding-bottom:0}" +
+    "#sg .sg-tools{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;pointer-events:none}#sg .sg-g{display:flex;flex-direction:column;gap:8px;pointer-events:auto}" +
+    "#sg.compact .sg-tools{top:calc(8px + env(safe-area-inset-top))}#sg.compact .sg-g{flex-direction:row;gap:6px}#sg.compact .sg-ib{width:44px;height:44px}#sg.compact .sg-ib span{display:none}" +
     "#sg .sg-ib{position:relative;border:0;background:rgba(226,235,213,.95);color:#3f5636;border-radius:14px;width:58px;height:52px;padding:4px 2px;font:inherit;font-size:10.5px;line-height:1.1;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}#sg .sg-ib b{font-size:17px;line-height:1;font-weight:400}#sg .sg-ib i{position:absolute;top:-4px;right:-4px;background:#b4553f;color:#fff;border-radius:9px;min-width:18px;height:18px;font-size:11px;line-height:18px}" +
     "#sg .sg-ib[aria-pressed=true]{background:#56704a;color:#f6f3ea}#sg .sg-fs svg{width:18px;height:18px}" +
     "#sg .sg-feed{flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}" +
@@ -5768,12 +5768,16 @@ window.SG_DIARY = (function () {
   function speakable() { return typeof window.__sgSay === "function"; }
   function speak(text, el) {
     if (!speakable()) return; [].forEach.call(FEED.querySelectorAll(".sg-s.talk"), function (x) { x.classList.remove("talk"); });
-    el.classList.add("talk"); PEND = true; var pr; try { pr = window.__sgSay(text.replace(/[•«»]/g, ""), el); } catch (e) {}
+    el.classList.add("talk"); SAYING = text; PEND = true; var pr; try { pr = window.__sgSay(text.replace(/[•«»]/g, ""), el); } catch (e) {}
     Promise.resolve(pr).then(function () { PEND = false; }, function () { PEND = false; });
   }
   /* очередь: реплики подряд звучат по очереди, а не обрывают друг друга */
   var Q = [], PEND = false;
   function talking() { return PEND || (typeof window.__sgSpeaking === "function" && window.__sgSpeaking()); }
+  var SAYING = "";
+  function stopTalk() { Q = []; PEND = false; SAYING = ""; try { if (typeof window.__sgStop === "function") window.__sgStop(); } catch (e) {} [].forEach.call(FEED ? FEED.querySelectorAll(".sg-s.talk") : [], function (x) { x.classList.remove("talk"); }); }
+  function isEcho(v) { var spoken = norm(SAYING + " " + Q.map(function (q) { return q[0]; }).join(" ")), set = {}; spoken.split(" ").forEach(function (w) { set[w.slice(0, 4)] = 1; });
+    var ws = norm(v).split(" ").filter(function (w) { return w.length > 1; }), own = ws.filter(function (w) { return !set[w.slice(0, 4)]; }).length; return !(own >= 2 || (ws.length >= 3 && own / ws.length > .5)); }
   function queue(text, el) { Q.push([text, el]); pump(); }
   function pump() { if (!Q.length || talking()) return; var n = Q.shift(); if (document.body.contains(n[1])) speak(n[0], n[1]); }
   function msg(text, who) {
@@ -5873,6 +5877,7 @@ window.SG_DIARY = (function () {
   /* ---------- микрофон: голосовой набор для человека ---------- */
   var SRC = window.SpeechRecognition || window.webkitSpeechRecognition, recog = null;
   function mic(btn) {
+    stopTalk();
     if (recog) { recog.stop(); return; }
     try { if (typeof window.__sgStop === "function") window.__sgStop(); } catch (e) {}
     recog = new SRC(); recog.lang = "ru-RU"; recog.interimResults = true; recog.continuous = false; var fin = "";
@@ -5904,17 +5909,21 @@ window.SG_DIARY = (function () {
     if (on) { SIL = 0; if (!VOICE_ON) { VOICE_ON = true; D.voice = true; DI.save(); var vb = EL.querySelector("[data-v]"); if (vb) vb.setAttribute("aria-pressed", true); } }
     else { if (CREC) try { CREC.abort(); } catch (e) {} CREC = null; }
   }
+  var PENDV = "";
+  function convHandle(v) { SIL = 0; var c = pickChip(v); if (c) c.click(); else { clearChips(); free(v); } }
   function convListen() {
-    if (!CONV || CREC || busy || talking() || Q.length || EL.style.display === "none" || recog) return;
-    CREC = new SRC(); CREC.lang = "ru-RU"; CREC.interimResults = true; CREC.continuous = false; var fin = "", got = false;
-    CREC.onresult = function (e) { var t = ""; for (var i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript; else t += e.results[i][0].transcript; } IN.value = (fin + " " + t).trim(); };
+    if (!CONV || CREC || EL.style.display === "none" || recog) return;
+    CREC = new SRC(); CREC.lang = "ru-RU"; CREC.interimResults = true; CREC.continuous = false; var fin = "", wasTalk = talking() || Q.length > 0, barged = false;
+    CREC.onresult = function (e) { var t = ""; for (var i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript; else t += e.results[i][0].transcript; }
+      var v = (fin + " " + t).trim(); if (talking() || Q.length) { if (isEcho(v)) return; stopTalk(); barged = true; } IN.value = v; };
     CREC.onend = function () { CREC = null; var v = IN.value.trim(); IN.value = "";
-      if (!CONV) return; if (!v) { if (++SIL >= 3) { convSet(false); s("Я рядом. Когда захотите продолжить, нажмите кнопку разговора."); } return; }
-      SIL = 0; if (busy) return; var c = pickChip(v); if (c) c.click(); else { clearChips(); free(v); } };
+      if (!CONV) return; if (!v) { if (!wasTalk && ++SIL >= 3) { convSet(false); s("Я рядом. Когда захотите продолжить, нажмите кнопку разговора."); } return; }
+      if (wasTalk && !barged && isEcho(v)) return;
+      if (busy) { PENDV = v; return; } convHandle(v); };
     CREC.onerror = function (e) { if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) { convSet(false); s("Микрофон недоступен. Разрешите доступ к микрофону в браузере и попробуйте снова."); } };
     try { CREC.start(); } catch (e) { CREC = null; }
   }
-  setInterval(function () { if (!EL) return; pump(); convListen(); }, 400);
+  setInterval(function () { if (!EL) return; if (PENDV && !busy) { var pv = PENDV; PENDV = ""; convHandle(pv); } pump(); convListen(); }, 400);
   function MOODS() { return [
     ["Хорошее", function () { CUR.mood = "хорошее"; good(); }], ["Немного устал(а)", function () { CUR.mood = "усталость"; tired(); }],
     ["Есть тревога", function () { CUR.mood = "тревога"; anxiety(); }], ["Не могу определить", function () { CUR.mood = "не определено"; unsure(); }],
@@ -6002,7 +6011,7 @@ window.SG_DIARY = (function () {
     }).catch(function () { ty.remove(); busy = false; s("Простите, ответ не дошёл. Попробуйте ещё раз чуть позже.", menu); });
   }
   function free(t) {
-    msg(t, "u"); clearChips();
+    stopTalk(); msg(t, "u"); clearChips();
     if (L.safety.crisis.test(t)) { DI.rec({ mood: "нужна поддержка" }); WAIT = null;
       return s(say("crisis", { help: L.help[D.region] || L.help.eu }), function () { chips([["Поговорить", talk], ["Записаться к Сергию", function () { toBook(1); }]]); }); }
     if (L.safety.medical.test(t)) return s(say("medical"), menu);
@@ -6043,7 +6052,7 @@ window.SG_DIARY = (function () {
 
   /* ---------- вход ---------- */
   function consent(then) { s(say("consent"), function () {
-    chips([["Да, ведите", function () { D.consent = true; DI.save(); askName(then); }, 1], ["Нет, без записей", function () { D.consent = false; D.diary = []; DI.save(); then(); }]]); }); }
+    chips([["Да, ведите", function () { D.consent = true; DI.save(); askName(then); }, 1], ["Нет, без записей", function () { D.consent = false; D.diary = []; DI.save(); askName(then); }]]); }); }
   function askName(then) { s(say("ask_name"), function () {
     WAIT = function (t) { D.name = (t.replace(/[^А-Яа-яЁёA-Za-z\- ]/g, "").trim().split(" ")[0] || "").slice(0, 20); DI.save(); s(D.name ? "Очень приятно, " + D.name + "!" : "Хорошо.", then); };
     chips([["Пропустить", function () { WAIT = null; then(); }]]); IN.focus(); }); }
@@ -6051,6 +6060,7 @@ window.SG_DIARY = (function () {
     DI.sweep(); var pd = D.pending || D.pendingMem;
     if (pd && Date.now() - pd.t < 6 * 3600e3) return feedback(pd);
     if (FIRST) { s(PH.intro[0], function () { s(PH.intro[1], function () { consent(function () { askMood("С чего начнём? Как ваше настроение сегодня?"); }); }); }); return; }
+    if (!D.name && !D.nameAsked) { D.nameAsked = true; DI.save(); return askName(function () { askMood(); }); }
     var Lp = DI.lastDone();
     s(say("hello_back"), function () { askMood(Lp && Date.now() - Lp.t < 14 * 864e5 ? say("after_prev", { p: Lp.practice }) : null); });
   }
@@ -6058,8 +6068,8 @@ window.SG_DIARY = (function () {
   function build() {
     if (!document.getElementById("sgcss")) { var st = document.createElement("style"); st.id = "sgcss"; st.textContent = CSS; document.head.appendChild(st); }
     EL = document.createElement("div"); EL.id = "sg";
-    EL.innerHTML = '<div class="sg-hero"><canvas></canvas><div class="sg-av"></div><div class="sg-nm"><b>Сергий Логос</b><small>цифровой проводник</small></div>' +
-      '<div class="sg-tools"><div class="sg-g">' + (fsOk() ? '<button class="sg-ib sg-fs" data-fs aria-pressed="false" aria-label="Во весь экран" title="Во весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Экран</span></button>' : "") + (speakable() ? '<button class="sg-ib" data-v aria-pressed="' + VOICE_ON + '" aria-label="Голос"><b>🔊</b><span>Голос</span></button>' : "") + '</div><div class="sg-g">' + '<button class="sg-ib" data-d aria-label="Дневник"><b>📖</b><span>Дневник</span></button>' + (TEST ? '<button class="sg-ib" data-lib title="Выгрузить одобренные"><b>📤</b><span>Библиотека</span><i>0</i></button>' : "") + '</div></div></div>' +
+    EL.innerHTML = '<div class="sg-hero"><div class="sg-orb"><canvas></canvas><div class="sg-av"></div></div><div class="sg-nm"><b>Сергий Логос</b><small> · цифровой проводник</small></div>' +
+      '<div class="sg-tools"><div class="sg-g">' + '<button class="sg-ib" data-d aria-label="Дневник"><b>📖</b><span>Дневник</span></button>' + (TEST ? '<button class="sg-ib" data-lib title="Выгрузить одобренные"><b>📤</b><span>Библиотека</span><i>0</i></button>' : "") + '</div><div class="sg-g">' + (fsOk() ? '<button class="sg-ib sg-fs" data-fs aria-pressed="false" aria-label="Во весь экран" title="Во весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Экран</span></button>' : "") + (speakable() ? '<button class="sg-ib" data-v aria-pressed="' + VOICE_ON + '" aria-label="Голос"><b>🔊</b><span>Голос</span></button>' : "") + '</div></div></div>' +
       '<div class="sg-feed"></div><div class="sg-bar"><button data-toc>Содержание книги</button><button data-book>Открыть книгу</button></div>' +
       '<form class="sg-in">' + (SRC ? '<button type="button" class="sg-mic" aria-label="Сказать голосом">' + MIC + "</button>" : "") +
       '<input type="text" placeholder="Напишите или скажите…" enterkeyhint="send" autocomplete="off"><button type="submit" class="sg-send" aria-label="Отправить">➤</button>' + (SRC && speakable() ? '<button type="button" class="sg-conv" aria-pressed="false" aria-label="Разговор голосом" title="Разговор голосом">' + WAVE + '</button>' : '') + '</form>';
@@ -6070,7 +6080,7 @@ window.SG_DIARY = (function () {
     CB = EL.querySelector(".sg-conv"); if (CB) CB.onclick = function () { convSet(!CONV); if (CONV && window.__sgStop && !Q.length) {} };
     var vb = EL.querySelector("[data-v]"); if (vb) vb.onclick = function () { VOICE_ON = !VOICE_ON; D.voice = VOICE_ON; DI.save(); vb.setAttribute("aria-pressed", VOICE_ON);
       if (VOICE_ON) { var last = [].slice.call(FEED.querySelectorAll(".sg-s[data-say]")).pop(); if (last) speak(last.getAttribute("data-say"), last); } else { Q = []; convSet(false); if (window.__sgStop) window.__sgStop(); } };
-    IN.addEventListener("focus", compact); IN.addEventListener("blur", function () { setTimeout(compact, 150); }); window.addEventListener("resize", compact); EL.querySelector("[data-d]").onclick = diary; var fb = EL.querySelector("[data-fs]"); if (fb) { fb.onclick = fsToggle; document.addEventListener("fullscreenchange", function () { fb.setAttribute("aria-pressed", !!document.fullscreenElement); }); document.addEventListener("webkitfullscreenchange", function () { fb.setAttribute("aria-pressed", !!document.webkitFullscreenElement); }); } var lb = EL.querySelector("[data-lib]"); if (lb) { lb.onclick = libExport; libCount(); }
+    IN.addEventListener("input", function () { if (talking() || Q.length) stopTalk(); }); EL.querySelector(".sg-orb").onclick = function () { if (talking() || Q.length) stopTalk(); }; IN.addEventListener("focus", compact); IN.addEventListener("blur", function () { setTimeout(compact, 150); }); window.addEventListener("resize", compact); EL.querySelector("[data-d]").onclick = diary; var fb = EL.querySelector("[data-fs]"); if (fb) { fb.onclick = fsToggle; document.addEventListener("fullscreenchange", function () { fb.setAttribute("aria-pressed", !!document.fullscreenElement); }); document.addEventListener("webkitfullscreenchange", function () { fb.setAttribute("aria-pressed", !!document.webkitFullscreenElement); }); } var lb = EL.querySelector("[data-lib]"); if (lb) { lb.onclick = libExport; libCount(); }
     EL.querySelector("[data-toc]").onclick = function () { toBook(1); };
     EL.querySelector("[data-book]").onclick = function () { toBook(0); };
     torus();
