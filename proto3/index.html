@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.30";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.31";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5596,7 +5596,7 @@ window.SG_LIB = (function () {
   /* Таблица подбора: потребность → [основная, запасная]. ЧЕРНОВИК Claude, ждёт утверждения Сергия.
      Позже: отдельные таблицы для направлений ru / eu. */
   var MAP = {
-    energy: ["harm", "strel"], relax: ["coh", "exh"], head: ["box", "coh"], calm: ["coh", "exh"], distract: ["box", "harm"],
+    energy: ["harm", "strel"], hold: ["wim", "but"], relax: ["coh", "exh"], head: ["box", "coh"], calm: ["coh", "exh"], distract: ["box", "harm"],
     keep: ["harm", "coh"], learn: ["test", "box"], sleep: ["sleep", "exh"], focus: ["box", "harm"], unsure: ["coh", "test"]
   };
   /* Короткое напоминание — только для практик с задержками (решение Сергия 14.12) */
@@ -5612,6 +5612,7 @@ window.SG_LIB = (function () {
   };
   /* Словарь намерений и «крошек»: фраза человека → метка */
   var INTENTS = [
+    [/(задерж\S*.{0,30}(30|60|90|тридцат|шестьдесят|девяносто|минут|долг|больш|длинн|максимал))|((долг|больш|длинн|продолжительн)\S*\s+задерж)|(на\s+(30|60|90)\s*сек)/i, "n:hold"],
     [/стрельников/i, "p:strel"], [/бутейко/i, "p:but"], [/(вим|хоф|хофа)/i, "p:wim"], [/(тест|одуванч|свеч)/i, "p:test"],
     [/(квадрат|бокс)/i, "p:box"], [/(когерент)/i, "p:coh"], [/(4.?7.?8|баланс)/i, "p:exh"],
     [/(сплю|спит|спать|уснуть|засып|бессонн|сон[^а-я]|сон$|сна[^а-я]|сна$)/i, "n:sleep"],
@@ -5751,7 +5752,7 @@ window.SG_DIARY = (function () {
     "#sg .sg-e{background:#fff;border-radius:14px;padding:10px 12px;border:1px solid rgba(86,112,74,.2);font-size:14px;line-height:1.45}#sg .sg-e i{color:#5d7455;font-style:normal;font-size:12.5px}" +
     "#sg .sg-e button{float:right;border:0;background:none;color:#9b5b4a;font:inherit;font-size:13px}" +
     "#sg .sg-k{opacity:.62;transition:opacity .25s,background .25s;border-radius:4px}#sg .sg-k.sg-now{opacity:1;background:rgba(196,154,62,.2);box-decoration-break:clone;-webkit-box-decoration-break:clone}" +
-    "#sgFab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147479000;width:56px;height:56px;border-radius:50%;border:3px solid #f2efe6;box-shadow:0 0 0 2px rgba(127,156,108,.55),0 4px 14px rgba(30,40,25,.3);background:#56704a center/cover no-repeat;display:none;animation:sgFabP 2.4s ease-in-out infinite}#sgFab::after{content:\"Я рядом\";position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;font:300 13px/1 system-ui,sans-serif;color:#3f5636;letter-spacing:.3px;text-shadow:0 0 4px #f2efe6,0 0 4px #f2efe6}#sgFab.tip::after{opacity:0}#sgFab.inbook{opacity:.55;border-width:2px;touch-action:none}#sgFab.inbook::after{display:none}@keyframes sgFabP{0%,100%{box-shadow:0 0 0 2px rgba(127,156,108,.55),0 0 0 0 rgba(127,156,108,.5),0 4px 14px rgba(30,40,25,.3);transform:scale(1)}50%{box-shadow:0 0 0 2px rgba(127,156,108,.8),0 0 0 12px rgba(127,156,108,0),0 4px 14px rgba(30,40,25,.3);transform:scale(1.07)}}@media(prefers-reduced-motion:reduce){#sgFab{animation:none}}" +
+    "#sgFab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147479000;width:56px;height:56px;border-radius:50%;border:3px solid #f2efe6;box-shadow:0 0 0 2px rgba(127,156,108,.55),0 4px 14px rgba(30,40,25,.3);background:#56704a center/cover no-repeat;display:none;animation:sgFabP 2.4s ease-in-out infinite}#sgFab::after{content:\"Я рядом\";position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;font:300 13px/1 system-ui,sans-serif;color:#3f5636;letter-spacing:.3px;text-shadow:0 0 4px #f2efe6,0 0 4px #f2efe6}#sgFab.tip::after{opacity:0}#sgFab.inbook{opacity:.9;border-width:3px;touch-action:none;box-shadow:0 0 0 2px rgba(111,174,79,.9),0 3px 12px rgba(30,40,25,.4)}#sgFab.inbook::after{display:none}@keyframes sgFabP{0%,100%{box-shadow:0 0 0 2px rgba(127,156,108,.55),0 0 0 0 rgba(127,156,108,.5),0 4px 14px rgba(30,40,25,.3);transform:scale(1)}50%{box-shadow:0 0 0 2px rgba(127,156,108,.8),0 0 0 12px rgba(127,156,108,0),0 4px 14px rgba(30,40,25,.3);transform:scale(1.07)}}@media(prefers-reduced-motion:reduce){#sgFab{animation:none}}" +
     "@keyframes sgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}" +
     "@keyframes sgPulse{50%{box-shadow:0 0 0 8px rgba(180,85,63,.18)}}" +
     "@keyframes sgGlow{50%{box-shadow:0 0 0 6px rgba(127,156,108,.25),0 4px 14px rgba(30,40,25,.3)}}";
@@ -5985,7 +5986,7 @@ window.SG_DIARY = (function () {
     c.onerror = function (e) { if (e && (e.error === "not-allowed" || e.error === "service-not-allowed")) { convSet(false); s("Микрофон недоступен. Разрешите доступ к микрофону в браузере и попробуйте снова."); } };
     try { c.start(); } catch (e) { CREC = null; CLAST = Date.now(); }
   }
-  setInterval(function () { if (!EL) return; if (talking()) { SPOKE = Date.now(); if (CONV && CREC) { CREC._ab = true; try { CREC.abort(); } catch (e) {} } } if (CONV) { var ph = talking() ? "Коснитесь круга, чтобы перебить" : "Говорите, я слушаю…"; if (IN.placeholder !== ph) IN.placeholder = ph; } if (PENDV && !busy) { var pv = PENDV; PENDV = ""; convHandle(pv); } pump(); convListen(); }, 400);
+  setInterval(function () { if (!EL) return; if (talking()) { SPOKE = Date.now(); if (CONV && CREC) { CREC._ab = true; try { CREC.abort(); } catch (e) {} } } var hh = document.getElementById("sgHint"); if (hh) { var ht = (talking() || Q.length) ? "Нажмите на фото, чтобы перебить" : "Нажмите на фото, чтобы закрыть"; if (hh.textContent !== ht) hh.textContent = ht; } if (CONV) { var ph = talking() ? "Коснитесь круга, чтобы перебить" : "Говорите, я слушаю…"; if (IN.placeholder !== ph) IN.placeholder = ph; } if (PENDV && !busy) { var pv = PENDV; PENDV = ""; convHandle(pv); } pump(); convListen(); }, 400);
   function MOODS() { return [
     ["Хорошее", function () { CUR.mood = "хорошее"; good(); }], ["Немного устал(а)", function () { CUR.mood = "усталость"; tired(); }],
     ["Есть тревога", function () { CUR.mood = "тревога"; anxiety(); }], ["Не могу определить", function () { CUR.mood = "не определено"; unsure(); }],
@@ -6109,7 +6110,7 @@ window.SG_DIARY = (function () {
     var it = L.intent(t); if (it) { var a = it.split(":"); DI.crumb(a[1]);
       if (a[0] === "p" && (neg || alt)) { CUR.need = CUR.need || "по запросу"; return altOffer(a[1]); }
       if (a[0] === "p") { CUR.need = "по запросу"; return offerKey(a[1]); }
-      if (a[0] === "n") return offer(a[1]);
+      if (a[0] === "n") return offer(a[1], a[1] === "hold" ? "wim" : undefined);
       if (a[0] === "m") { CUR.mood = { anxiety: "тревога", tired: "усталость", good: "хорошее" }[a[1]]; return ({ anxiety: anxiety, tired: tired, good: good })[a[1]](); }
       if (a[1] === "pick") return askMood("С удовольствием подберу. Подскажите, как вы сейчас?");
       if (a[1] === "toc") return s("Открываю содержание.", function () { toBook(1); });
@@ -6164,9 +6165,9 @@ window.SG_DIARY = (function () {
   function build() {
     if (!document.getElementById("sgcss")) { var st = document.createElement("style"); st.id = "sgcss"; st.textContent = CSS; document.head.appendChild(st); }
     EL = document.createElement("div"); EL.id = "sg";
-    EL.innerHTML = '<div class="sg-hero"><div class="sg-orb"><canvas></canvas><div class="sg-av"></div></div><div class="sg-rn"><i></i>Я рядом</div>' +
+    EL.innerHTML = '<div class="sg-hero"><div class="sg-orb"><canvas></canvas><div class="sg-av"></div></div><div class="sg-rn"><i></i><span id="sgHint">Нажмите на фото, чтобы закрыть</span></div>' +
       '<div class="sg-tools"><div class="sg-g">' + '<button class="sg-ib" data-d aria-label="Дневник"><b>📖</b><span>Дневник</span></button>' + (TEST ? '<button class="sg-ib" data-lib title="Выгрузить одобренные"><b>📤</b><span>Библиотека</span><i>0</i></button>' : "") + '</div><div class="sg-g">' + (fsOk() ? '<button class="sg-ib sg-fs" data-fs aria-pressed="false" aria-label="Во весь экран" title="Во весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Экран</span></button>' : "") + (speakable() ? '<button class="sg-ib" data-v aria-pressed="' + VOICE_ON + '" aria-label="Голос"><b>🔊</b><span>Голос</span></button>' : "") + '</div></div></div>' +
-      '<div class="sg-feed"></div><div class="sg-bar"><button data-book>Вступление</button><button data-toc>Содержание</button></div>' +
+      '<div class="sg-feed"></div><div class="sg-bar"><button data-toc>Содержание</button></div>' +
       '<form class="sg-in">' + (SRC ? '<button type="button" class="sg-mic" aria-label="Сказать голосом">' + MIC + "</button>" : "") +
       '<input type="text" placeholder="Напишите или скажите…" enterkeyhint="send" autocomplete="off"><button type="submit" class="sg-send" aria-label="Отправить">➤</button>' + (SRC && speakable() ? '<button type="button" class="sg-conv" aria-pressed="false" aria-label="Разговор голосом" title="Разговор голосом">' + WAVE + '</button>' : '') + '</form>';
     document.body.appendChild(EL); FEED = EL.querySelector(".sg-feed"); IN = EL.querySelector("input"); CV = EL.querySelector("canvas");
@@ -6176,9 +6177,8 @@ window.SG_DIARY = (function () {
     CB = EL.querySelector(".sg-conv"); if (CB) CB.onclick = function () { convSet(!CONV); if (CONV && window.__sgStop && !Q.length) {} };
     var vb = EL.querySelector("[data-v]"); if (vb) vb.onclick = function () { VOICE_ON = !VOICE_ON; D.voice = VOICE_ON; DI.save(); vb.setAttribute("aria-pressed", VOICE_ON);
       if (VOICE_ON) { var last = [].slice.call(FEED.querySelectorAll(".sg-s[data-say]")).pop(); if (last) speak(last.getAttribute("data-say"), last); } else { Q = []; convSet(false); if (window.__sgStop) window.__sgStop(); } };
-    IN.addEventListener("input", function () { if (talking() || Q.length) stopTalk(); }); EL.querySelector(".sg-orb").onclick = function () { if (talking() || Q.length) stopTalk(); }; IN.addEventListener("focus", function () { setTimeout(fit, 250); setTimeout(scroll, 300); }); IN.addEventListener("blur", function () { setTimeout(fit, 200); }); fit(); EL.querySelector("[data-d]").onclick = diary; var fb = EL.querySelector("[data-fs]"); if (fb) { fb.onclick = fsToggle; document.addEventListener("fullscreenchange", function () { fb.setAttribute("aria-pressed", !!document.fullscreenElement); }); document.addEventListener("webkitfullscreenchange", function () { fb.setAttribute("aria-pressed", !!document.webkitFullscreenElement); }); } var lb = EL.querySelector("[data-lib]"); if (lb) { lb.onclick = libExport; libCount(); }
+    IN.addEventListener("input", function () { if (talking() || Q.length) stopTalk(); }); EL.querySelector(".sg-orb").onclick = function () { if (talking() || Q.length) stopTalk(); else hide(); }; IN.addEventListener("focus", function () { setTimeout(fit, 250); setTimeout(scroll, 300); }); IN.addEventListener("blur", function () { setTimeout(fit, 200); }); fit(); EL.querySelector("[data-d]").onclick = diary; var fb = EL.querySelector("[data-fs]"); if (fb) { fb.onclick = fsToggle; document.addEventListener("fullscreenchange", function () { fb.setAttribute("aria-pressed", !!document.fullscreenElement); }); document.addEventListener("webkitfullscreenchange", function () { fb.setAttribute("aria-pressed", !!document.webkitFullscreenElement); }); } var lb = EL.querySelector("[data-lib]"); if (lb) { lb.onclick = libExport; libCount(); }
     EL.querySelector("[data-toc]").onclick = function () { toBook(1); };
-    EL.querySelector("[data-book]").onclick = function () { toBook(0); };
     torus();
   }
   function fab() {
@@ -6186,8 +6186,8 @@ window.SG_DIARY = (function () {
     f = document.createElement("button"); f.id = "sgFab"; f.type = "button"; f.setAttribute("aria-label", "Цифровой проводник Сергий Логос");
     var ph = photo(); if (ph) f.style.backgroundImage = 'url("' + ph + '")'; f.onclick = function () { if (f._nc && Date.now() - f._nc < 450) return; show(); };
     f.addEventListener("pointerdown", function (e) { if (!f.classList.contains("inbook")) return; FABDR = { x: e.clientX, y: e.clientY, m: false }; try { f.setPointerCapture(e.pointerId); } catch (_) {} });
-    f.addEventListener("pointermove", function (e) { if (!FABDR) return; if (!FABDR.m && Math.abs(e.clientX - FABDR.x) + Math.abs(e.clientY - FABDR.y) > 8) FABDR.m = true; if (FABDR.m) { f.style.left = (e.clientX - 17) + "px"; f.style.right = "auto"; f.style.top = (e.clientY - 17) + "px"; f.style.bottom = "auto"; } });
-    var fend = function (e) { if (!FABDR) return; var m = FABDR.m; FABDR = null; if (m) { f._nc = Date.now(); try { localStorage.setItem("azb.sg.fab", JSON.stringify({ s: e.clientX < innerWidth / 2 ? "l" : "r", y: Math.round(Math.min(Math.max(e.clientY - 17, 56), innerHeight - 90)) })); } catch (_) {} placeFab(); } };
+    f.addEventListener("pointermove", function (e) { if (!FABDR) return; if (!FABDR.m && Math.abs(e.clientX - FABDR.x) + Math.abs(e.clientY - FABDR.y) > 8) FABDR.m = true; if (FABDR.m) { f.style.left = (e.clientX - 23) + "px"; f.style.right = "auto"; f.style.top = (e.clientY - 23) + "px"; f.style.bottom = "auto"; } });
+    var fend = function (e) { if (!FABDR) return; var m = FABDR.m; FABDR = null; if (m) { f._nc = Date.now(); try { localStorage.setItem("azb.sg.fab", JSON.stringify({ s: e.clientX < innerWidth / 2 ? "l" : "r", y: Math.round(Math.min(Math.max(e.clientY - 23, 56), innerHeight - 90)) })); } catch (_) {} placeFab(); } };
     f.addEventListener("pointerup", fend); f.addEventListener("pointercancel", fend);
     document.body.appendChild(f); return f;
   }
@@ -6198,8 +6198,8 @@ window.SG_DIARY = (function () {
     var o = document.getElementById("open"), H = (window.visualViewport ? window.visualViewport.height : innerHeight), vis = false;
     if (o && o.offsetParent) { var q0 = o.getBoundingClientRect(), cx = q0.left + q0.width / 2, cy = q0.top + q0.height / 2;
       if (q0.width > 0 && cx > 0 && cx < innerWidth && cy > 0 && cy < innerHeight) { var top0 = document.elementFromPoint(cx, cy); vis = !!top0 && (top0 === o || o.contains(top0)) && +getComputedStyle(o).opacity > 0.5; } }
-    if (!vis) { f.classList.add("inbook"); var ps = { s: "l", y: Math.round(H / 2 - 17) }; try { ps = JSON.parse(localStorage.getItem("azb.sg.fab")) || ps; } catch (_) {}
-      f.style.width = f.style.height = "34px"; f.style.top = Math.min(ps.y, H - 90) + "px"; f.style.bottom = "auto"; if (ps.s === "r") { f.style.left = "auto"; f.style.right = "-12px"; } else { f.style.right = "auto"; f.style.left = "-12px"; } return; }
+    if (!vis) { f.classList.add("inbook"); var ps = { s: "l", y: Math.round(H / 2 - 23) }; try { ps = JSON.parse(localStorage.getItem("azb.sg.fab")) || ps; } catch (_) {}
+      f.style.width = f.style.height = "46px"; f.style.top = Math.min(ps.y, H - 90) + "px"; f.style.bottom = "auto"; if (ps.s === "r") { f.style.left = "auto"; f.style.right = "-14px"; } else { f.style.right = "auto"; f.style.left = "-14px"; } return; }
     f.style.right = "";
     f.classList.remove("inbook");
     var r = o.getBoundingClientRect(), top = r.bottom + 7, sz = Math.max(40, Math.min(56, Math.floor(H - top - 10)));
