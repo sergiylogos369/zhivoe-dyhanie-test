@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.22";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.23";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5995,11 +5995,18 @@ window.SG_DIARY = (function () {
   /* подбор: таблица библиотеки + личная история (что помогло раньше в похожем состоянии) */
   function offer(need, force) {
     CUR.need = need; var arr = L.pick(need).slice(), known = DI.helped(CUR.mood);
+    var ld = DI.lastDone(); if (known && ((CUR.off && CUR.off[known]) || (ld && PR[known] && ld.practice === PR[known].t && Date.now() - ld.t < 3 * 864e5))) known = null;
     if (!force && known && PR[known]) { arr = [known].concat(arr.filter(function (k) { return k !== known; })); return offerKey(known, arr, true); }
     offerKey(force || arr[0], arr);
   }
+  function altOffer(rej) {
+    CUR.off = CUR.off || {}; if (rej) CUR.off[rej] = 1;
+    var pool = L.list.filter(function (k) { return !CUR.off[k]; }); if (!pool.length) { CUR.off = rej ? (function () { var o = {}; o[rej] = 1; return o; })() : {}; pool = L.list.filter(function (k) { return k !== rej; }); }
+    var pref = (L.pick(CUR.need && L.pick(CUR.need) ? CUR.need : "unsure") || []).filter(function (k) { return pool.indexOf(k) >= 0; })[0] || pool[0];
+    offerKey(pref, [pref].concat(pool.filter(function (k) { return k !== pref; })));
+  }
   function offerKey(k, arr, known) {
-    var p = PR[k]; s(say(known ? "offer_known" : "offer", { p: p.t }), function () { card(k); chips([
+    CUR.off = CUR.off || {}; CUR.off[k] = 1; var p = PR[k]; s(say(known ? "offer_known" : "offer", { p: p.t }), function () { card(k); chips([
       ["Давайте", function () { start(k); }, 1],
       arr && arr[1] && arr[1] !== k ? ["Другой вариант", function () { offerKey(arr[1], arr.slice(1)); }] : ["Выбрать из списка", list],
       ["Не сейчас", function () { DI.rec({ mood: CUR.mood, need: CUR.need, declined: p.t }); s(say("decline"), menu); }]]); });
@@ -6070,7 +6077,9 @@ window.SG_DIARY = (function () {
       return s(say("crisis", { help: L.help[D.region] || L.help.eu }), function () { chips([["Поговорить", talk], ["Записаться к Сергию", function () { toBook(1); }]]); }); }
     if (L.safety.medical.test(t)) return s(say("medical"), menu);
     if (WAIT) { var w = WAIT; WAIT = null; return w(t); }
+    var neg = /(^|[\s,.!?])(не|без|кроме)\s+(\S+\s+){0,2}?(стрельн|бутейк|вим|хоф|одуванч|коггерент|когерент|квадрат|гармон)/i.test(t), alt = /(друго|иное|иной|не то\b|что-?то ещё|что-?нибудь ещё|ещё вариант|поменя|надоел|опять|снова одно)/i.test(t);
     var it = L.intent(t); if (it) { var a = it.split(":"); DI.crumb(a[1]);
+      if (a[0] === "p" && (neg || alt)) { CUR.need = CUR.need || "по запросу"; return altOffer(a[1]); }
       if (a[0] === "p") { CUR.need = "по запросу"; return offerKey(a[1]); }
       if (a[0] === "n") return offer(a[1]);
       if (a[0] === "m") { CUR.mood = { anxiety: "тревога", tired: "усталость", good: "хорошее" }[a[1]]; return ({ anxiety: anxiety, tired: tired, good: good })[a[1]](); }
@@ -6078,6 +6087,7 @@ window.SG_DIARY = (function () {
       if (a[1] === "toc") return s("Открываю содержание.", function () { toBook(1); });
       if (a[1] === "diary") return diary();
     }
+    if (alt && /(практик|упражнен|дыхан|попробу|давай|предлож)/i.test(t) && t.length < 80) return altOffer();
     ask(t);
   }
 
