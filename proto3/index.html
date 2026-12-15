@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.26";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.27";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6164,6 +6164,15 @@ window.SG_DIARY = (function () {
     f = document.createElement("button"); f.id = "sgFab"; f.type = "button"; f.setAttribute("aria-label", "Цифровой проводник Сергий Логос");
     var ph = photo(); if (ph) f.style.backgroundImage = 'url("' + ph + '")'; f.onclick = show; document.body.appendChild(f); return f;
   }
+  function placeFab() {
+    var f = document.getElementById("sgFab"); if (!f || f.style.display === "none") return;
+    var o = document.getElementById("open"), vis = o && o.offsetParent && getComputedStyle(o).visibility !== "hidden", H = (window.visualViewport ? window.visualViewport.height : innerHeight);
+    if (!vis) { f.style.top = f.style.width = f.style.height = f.style.bottom = f.style.left = ""; return; }
+    var r = o.getBoundingClientRect(), top = r.bottom + 7, sz = Math.max(34, Math.min(52, Math.floor(H - top - 34)));
+    var tp = document.getElementById("sgTip"); if (tp) { tp.style.left = (Math.max(12, Math.round(r.left)) + sz + 8) + "px"; tp.style.bottom = "auto"; tp.style.top = Math.max(top - 2, 0) + "px"; tp.style.maxWidth = "calc(100vw - " + (Math.max(12, Math.round(r.left)) + sz + 20) + "px)"; tp.style.fontSize = "12.5px"; }
+    f.style.top = top + "px"; f.style.bottom = "auto"; f.style.left = Math.max(12, Math.round(r.left)) + "px"; f.style.width = f.style.height = sz + "px";
+  }
+  setInterval(placeFab, 400); window.addEventListener("resize", placeFab);
   function show() { window.__sgVoiceMode = true;
     try { if (window.WS2) window.WS2.close(); } catch (e) {} [].forEach.call(document.querySelectorAll(".ws2-gd"), function (g) { g.remove(); });
     var tip = document.getElementById("sgTip"); if (tip) tip.remove();
