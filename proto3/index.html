@@ -2657,6 +2657,8 @@ async function brainAsk(t){ const ctl = new AbortController(), to = setTimeout((
   finally { clearTimeout(to); } }
 let busy = false, lastSent = "", lastSentAt = 0;
 window.__sgSay = function (t, el) { return sayVoice(t, null, el); }; window.__sgStop = function () { stopVoice(); }; window.__sgTts = function (t) { var b = VCACHE.get(t); if (b) return Promise.resolve(b); return fetch(API + "/api/tts", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text:t, client:CLIENT})}).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { VCACHE.set(t, b); return b; }); }; window.__sgSpeaking = function () { return !!(VOICE.el && !VOICE.el.paused); };
+window.__sgPlay = async function (t, bubEl) { stopVoice(); const my = {}; VOICE.cur = my; let blob = null; for (let k = 0; k < 3 && !blob; k++) { try { blob = await window.__sgTts(t); } catch (e) { await new Promise(function (r) { setTimeout(r, 500); }); } if (VOICE.cur !== my) return false; } if (!blob) return false; const el = new Audio(); el.src = VOICE.url = URL.createObjectURL(blob); VOICE.el = el; return new Promise(function (res) { el.onended = function () { res(true); }; el.onerror = function () { res(false); }; el.onpause = function () { if (VOICE.cur !== my) return res(false); if (el.ended) return; setTimeout(function () { if (VOICE.cur === my && el.paused && !el.ended) el.play().catch(function () { res(false); }); }, 250); }; el.play().catch(function () { res(false); }); }); };
+
 window.__sgAsk = function (t) { hist.push({role:"user", content:t}); return brainAsk(t).then(function (r) { if (r && r.answer) hist.push({role:"assistant", content:r.answer}); return r; }); };
 // ===== правки 04.12 (вечер) =====
 // живые сцены: ветерок, «пружина» головки одуванчика, пылинки, лепестки и частицы у сферы, пламя
@@ -4342,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.19";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.20";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5717,7 +5719,7 @@ window.SG_DIARY = (function () {
     "#sg.kb .sg-bar{display:none}" +
     "#sg .sg-av{position:absolute;left:50%;top:50%;margin:-31px 0 0 -31px;width:62px;height:62px;border-radius:50%;background:#56704a center/cover no-repeat;box-shadow:0 0 0 2px #f4f1e8,0 0 0 3px rgba(196,154,62,.55),0 4px 12px rgba(40,60,30,.25);transform:scale(var(--sgs,1));cursor:pointer}" +
     "#sg #sg-dummy{display:none}" +
-    "#sg .sg-rn{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:#3f5636;letter-spacing:.2px;padding:2px 0 4px}#sg .sg-rn i{width:9px;height:9px;border-radius:50%;background:#6fae4f;box-shadow:0 0 0 0 rgba(111,174,79,.55);animation:sgLed 2.2s ease-in-out infinite}@keyframes sgLed{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(111,174,79,.5)}50%{opacity:.55;box-shadow:0 0 0 7px rgba(111,174,79,0)}}" +
+    "#sg .sg-rn{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:400;color:#3f5636;opacity:.85;letter-spacing:.2px;padding:2px 0 4px}#sg .sg-rn i{width:7px;height:7px;border-radius:50%;background:#7fae63;box-shadow:0 0 0 0 rgba(111,174,79,.55);animation:sgLed 2.2s ease-in-out infinite}@keyframes sgLed{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(111,174,79,.5)}50%{opacity:.55;box-shadow:0 0 0 7px rgba(111,174,79,0)}}" +
     "#sg .sg-hero{padding-bottom:0}" +
     "#sg .sg-tools{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;pointer-events:none}#sg .sg-g{display:flex;flex-direction:column;gap:8px;pointer-events:auto}" +
     "#sg #sg-dummy2{display:none}" +
@@ -5778,7 +5780,7 @@ window.SG_DIARY = (function () {
   /* ---------- голос: синтезированный голос Сергия с сервера книги ---------- */
   function speakable() { return typeof window.__sgSay === "function"; }
   function chunkify(t) {
-    var re = /[^.!?…]+[.!?…]*\s*/g, m, ss = [], max = 520;
+    var re = /[^.!?…]+[.!?…]*\s*/g, m, ss = [], max = 2400;
     while ((m = re.exec(t))) { if (ss.length && m.index >= max) break; ss.push([m.index, m.index + m[0].length]); }
     if (!ss.length) ss = [[0, t.length]];
     var ch = [], f = ss[0];
@@ -5811,10 +5813,11 @@ window.SG_DIARY = (function () {
     PEND = true;
     (async function () {
       for (var i = 0; i < pcs.length; i++) {
-        if (my !== SPK) return; pre(i); pre(i + 1); pre(i + 2); await pre(i); if (my !== SPK) return;
+        if (my !== SPK) return; pre(i); pre(i + 1); await pre(i); if (my !== SPK) return;
         if (ks) { ks.forEach(function (k, j) { k.classList.toggle("sg-now", j === i); }); seeSpan(ks[i]); }
-        try { await window.__sgSay(pcs[i], el); } catch (e) {}
-        while (my === SPK && typeof window.__sgSpeaking === "function" && window.__sgSpeaking()) await sleep(60);
+        if (typeof window.__sgPlay === "function") { var ok = false; try { ok = await window.__sgPlay(pcs[i], el); } catch (e) {} if (!ok && my === SPK) { try { ok = await window.__sgPlay(pcs[i], el); } catch (e) {} } }
+        else { try { await window.__sgSay(pcs[i], el); } catch (e) {}
+          while (my === SPK && typeof window.__sgSpeaking === "function" && window.__sgSpeaking()) await sleep(60); }
       }
       if (my === SPK) { PEND = false; if (ks) ks.forEach(function (k) { k.classList.remove("sg-now"); }); }
     })();
