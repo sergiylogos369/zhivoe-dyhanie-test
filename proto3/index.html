@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.27";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.28";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5751,7 +5751,7 @@ window.SG_DIARY = (function () {
     "#sg .sg-e{background:#fff;border-radius:14px;padding:10px 12px;border:1px solid rgba(86,112,74,.2);font-size:14px;line-height:1.45}#sg .sg-e i{color:#5d7455;font-style:normal;font-size:12.5px}" +
     "#sg .sg-e button{float:right;border:0;background:none;color:#9b5b4a;font:inherit;font-size:13px}" +
     "#sg .sg-k{opacity:.62;transition:opacity .25s,background .25s;border-radius:4px}#sg .sg-k.sg-now{opacity:1;background:rgba(196,154,62,.2);box-decoration-break:clone;-webkit-box-decoration-break:clone}" +
-    "#sgFab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147479000;width:56px;height:56px;border-radius:50%;border:3px solid #f2efe6;box-shadow:0 0 0 2px rgba(127,156,108,.55),0 4px 14px rgba(30,40,25,.3);background:#56704a center/cover no-repeat;display:none;animation:sgFabP 2.4s ease-in-out infinite}#sgFab::after{content:\"Я рядом\";position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;font:300 11.5px/1 system-ui,sans-serif;color:#3f5636;letter-spacing:.3px;text-shadow:0 0 4px #f2efe6,0 0 4px #f2efe6}@keyframes sgFabP{0%,100%{box-shadow:0 0 0 2px rgba(127,156,108,.55),0 0 0 0 rgba(127,156,108,.5),0 4px 14px rgba(30,40,25,.3);transform:scale(1)}50%{box-shadow:0 0 0 2px rgba(127,156,108,.8),0 0 0 12px rgba(127,156,108,0),0 4px 14px rgba(30,40,25,.3);transform:scale(1.07)}}@media(prefers-reduced-motion:reduce){#sgFab{animation:none}}" +
+    "#sgFab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147479000;width:56px;height:56px;border-radius:50%;border:3px solid #f2efe6;box-shadow:0 0 0 2px rgba(127,156,108,.55),0 4px 14px rgba(30,40,25,.3);background:#56704a center/cover no-repeat;display:none;animation:sgFabP 2.4s ease-in-out infinite}#sgFab::after{content:\"Я рядом\";position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;font:300 13px/1 system-ui,sans-serif;color:#3f5636;letter-spacing:.3px;text-shadow:0 0 4px #f2efe6,0 0 4px #f2efe6}#sgFab.tip::after{opacity:0}@keyframes sgFabP{0%,100%{box-shadow:0 0 0 2px rgba(127,156,108,.55),0 0 0 0 rgba(127,156,108,.5),0 4px 14px rgba(30,40,25,.3);transform:scale(1)}50%{box-shadow:0 0 0 2px rgba(127,156,108,.8),0 0 0 12px rgba(127,156,108,0),0 4px 14px rgba(30,40,25,.3);transform:scale(1.07)}}@media(prefers-reduced-motion:reduce){#sgFab{animation:none}}" +
     "@keyframes sgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}" +
     "@keyframes sgPulse{50%{box-shadow:0 0 0 8px rgba(180,85,63,.18)}}" +
     "@keyframes sgGlow{50%{box-shadow:0 0 0 6px rgba(127,156,108,.25),0 4px 14px rgba(30,40,25,.3)}}";
@@ -6081,12 +6081,30 @@ window.SG_DIARY = (function () {
       chips(ch);
     }).catch(function () { ty.remove(); busy = false; s("Простите, ответ не дошёл. Попробуйте ещё раз чуть позже.", menu); });
   }
+  /* ---------- навигация по книге голосом и текстом (15.12) ---------- */
+  var NAV = [[0, "Вступление", ["вступл", "введен", "предисл"]], [2, "Начало пути", ["начало пути"]], [3, "Как устроена книга", ["устроен"]], [4, "С чего начать", ["начать", "начина"]],
+    [5, "Как проходят практики", ["проходят"]], [6, "Знакомство с дыханием", ["знаком"]], [7, "Противопоказания и важное", ["противопоказ", "ограничен"]], [8, "Результаты теста", ["результат", "тест"]],
+    [9, "Выберите направление", ["направлен"]], [10, "Хочу успокоиться", ["успоко", "спокой"]], [11, "Хочу восстановиться", ["восстанов"]], [12, "Хочу наполниться энергией", ["энерг", "наполн"]],
+    [13, "Конструктор дыхания", ["конструктор"]], [14, "Библиотека дыхательных практик", ["библиотек"]], [15, "Новичок", ["новичок", "новичк"]], [16, "Ученик", ["ученик"]], [18, "Мастер", ["мастер"]],
+    [19, "Дыхательные методы", ["методы", "методик"]], [20, "Гимнастика Стрельниковой", ["стрельник"]], [21, "Метод Бутейко", ["бутейк"]], [22, "Метод Вима Хофа", ["хоф", "вим"]],
+    [23, "Психологическая поддержка", ["психолог", "психическ"]], [25, "Поддержать «Азбуку»", ["поддержать", "донат", "пожертв"]], [26, "Ваш вклад", ["вклад"]], [27, "Друзья и сторонники", ["друзья", "сторонник"]]];
+  function goPage(pg) { var n = 0, iv = setInterval(function () { if (++n > 26 || (!talking() && !Q.length)) { clearInterval(iv); UT = Date.now(); toBook(pg); } }, 150); }
+  function navTry(t) {
+    var tt = norm(t), ws = tt.split(" ").filter(Boolean);
+    if (!/(откр|покаж|перейд|перей|найд|отвед|веди|почита|прочита|посмотр|страниц|раздел|глав|хочу поддержать|хочу сделать вклад)/.test(tt)) return false;
+    var sc = NAV.map(function (e) { var n = 0; e[2].forEach(function (k) { if (ws.some(function (w) { return w.indexOf(k) === 0 || (k.indexOf(" ") > 0 && tt.indexOf(k) >= 0); })) n++; }); return [n, e]; }).filter(function (x) { return x[0] > 0; });
+    if (!sc.length) return false;
+    var mx = Math.max.apply(null, sc.map(function (x) { return x[0]; })), top = sc.filter(function (x) { return x[0] === mx; });
+    if (top.length === 1) { var e = top[0][1]; DI.crumb("nav"); s("Открываю «" + e[1] + "».", function () { goPage(e[0]); }); return true; }
+    s("Уточните, куда именно:", function () { chips(top.slice(0, 4).map(function (x) { return [x[1][1], function () { goPage(x[1][0]); }]; })); }); return true;
+  }
   function free(t) {
     stopTalk(); msg(t, "u"); clearChips();
     if (L.safety.crisis.test(t)) { DI.rec({ mood: "нужна поддержка" }); WAIT = null;
       return s(say("crisis", { help: L.help[D.region] || L.help.eu }), function () { chips([["Поговорить", talk], ["Записаться к Сергию", function () { toBook(1); }]]); }); }
     if (L.safety.medical.test(t)) return s(say("medical"), menu);
     if (WAIT) { var w = WAIT; WAIT = null; return w(t); }
+    if (navTry(t)) return;
     var neg = /(^|[\s,.!?])(не|без|кроме)\s+(\S+\s+){0,2}?(стрельн|бутейк|вим|хоф|одуванч|коггерент|когерент|квадрат|гармон)/i.test(t), alt = /(друго|иное|иной|не то\b|что-?то ещё|что-?нибудь ещё|ещё вариант|поменя|надоел|опять|снова одно)/i.test(t);
     var it = L.intent(t); if (it) { var a = it.split(":"); DI.crumb(a[1]);
       if (a[0] === "p" && (neg || alt)) { CUR.need = CUR.need || "по запросу"; return altOffer(a[1]); }
@@ -6166,10 +6184,12 @@ window.SG_DIARY = (function () {
   }
   function placeFab() {
     var f = document.getElementById("sgFab"); if (!f || f.style.display === "none") return;
-    var o = document.getElementById("open"), vis = o && o.offsetParent && getComputedStyle(o).visibility !== "hidden", H = (window.visualViewport ? window.visualViewport.height : innerHeight);
+    var o = document.getElementById("open"), H = (window.visualViewport ? window.visualViewport.height : innerHeight), vis = false;
+    if (o && o.offsetParent) { var q0 = o.getBoundingClientRect(), cx = q0.left + q0.width / 2, cy = q0.top + q0.height / 2;
+      if (q0.width > 0 && cx > 0 && cx < innerWidth && cy > 0 && cy < innerHeight) { var top0 = document.elementFromPoint(cx, cy); vis = !!top0 && (top0 === o || o.contains(top0)) && +getComputedStyle(o).opacity > 0.5; } }
     if (!vis) { f.style.top = f.style.width = f.style.height = f.style.bottom = f.style.left = ""; return; }
-    var r = o.getBoundingClientRect(), top = r.bottom + 7, sz = Math.max(34, Math.min(52, Math.floor(H - top - 34)));
-    var tp = document.getElementById("sgTip"); if (tp) { tp.style.left = (Math.max(12, Math.round(r.left)) + sz + 8) + "px"; tp.style.bottom = "auto"; tp.style.top = Math.max(top - 2, 0) + "px"; tp.style.maxWidth = "calc(100vw - " + (Math.max(12, Math.round(r.left)) + sz + 20) + "px)"; tp.style.fontSize = "12.5px"; }
+    var r = o.getBoundingClientRect(), top = r.bottom + 7, sz = Math.max(40, Math.min(56, Math.floor(H - top - 10)));
+    var tp = document.getElementById("sgTip"); f.classList.toggle("tip", !!tp); if (tp) { tp.style.left = (Math.max(12, Math.round(r.left)) + sz + 8) + "px"; tp.style.bottom = "auto"; tp.style.top = Math.max(top - 2, 0) + "px"; tp.style.maxWidth = "calc(100vw - " + (Math.max(12, Math.round(r.left)) + sz + 20) + "px)"; tp.style.fontSize = "12.5px"; }
     f.style.top = top + "px"; f.style.bottom = "auto"; f.style.left = Math.max(12, Math.round(r.left)) + "px"; f.style.width = f.style.height = sz + "px";
   }
   setInterval(placeFab, 400); window.addEventListener("resize", placeFab);
