@@ -2652,7 +2652,7 @@ function brainFoot(){ const f = OB.querySelector(".ob-foot"); if (f) f.textConte
 if (location.protocol.indexOf("http") === 0 && (API || location.port === "8765")) fetch(API + "/api/status?client=" + encodeURIComponent(CLIENT)).then(r => r.ok ? r.json() : null).then(s => { if (s && s.llm) { BRAIN.on = true; BRAIN.left = s.left; BRAIN.limit = s.limit; VOICE.ok = !!s.voice; vtgUpdate(); brainFoot(); } }).catch(() => {});
 async function brainAsk(t){ const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 45000);
   try { const r = await fetch(API + "/api/ask", {method:"POST", headers:{"Content-Type":"application/json"}, signal:ctl.signal,
-      body:JSON.stringify({question:t, fragments:[], history:hist.slice(0, -1).slice(-4), client:CLIENT})});
+      body:JSON.stringify({question:t, fragments:[], history:hist.slice(0, -1).slice(-4), client:CLIENT, voice:!!window.__sgVoiceMode})});
     const res = await r.json(); if (typeof res.left === "number") { BRAIN.left = res.left; brainFoot(); } return res; }
   finally { clearTimeout(to); } }
 let busy = false, lastSent = "", lastSentAt = 0;
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.20";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.21";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6143,13 +6143,13 @@ window.SG_DIARY = (function () {
     f = document.createElement("button"); f.id = "sgFab"; f.type = "button"; f.setAttribute("aria-label", "Цифровой проводник Сергий Логос");
     var ph = photo(); if (ph) f.style.backgroundImage = 'url("' + ph + '")'; f.onclick = show; document.body.appendChild(f); return f;
   }
-  function show() {
+  function show() { window.__sgVoiceMode = true;
     try { if (window.WS2) window.WS2.close(); } catch (e) {} [].forEach.call(document.querySelectorAll(".ws2-gd"), function (g) { g.remove(); });
     var tip = document.getElementById("sgTip"); if (tip) tip.remove();
     if (!EL) build(); EL.style.display = "flex"; EL.classList.remove("compact"); fit(); var bf = document.getElementById("bk2fab"); if (bf) bf.style.visibility = "hidden"; fab().style.display = "none";
     FEED.innerHTML = ""; D.visits++; FIRST = !D.met; if (!D.met) D.met = Date.now(); D.last = Date.now(); DI.save(); begin();
   }
-  function hide() { var bf = document.getElementById("bk2fab"); if (bf) bf.style.visibility = ""; if (EL) { EL.style.display = "none"; if (CONV) convSet(false); Q = []; } fab().style.display = "block"; }
+  function hide() { window.__sgVoiceMode = false; var bf = document.getElementById("bk2fab"); if (bf) bf.style.visibility = ""; if (EL) { EL.style.display = "none"; if (CONV) convSet(false); Q = []; } fab().style.display = "block"; }
   window.SG = { open: show, close: hide, reset: function () { DI.reset(); location.reload(); } };
   /* 15.12: обложка остаётся обложкой; книга — по кнопке «Открыть книгу»; проводник — по круглой кнопке с фото */
   function hintFab() { var f = fab(); if (document.getElementById("sgTip")) return; var t = document.createElement("div"); t.id = "sgTip"; t.textContent = "Я рядом. Нажмите, чтобы поговорить";
