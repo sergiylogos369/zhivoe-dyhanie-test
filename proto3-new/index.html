@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 0.5</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 0.6</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -6273,10 +6273,13 @@ window.SG_DIARY = (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
 
-  var GREEN = "background:linear-gradient(180deg,#86a870 0%,#678a54 48%,#52703f 100%)!important;color:#fff!important;border:1px solid #466036!important;" +
-    "box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -2px 4px rgba(20,35,10,.22),0 4px 0 #38502c,0 9px 16px rgba(35,50,25,.32)!important;text-shadow:0 1px 1px rgba(0,0,0,.25)";
-  var IVORY = "background:linear-gradient(180deg,#fffdf8 0%,#f6f1e3 55%,#ece5d2 100%)!important;color:#35492b!important;border:1px solid #d3cbb2!important;" +
-    "box-shadow:inset 0 1.5px 0 #fff,0 3px 0 #c6bda3,0 7px 12px rgba(60,70,40,.2)!important";
+  var NOISE = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E\")";
+  var GREEN = "background:" + NOISE + ",radial-gradient(120% 80% at 30% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%),linear-gradient(180deg,#8cab76 0%,#6b8d58 45%,#4f6c3d 100%)!important;" +
+    "background-blend-mode:soft-light,normal,normal!important;color:#fff!important;border:1px solid #43592f!important;" +
+    "box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -3px 6px rgba(22,38,12,.32),inset 0 0 0 1px rgba(255,255,255,.08),0 4px 0 #37492a,0 6px 3px rgba(35,48,22,.25),0 12px 20px rgba(35,50,25,.3)!important;text-shadow:0 -1px 0 rgba(20,32,10,.35)";
+  var IVORY = "background:" + NOISE + ",radial-gradient(120% 80% at 30% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 60%),linear-gradient(180deg,#fdfbf4 0%,#f3eedf 50%,#e6dec8 100%)!important;" +
+    "background-blend-mode:soft-light,normal,normal!important;color:#35492b!important;border:1px solid #cdc4a9!important;" +
+    "box-shadow:inset 0 1.5px 0 #fff,inset 0 -3px 6px rgba(120,105,60,.14),0 4px 0 #c3b99c,0 6px 3px rgba(80,72,40,.14),0 11px 18px rgba(70,72,40,.2)!important";
 
   var css = document.createElement("style");
   css.textContent = [
@@ -6284,8 +6287,14 @@ window.SG_DIARY = (function () {
     "html body.x-on-toc #bk2 .bk-top button.bk-ribbon{display:none!important}",
 
     /* кнопки: объёмные, с нажатием */
-    "html body #open,html body #bk2 .bk-top button.bk-ribbon,html body #xrow button:first-child,html body #sg .sg-in .sg-conv,html body #sg .sg-c.pri{" + GREEN + "}",
-    "html body #resume,html body #bk2 .bk-top .bk-close,html body #bk2 .bk-nav button,html body #xrow button:last-child,html body #sg .sg-c:not(.pri),html body #sg .sg-ib{" + IVORY + "}",
+    "html body .cbtns button#open.btn.btn.btn,html body #bk2 .bk-top button.bk-ribbon,html body #bk2 .bk-quick button:first-child,html body #xrow button:first-child,html body #sg .sg-in .sg-conv,html body #sg .sg-c.pri{" + GREEN + "}",
+    "html body .cbtns button#resume.btn.btn.btn,html body #bk2 .bk-top .bk-close,html body #bk2 .bk-top .bk-fs,html body #bk2 .bk-nav button,html body #bk2 .bk-quick button.x-guide,html body #bk2 .tp-aud,html body #bk2 .ac,html body #bk2 .tile,html body #bk2 .mode,html body #xrow button:last-child,html body #sg .sg-c:not(.pri),html body #sg .sg-ib{" + IVORY + "}",
+    "html body #bk2 .bk-quick button:first-child *{color:#fff!important}",
+    "#bk2 .bk-quick{padding-bottom:6px}#bk2 .bk-quick button{border-radius:18px!important}",
+    /* поиск — утоплен в страницу */
+    "html body #bk2 input.bk-find,html body #bk2 .bk-find input{background:" + NOISE + ",linear-gradient(180deg,#ded7c2 0%,#e9e3d1 45%,#f3eee0 100%)!important;background-blend-mode:soft-light,normal!important;border:1px solid #c6bda1!important;box-shadow:inset 0 4px 9px rgba(72,62,30,.3),inset 0 1px 3px rgba(72,62,30,.35),inset 0 -1px 0 rgba(255,255,255,.7),0 1.5px 0 #fff!important}",
+    /* значок на фото: тап включает голос, поэтому звук, а не микрофон */
+    "html body .tp-mic{width:30px!important;height:30px!important;display:flex!important;align-items:center;justify-content:center;border-radius:50%;" + GREEN + "}.tp-mic svg{width:18px!important;height:18px!important;fill:none!important;stroke:#fff!important;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}",
     "html body #bk2 .bk-top button.bk-ribbon{font-weight:700}html body #bk2 .bk-top button.bk-ribbon *,html body #sg .sg-in .sg-conv *{color:#fff!important}",
     "#open,#resume,.bk-top button,.bk-nav button,.bk-quick button,.tile,.ach,.mode,.tp-play,#xrow button,#sg .sg-c,#sg .sg-ib,#sg .sg-conv,#sg .sg-send{transition:transform .12s ease,filter .12s ease}",
     "#open:active,#resume:active,.bk-top button:active,.bk-nav button:active,.bk-quick button:active,.tile:active,.ach:active,.mode:active,.tp-play:active,#xrow button:active,#sg .sg-c:active,#sg .sg-ib:active,#sg .sg-conv:active,#sg .sg-send:active{transform:translateY(3px) scale(.975)!important;filter:brightness(.96)}",
@@ -6309,7 +6318,7 @@ window.SG_DIARY = (function () {
     "html body #bk2 .bk-top .bk-fs{margin-left:auto!important}html body #bk2 .bk-top button.bk-ribbon{margin-left:8px!important}",
 
     /* вступление */
-    "html body #bk2 .tp-aud.x-intro,html body .tp-aud.x-intro.x-intro.x-intro{" + GREEN + "}.x-intro *{color:#fff!important}.x-intro .tp-play,.x-intro .tp-play *{color:#3f5636!important}",
+    "html body #bk2 .tp-aud.x-intro,html body .tp-aud.x-intro.x-intro.x-intro{" + GREEN + ";border-radius:18px!important}.x-intro *{color:#fff!important}.x-intro .tp-play,.x-intro .tp-play *{color:#3f5636!important}",
     "#xskip{display:block;margin:18px auto 0;background:none;border:0;color:#5f7d4f;font-family:inherit;font-size:15px;font-weight:600;text-decoration:underline;cursor:pointer}",
 
     /* диалог */
@@ -6403,6 +6412,8 @@ window.SG_DIARY = (function () {
     mandala($("canvas", b), b);
   }
   function tidy() {
+    $$(".tp-mic").forEach(function (m) { if (m._x) return; m._x = 1;
+      m.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>'; });
     var fab = $("#sgFab");
     $$(".tp").forEach(function (tp) {
       var card = $(".tp-aud", tp); if (!card || tp._x || !/Введение/.test(tp.textContent)) return; tp._x = 1;
