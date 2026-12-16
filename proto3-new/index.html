@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 0.3</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 0.4</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.42";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.43";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6243,6 +6243,11 @@ window.SG_DIARY = (function () {
   }
   function hide() { window.__sgVoiceMode = false; var bf = document.getElementById("bk2fab"); if (bf) bf.style.visibility = ""; if (EL) { EL.style.display = "none"; if (CONV) convSet(false); Q = []; } fab().style.display = "block"; }
   window.SG = { open: show, close: hide, reset: function () { DI.reset(); location.reload(); } };
+  /* 16.12: реплика с кнопкой по запросу книги (подсказка «что на этой странице»); не перебивает первое знакомство */
+  window.SG.tell = function (text, label, answer) {
+    if (!EL || busy || /Вести дневник\?/.test((FEED.lastElementChild && FEED.lastElementChild.previousElementSibling || {}).textContent || "")) return false;
+    s(text, function () { chips([[label, function () { s(answer); }]]); }); return true;
+  };
   /* 15.12: обложка остаётся обложкой; книга — по кнопке «Открыть книгу»; проводник — по круглой кнопке с фото */
   function hintFab() { var f = fab(); if (document.getElementById("sgTip")) return; var t = document.createElement("div"); t.id = "sgTip"; t.textContent = "Я рядом. Нажмите, чтобы поговорить";
     t.style.cssText = "position:fixed;left:80px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:2147479001;background:#fff;color:#3f5636;border-radius:14px;padding:8px 12px;font-size:13.5px;box-shadow:0 2px 10px rgba(0,0,0,.15);max-width:220px";
@@ -6267,26 +6272,53 @@ window.SG_DIARY = (function () {
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+
+  var GREEN = "background:linear-gradient(180deg,#86a870 0%,#678a54 48%,#52703f 100%)!important;color:#fff!important;border:1px solid #466036!important;" +
+    "box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -2px 4px rgba(20,35,10,.22),0 4px 0 #38502c,0 9px 16px rgba(35,50,25,.32)!important;text-shadow:0 1px 1px rgba(0,0,0,.25)";
+  var IVORY = "background:linear-gradient(180deg,#fffdf8 0%,#f6f1e3 55%,#ece5d2 100%)!important;color:#35492b!important;border:1px solid #d3cbb2!important;" +
+    "box-shadow:inset 0 1.5px 0 #fff,0 3px 0 #c6bda3,0 7px 12px rgba(60,70,40,.2)!important";
+
   var css = document.createElement("style");
   css.textContent = [
     "#sgTip{display:none!important}",
-    "#sgFab:not(.inbook)::after{content:'Я рядом';position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;color:#5f6e54;font:600 15px/1 system-ui,sans-serif}",
     ".tp-go,#bk2 .bk-toc .bk-chat,#bk2 .bk-toc .bk-chat.bk-ch,#obEntry{display:none!important}",
+    "html body.x-on-toc #bk2 .bk-top button.bk-ribbon{visibility:hidden}",
+
+    /* кнопки: объёмные, с нажатием */
+    "html body #open,html body #bk2 .bk-top button.bk-ribbon,html body #xrow button:first-child,html body #sg .sg-in .sg-conv,html body #sg .sg-c.pri{" + GREEN + "}",
+    "html body #resume,html body #bk2 .bk-top .bk-close,html body #bk2 .bk-nav button,html body #xrow button:last-child,html body #sg .sg-c:not(.pri),html body #sg .sg-ib{" + IVORY + "}",
+    "html body #bk2 .bk-top button.bk-ribbon{font-weight:700}html body #bk2 .bk-top button.bk-ribbon *,html body #sg .sg-in .sg-conv *{color:#fff!important}",
+    "#open,#resume,.bk-top button,.bk-nav button,.bk-quick button,.tile,.ach,.mode,.tp-play,#xrow button,#sg .sg-c,#sg .sg-ib,#sg .sg-conv,#sg .sg-send{transition:transform .12s ease,filter .12s ease}",
+    "#open:active,#resume:active,.bk-top button:active,.bk-nav button:active,.bk-quick button:active,.tile:active,.ach:active,.mode:active,.tp-play:active,#xrow button:active,#sg .sg-c:active,#sg .sg-ib:active,#sg .sg-conv:active,#sg .sg-send:active{transform:translateY(3px) scale(.975)!important;filter:brightness(.96)}",
+
+    /* содержание: две равные карточки */
     "#bk2 .bk-quick{grid-template-columns:1fr 1fr!important;align-items:stretch}",
-    "html body .bk-quick button.x-guide{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px!important;position:relative}",
-    ".x-guide .x-orb{position:relative;width:104px;height:104px}.x-guide .x-orb canvas{position:absolute;inset:0;width:104px;height:104px}",
-    ".x-guide .x-orb i{position:absolute;left:35px;top:35px;width:34px;height:34px;border-radius:50%;background:#56704a center/cover;box-shadow:0 0 0 1.5px #f4f1e8,0 0 0 2.5px rgba(196,154,62,.55),0 3px 8px rgba(40,60,30,.25)}",
-    ".x-guide b{font-size:16px;color:#2f4428}",
-    "html body .sheet.cover .b-cover{box-shadow:0 1px 1px rgba(30,40,20,.35),2px 2px 0 #efeadb,3px 3px 0 #c9c2ab,4px 4px 0 #efeadb,5px 5px 0 #c9c2ab,6px 6px 0 #ece7d6,7px 7px 0 #b3ac95,9px 11px 6px rgba(35,45,25,.32),16px 24px 30px rgba(35,45,25,.36),26px 42px 64px rgba(35,45,25,.24)!important}",
-    "#bk2 .tp-aud.x-intro,body .tp-aud.x-intro.x-intro.x-intro{background:#5f7d4f!important;background-image:none!important;border-color:#5f7d4f!important}.x-intro *{color:#fff!important}.x-intro .tp-play,.x-intro .tp-play *{color:#3f5636!important}",
-    "#xskip{display:block;margin:18px auto 0;background:none;border:0;color:#5f7d4f;font-family:inherit;font-size:15px;font-weight:600;text-decoration:underline;cursor:pointer}",
-    "html body #bk2 .bk-top button.bk-ribbon{background:linear-gradient(180deg,#7d9d68,#587647)!important;color:#fff!important;border:1px solid #4c683c!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 0 #3b5230,0 8px 14px rgba(35,50,25,.35)!important;text-shadow:0 1px 1px rgba(0,0,0,.25);font-weight:700}html body #bk2 .bk-top button.bk-ribbon *{color:#fff!important}",
+    "html body .bk-quick button.x-guide{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 6px 8px!important;position:relative}",
+    ".x-guide .x-orb{position:relative;width:128px;height:128px;margin:-7px 0 -9px}.x-guide .x-orb canvas{position:absolute;inset:0;width:128px;height:128px}",
+    ".x-guide .x-orb i{position:absolute;left:41px;top:41px;width:46px;height:46px;border-radius:50%;background:#56704a center/cover;box-shadow:0 0 0 2px #f4f1e8,0 0 0 3px rgba(196,154,62,.6),0 3px 9px rgba(40,60,30,.3)}",
+    "html body .bk-quick button.x-guide span.x-lab{font-size:12.5px;font-weight:600;letter-spacing:.04em;color:#6f8060!important;opacity:1}",
+
+    /* кружок проводника: мандала вокруг фото */
+    "#sgFab{overflow:visible!important}#sgFab canvas{position:absolute;left:50%;top:50%;width:178%;height:178%;transform:translate(-50%,-50%);pointer-events:none}",
+    "#sgFab.inbook{width:48px!important;height:48px!important;margin:0 13px!important;opacity:1!important}",
     "#sgFab.x-hide{display:none!important}",
+    "html body #sgFab::after{content:'Я рядом';position:absolute;display:block!important;opacity:1!important;white-space:nowrap;color:#4f6141;font:700 10.5px/1 system-ui,sans-serif}",
+    "html body #sgFab:not(.inbook)::after{left:calc(100% + 16px);top:50%;transform:translateY(-50%);font-size:15px;font-weight:600}",
+    "html body #sgFab.inbook::after{left:50%;top:calc(100% + 9px);transform:translateX(-50%);background:rgba(255,253,246,.94);padding:3px 7px;border-radius:9px;box-shadow:0 1px 4px rgba(40,52,30,.2)}",
+
+    /* обложка */
+    "html body .sheet.cover .b-cover{box-shadow:0 1px 1px rgba(30,40,20,.35),2px 2px 0 #efeadb,3px 3px 0 #c9c2ab,4px 4px 0 #efeadb,5px 5px 0 #c9c2ab,6px 6px 0 #ece7d6,7px 7px 0 #b3ac95,9px 11px 6px rgba(35,45,25,.32),16px 24px 30px rgba(35,45,25,.36),26px 42px 64px rgba(35,45,25,.24)!important}",
+
+    /* вступление */
+    "html body #bk2 .tp-aud.x-intro,html body .tp-aud.x-intro.x-intro.x-intro{" + GREEN + "}.x-intro *{color:#fff!important}.x-intro .tp-play,.x-intro .tp-play *{color:#3f5636!important}",
+    "#xskip{display:block;margin:18px auto 0;background:none;border:0;color:#5f7d4f;font-family:inherit;font-size:15px;font-weight:600;text-decoration:underline;cursor:pointer}",
+
+    /* диалог */
     "#sg .sg-rn,#sg [data-fs],#sg [data-toc]{display:none!important}",
     "#sg .sg-in:has(.sg-conv) .sg-mic{display:none}#sg .sg-in input:placeholder-shown~.sg-send{display:none}",
     "#sg .sg-in .sg-conv{width:auto!important;border-radius:26px!important;padding:0 16px!important;display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-size:15px;font-weight:600;white-space:nowrap}",
     "#sg .sg-in input{min-width:0}",
-    "#xrow{display:flex;gap:8px;padding:6px 10px 2px;width:100%;box-sizing:border-box;max-width:640px;align-self:center}#xrow button{flex:1;min-height:44px;border-radius:14px;border:1px solid #cfc8b2;background:#f7f4ea;color:#3f5636;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}"
+    "#xrow{display:flex;gap:8px;padding:6px 10px 8px;width:100%;box-sizing:border-box;max-width:640px;align-self:center}#xrow button{flex:1;min-height:44px;border-radius:14px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}"
   ].join("");
   document.head.appendChild(css);
 
@@ -6296,39 +6328,84 @@ window.SG_DIARY = (function () {
     var t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return !!t && (t === el || el.contains(t));
   }
+  function go(n) { if (window.__bk2) window.__bk2.open(n); }
+  function inBook() { var b = $(".bk-close"); return !!b && b.getBoundingClientRect().width > 0; }
+  function talkOpen() { var sg = $("#sg"); return !!sg && sg.style.display !== "none"; }
+  /* страница, которая сейчас перед глазами */
+  function page() {
+    var e = document.elementFromPoint(innerWidth * 0.55, innerHeight * 0.45);
+    return e && (e.closest(".bk-page") || e.closest(".sheet") || e.closest("article"));
+  }
 
   /* вступление дослушано — открывается разговор */
   var play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () {
     var a = this;
-    if (!a._x && /\/intro_v\d+\.mp3/.test(a.src || "")) {
-      a._x = 1; window.__xIntro = a;
-      a.addEventListener("ended", function () {
-        setTimeout(function () { if (onTop($(".bk-close")) && window.SG) window.SG.open(); }, 900);
-      });
+    if (/\/intro_v\d+\.mp3/.test(a.src || "")) {
+      window.__xIntro = a;
+      if (!a._x) {
+        a._x = 1;
+        a.addEventListener("ended", function () {
+          if (!/\/intro_v\d+\.mp3/.test(a.src || "")) return;
+          setTimeout(function () { if (inBook() && !talkOpen() && window.SG) window.SG.open(); }, 700);
+        });
+      }
     }
     return play.apply(a, arguments);
   };
+
+  /* проводник знает, с какой страницы его позвали */
+  function pageHelp(pg) {
+    var h = pg && $("h1,h2,h3", pg), title = h ? h.innerText.replace(/\s+/g, " ").trim() : "";
+    if (!title || /Азбука/.test(title)) return null;
+    var names = [];
+    $$("button", pg).forEach(function (b) {
+      var t = (b.innerText || "").split("\n")[0].replace(/[▶▾›‹]/g, "").trim();
+      if (t.length > 2 && t.length < 34 && names.indexOf(t) < 0 && !/Слушать|Я рядом/.test(t)) names.push(t);
+    });
+    var a = "Это «" + title + "». ";
+    if (names.length) a += "Здесь можно открыть: " + names.slice(0, 6).join(", ") + ". Нажмите на нужный пункт. ";
+    if ($(".tp-play", pg)) a += "Круглая кнопка со стрелкой включает мой голос. ";
+    a += "Страницы листаются стрелками внизу, а «Содержание» вверху показывает все разделы.";
+    return { title: title, answer: a };
+  }
+  document.addEventListener("click", function (e) {
+    var f = e.target.closest && e.target.closest("#sgFab");
+    if (!f || !f.classList.contains("inbook")) return;
+    var help = pageHelp(page()); if (!help) return;
+    var n = 0, t = setInterval(function () {
+      if (++n > 12) return clearInterval(t);
+      if (talkOpen() && window.SG.tell && window.SG.tell("Вы на странице «" + help.title + "». Подсказать, что здесь есть?", "Что на этой странице?", help.answer)) clearInterval(t);
+    }, 600);
+  }, true);
 
   function photo() {
     var f = $("#sgFab"), av = $(".sg-av");
     return (f && f.style.backgroundImage) || (av && av.style.backgroundImage) || "";
   }
-  function guideButton(old) {
-    var b = old.cloneNode(false); b._x = 1; b.classList.add("x-guide"); b.removeAttribute("data-act"); /* иначе открывался старый голосовой экран */ b.setAttribute("aria-label", "Проводник: я рядом");
-    b.innerHTML = '<span class="x-orb"><canvas width="448" height="448"></canvas><i></i></span><b>Я рядом</b>';
-    b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (window.SG) window.SG.open(); };
-    old.parentNode.replaceChild(b, old);
-    $("i", b).style.backgroundImage = photo();
-    var cv = $("canvas", b), still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* мандала из диалога на маленьком холсте */
+  function mandala(cv, host) {
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     (function draw(ms) {
-      if (ms && !document.contains(b)) return;
+      if (ms && !document.contains(host)) return;
       var drawn = false;
-      if (window.__sgMini && b.getBoundingClientRect().width) drawn = window.__sgMini(cv, (ms || 0) / 1000);
+      if (window.__sgMini && !talkOpen() && host.getBoundingClientRect().width) drawn = window.__sgMini(cv, (ms || 0) / 1000);
       if (!(still && drawn)) requestAnimationFrame(draw);
     })(0);
   }
+  function guideButton(old) {
+    var b = old.cloneNode(false); b._x = 1; b.classList.add("x-guide");
+    b.removeAttribute("data-act"); /* иначе открывался старый голосовой экран */
+    b.setAttribute("aria-label", "Проводник: я рядом");
+    b.innerHTML = '<span class="x-orb"><canvas width="512" height="512"></canvas><i></i></span><span class="x-lab">Я рядом</span>';
+    b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (window.SG) window.SG.open(); };
+    old.parentNode.replaceChild(b, old);
+    $("i", b).style.backgroundImage = photo();
+    mandala($("canvas", b), b);
+  }
   function tidy() {
+    var fab = $("#sgFab");
+    if (fab && !fab._x) { fab._x = 1; var cv = document.createElement("canvas"); cv.width = cv.height = 256; fab.appendChild(cv); mandala(cv, fab); }
     $$(".tp").forEach(function (tp) {
       var card = $(".tp-aud", tp); if (!card || tp._x || !/Введение/.test(tp.textContent)) return; tp._x = 1;
       card.classList.add("x-intro");
@@ -6361,10 +6438,14 @@ window.SG_DIARY = (function () {
   }
   setInterval(function () {
     tidy();
-    var fabEl = $("#sgFab");
-    if (fabEl) fabEl.classList.toggle("x-hide", fabEl.classList.contains("inbook") && (onTop($(".x-intro")) || onTop($(".x-guide"))));
-    $$(".x-guide i").forEach(function (i) { if (!i.style.backgroundImage) i.style.backgroundImage = photo(); });
-    var sg = $("#sg"), open = sg && sg.style.display !== "none";
+    var toc = $(".bk-toc"), pg = page();
+    document.body.classList.toggle("x-on-toc", !!(toc && pg && pg.contains(toc)));
+    var fab = $("#sgFab");
+    if (fab) {
+      /* в содержании большой «Я рядом» уже на экране — кружок появляется, когда пролистали ниже */
+      fab.classList.toggle("x-hide", fab.classList.contains("inbook") && onTop($(".x-guide")));
+      if (fab.style.backgroundImage) $$(".x-guide i").forEach(function (i) { if (!i.style.backgroundImage) i.style.backgroundImage = fab.style.backgroundImage; });
+    }
   }, 300);
 })();
 
