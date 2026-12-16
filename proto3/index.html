@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.37";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.38";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -4551,7 +4551,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
      Каждый блок: фото в «микшере» (всполохи + шкала времени), утопленная кнопка, перелив света.
      Файл записи: ../chat/voice/<ключ>.mp3. Пока записи нет — демо 14 с. */
   var VOICE_DIR = "../chat/voice/", vA = null, vAn = null, vKey = "", vOn = false, vFail = {}, demoT0 = 0, DEMO_LEN = 14, vBuf = null;
-  try { var vPre = new Audio(VOICE_DIR + "intro_v3.mp3"); vPre.preload = "auto"; vPre.load(); } catch (e) {}   /* заранее грузим введение — старт без задержки */
+  try { var vPre = new Audio(VOICE_DIR + "intro_v4.mp3"); vPre.preload = "auto"; vPre.load(); } catch (e) {}   /* заранее грузим введение — старт без задержки */
   function imgSrc(sel) { var i = q(sel); return i ? i.getAttribute("src") : ""; }
   function photo() { return window.__BK3PH || imgSrc(".auth img") || imgSrc(".say img"); }
   function mic() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>'; }
@@ -4594,7 +4594,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
       if (AC.state === "suspended") AC.resume();
     } catch (e) {}
     if (vFail[key]) { demoT0 = performance.now(); vState(); return; }
-    vA = new Audio(VOICE_DIR + (key === "intro" ? "intro_v3" : key) + ".mp3"); vA.preload = "auto";
+    vA = new Audio(VOICE_DIR + (key === "intro" ? "intro_v4" : key) + ".mp3"); vA.preload = "auto";
     vA.onended = function () { if (vKey === key) { vOn = false; vState(); } };
     vA.onerror = function () { vFail[key] = true; if (vKey === key && vOn) demoT0 = performance.now(); vState(); };
     try { var s = AC.createMediaElementSource(vA); vAn = AC.createAnalyser(); vAn.fftSize = 256; vAn.smoothingTimeConstant = 0.75; s.connect(vAn); vAn.connect(AC.destination); } catch (e) { vAn = null; }
@@ -5640,7 +5640,7 @@ window.SG_PHRASES = {
   hello_back: ["Здравствуйте{, name}! Рад снова вас слышать.", "Здравствуйте{, name}! Я рад, что вы здесь.", "Здравствуйте{, name}! С возвращением.", "Здравствуйте{, name}! Рад вам, хорошо, что вы заглянули."],
   after_prev: [
     "В прошлый раз мы были с практикой «{p}». Как вы сегодня?",
-    "Помню, в прошлый раз была «{p}». Хотите вернуться к ней или попробовать что-то другое?",
+    "Помню, в прошлый раз вы выбрали «{p}». Хотите повторить или попробовать что-то другое?",
     "В прошлый раз вы выбрали «{p}». Что изменилось с нашей прошлой встречи?"
   ],
   ask_mood: ["Как вы себя чувствуете прямо сейчас?", "Как вы сейчас?", "С каким состоянием вы сегодня пришли?", "Что сейчас заметнее всего в вашем состоянии?"],
@@ -5649,10 +5649,10 @@ window.SG_PHRASES = {
   good: ["Как хорошо! Хочется поддержать это состояние, узнать что-то новое или просто осмотреться?", "Рад это слышать! Закрепим это состояние или исследуем что-то новое?"],
   unsure: ["Так бывает, и это нормально. Можно начать с малого: пару минут просто подышать и прислушаться к себе. Или пройти короткий тест дыхания.", "Ничего страшного. Давайте просто понаблюдаем: короткая спокойная практика часто помогает понять, чего хочется."],
   change: ["Хорошее желание. Что бы вам хотелось изменить в первую очередь?", "Давайте. В какую сторону хочется сдвинуться?"],
-  offer: ["Могу предложить «{p}». Хотите, проведу вас через неё?", "Мне кажется, сейчас может подойти «{p}». Попробуем?", "Есть вариант: «{p}». Начнём, или посмотрим другой?"],
-  offer_known: ["В похожем состоянии вам подошла «{p}». Повторим?", "Помню, «{p}» вам откликнулась. Начнём с неё, или хочется другого?"],
+  offer: ["Могу предложить практику «{p}». Хотите, проведу вас через неё?", "Мне кажется, сейчас может подойти практика «{p}». Попробуем?", "Есть вариант: «{p}». Начнём, или посмотрим другой?"],
+  offer_known: ["В похожем состоянии вам подошла практика «{p}». Повторим?", "Помню, практика «{p}» вам откликнулась. Начнём с неё, или хочется другого?"],
   decline: ["Конечно, выбор за вами. Я рядом, если захотите вернуться.", "Хорошо, без спешки. Можно полистать книгу или просто поговорить."],
-  feedback: ["Как вам практика «{p}»? Что вы заметили в себе?", "Вы вернулись после практики «{p}». Как вы сейчас?", "Как прошла «{p}»? Изменилось ли что-то в дыхании или в настроении?"],
+  feedback: ["Как вам практика «{p}»? Что вы заметили в себе?", "Вы вернулись после практики «{p}». Как вы сейчас?", "Как прошла практика «{p}»? Изменилось ли что-то в дыхании или в настроении?"],
   thanks: ["Спасибо, что поделились. Я записал это в ваш дневник.", "Спасибо! Записал. Это поможет нам в следующий раз.", "Благодарю. Запомню это для наших следующих встреч."],
   thanks_nosave: ["Спасибо, что поделились.", "Благодарю вас."],
   next: ["Куда двинемся дальше: ещё одна практика, книга или просто разговор?", "Что вам сейчас ближе: продолжить или на сегодня закончить?", "Я рядом. Вернуться к разговору можно в любое время."],
@@ -6026,7 +6026,7 @@ window.SG_DIARY = (function () {
   }
   function start(k) {
     var p = PR[k]; D.pending = { k: k, t: Date.now(), mood: CUR.mood, need: CUR.need }; DI.save(); if (D.consent !== true) D.pendingMem = D.pending;
-    s("Хорошо. Открываю «" + p.t + "». Когда закончите, нажмите на мой кружок внизу слева и расскажите, как прошло.", function () { setTimeout(function () { hide(); run(p.go); }, 900); });
+    s("Открываю «" + p.t + "». Потом расскажете, как прошло.", function () { setTimeout(function () { hide(); run(p.go); }, 900); });
   }
   function run(g) {
     try {
@@ -6113,11 +6113,23 @@ window.SG_DIARY = (function () {
     if (top.length === 1) { var e = top[0][1]; DI.crumb("nav"); s("Открываю «" + e[1] + "».", function () { goPage(e[0]); }); return true; }
     s("Уточните, куда именно:", function () { chips(top.slice(0, 4).map(function (x) { return [x[1][1], function () { goPage(x[1][0]); }]; })); }); return true;
   }
+  /* прямая просьба «дай / включи <практику>» — без расспросов (16.12) */
+  function direct(t) {
+    var it = L.intent(t); if (!it || it.indexOf("p:") !== 0) return false;
+    var tt = String(t).toLowerCase();
+    if (!/(^|[\s,.!])(дай|дайте|давай|давайте|включи|включите|запусти|запустите|открой|откройте|начни|начнём|начнем|поставь|хочу|покажи|проведи)/.test(tt)) return false;
+    if (/(что такое|расскаж|объясн|почему|зачем|как (работает|влияет)|чем |(^|\s)не(\s)|без |кроме|друг|или )/.test(tt)) return false;
+    var k = it.slice(2); if (!PR[k]) return false;
+    WAIT = null; CUR.need = "по запросу"; DI.crumb(k);
+    if (k === "wim") { card(k); chips([["Начать", function () { start(k); }, 1], ["Не сейчас", function () { s(say("decline"), menu); }]]); return true; }
+    start(k); return true;
+  }
   function free(t) {
     stopTalk(); msg(t, "u"); clearChips();
     if (L.safety.crisis.test(t)) { DI.rec({ mood: "нужна поддержка" }); WAIT = null;
       return s(say("crisis", { help: L.help[D.region] || L.help.eu }), function () { chips([["Поговорить", talk], ["Записаться к Сергию", function () { toBook(1); }]]); }); }
     if (L.safety.medical.test(t)) return s(say("medical"), menu);
+    if (direct(t)) return;
     if (WAIT) { var w = WAIT; WAIT = null; return w(t); }
     if (navTry(t)) return;
     var neg = /(^|[\s,.!?])(не|без|кроме)\s+(\S+\s+){0,2}?(стрельн|бутейк|вим|хоф|одуванч|коггерент|когерент|квадрат|гармон)/i.test(t), alt = /(друго|иное|иной|не то\b|что-?то ещё|что-?нибудь ещё|ещё вариант|поменя|надоел|опять|снова одно)/i.test(t);
