@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 0.4</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 0.5</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -6280,9 +6280,8 @@ window.SG_DIARY = (function () {
 
   var css = document.createElement("style");
   css.textContent = [
-    "#sgTip{display:none!important}",
     ".tp-go,#bk2 .bk-toc .bk-chat,#bk2 .bk-toc .bk-chat.bk-ch,#obEntry{display:none!important}",
-    "html body.x-on-toc #bk2 .bk-top button.bk-ribbon{visibility:hidden}",
+    "html body.x-on-toc #bk2 .bk-top button.bk-ribbon{display:none!important}",
 
     /* кнопки: объёмные, с нажатием */
     "html body #open,html body #bk2 .bk-top button.bk-ribbon,html body #xrow button:first-child,html body #sg .sg-in .sg-conv,html body #sg .sg-c.pri{" + GREEN + "}",
@@ -6291,23 +6290,23 @@ window.SG_DIARY = (function () {
     "#open,#resume,.bk-top button,.bk-nav button,.bk-quick button,.tile,.ach,.mode,.tp-play,#xrow button,#sg .sg-c,#sg .sg-ib,#sg .sg-conv,#sg .sg-send{transition:transform .12s ease,filter .12s ease}",
     "#open:active,#resume:active,.bk-top button:active,.bk-nav button:active,.bk-quick button:active,.tile:active,.ach:active,.mode:active,.tp-play:active,#xrow button:active,#sg .sg-c:active,#sg .sg-ib:active,#sg .sg-conv:active,#sg .sg-send:active{transform:translateY(3px) scale(.975)!important;filter:brightness(.96)}",
 
+    /* всплывающая подсказка закрывала кнопки обложки и сбивала кружок к краю; подпись «Я рядом» видна сразу */
+    "#sgTip{display:none!important}html body #sgFab.tip:not(.inbook)::after{opacity:1!important}",
+
     /* содержание: две равные карточки */
     "#bk2 .bk-quick{grid-template-columns:1fr 1fr!important;align-items:stretch}",
     "html body .bk-quick button.x-guide{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 6px 8px!important;position:relative}",
-    ".x-guide .x-orb{position:relative;width:128px;height:128px;margin:-7px 0 -9px}.x-guide .x-orb canvas{position:absolute;inset:0;width:128px;height:128px}",
-    ".x-guide .x-orb i{position:absolute;left:41px;top:41px;width:46px;height:46px;border-radius:50%;background:#56704a center/cover;box-shadow:0 0 0 2px #f4f1e8,0 0 0 3px rgba(196,154,62,.6),0 3px 9px rgba(40,60,30,.3)}",
+    ".x-guide .x-orb{position:relative;width:146px;height:146px;margin:-9px 0 -12px}.x-guide .x-orb canvas{position:absolute;inset:0;width:146px;height:146px}",
+    ".x-guide .x-orb i{position:absolute;left:47px;top:47px;width:52px;height:52px;border-radius:50%;background:#56704a center/cover;box-shadow:0 0 0 2px #f4f1e8,0 0 0 3px rgba(196,154,62,.6),0 3px 9px rgba(40,60,30,.3)}",
     "html body .bk-quick button.x-guide span.x-lab{font-size:12.5px;font-weight:600;letter-spacing:.04em;color:#6f8060!important;opacity:1}",
 
     /* кружок проводника: мандала вокруг фото */
-    "#sgFab{overflow:visible!important}#sgFab canvas{position:absolute;left:50%;top:50%;width:178%;height:178%;transform:translate(-50%,-50%);pointer-events:none}",
-    "#sgFab.inbook{width:48px!important;height:48px!important;margin:0 13px!important;opacity:1!important}",
     "#sgFab.x-hide{display:none!important}",
-    "html body #sgFab::after{content:'Я рядом';position:absolute;display:block!important;opacity:1!important;white-space:nowrap;color:#4f6141;font:700 10.5px/1 system-ui,sans-serif}",
-    "html body #sgFab:not(.inbook)::after{left:calc(100% + 16px);top:50%;transform:translateY(-50%);font-size:15px;font-weight:600}",
-    "html body #sgFab.inbook::after{left:50%;top:calc(100% + 9px);transform:translateX(-50%);background:rgba(255,253,246,.94);padding:3px 7px;border-radius:9px;box-shadow:0 1px 4px rgba(40,52,30,.2)}",
 
-    /* обложка */
-    "html body .sheet.cover .b-cover{box-shadow:0 1px 1px rgba(30,40,20,.35),2px 2px 0 #efeadb,3px 3px 0 #c9c2ab,4px 4px 0 #efeadb,5px 5px 0 #c9c2ab,6px 6px 0 #ece7d6,7px 7px 0 #b3ac95,9px 11px 6px rgba(35,45,25,.32),16px 24px 30px rgba(35,45,25,.36),26px 42px 64px rgba(35,45,25,.24)!important}",
+    /* обложка: без нарисованных страниц и подложек — только мягкая тень */
+    ".sheet.cover::before,.sheet.cover .book3d::before,.sheet.cover .book3d::after,.sheet.cover .b-pages{display:none!important}",
+    "html body .sheet.cover .b-cover{box-shadow:0 2px 5px rgba(35,45,25,.22),0 10px 24px rgba(35,45,25,.26)!important}",
+    "html body #bk2 .bk-top .bk-fs{margin-left:auto!important}html body #bk2 .bk-top button.bk-ribbon{margin-left:8px!important}",
 
     /* вступление */
     "html body #bk2 .tp-aud.x-intro,html body .tp-aud.x-intro.x-intro.x-intro{" + GREEN + "}.x-intro *{color:#fff!important}.x-intro .tp-play,.x-intro .tp-play *{color:#3f5636!important}",
@@ -6405,7 +6404,6 @@ window.SG_DIARY = (function () {
   }
   function tidy() {
     var fab = $("#sgFab");
-    if (fab && !fab._x) { fab._x = 1; var cv = document.createElement("canvas"); cv.width = cv.height = 256; fab.appendChild(cv); mandala(cv, fab); }
     $$(".tp").forEach(function (tp) {
       var card = $(".tp-aud", tp); if (!card || tp._x || !/Введение/.test(tp.textContent)) return; tp._x = 1;
       card.classList.add("x-intro");
