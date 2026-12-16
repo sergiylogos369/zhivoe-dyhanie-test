@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 0.6</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 0.7</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -6275,8 +6275,8 @@ window.SG_DIARY = (function () {
 
   var NOISE = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E\")";
   var GREEN = "background:" + NOISE + ",radial-gradient(120% 80% at 30% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%),linear-gradient(180deg,#8cab76 0%,#6b8d58 45%,#4f6c3d 100%)!important;" +
-    "background-blend-mode:soft-light,normal,normal!important;color:#fff!important;border:1px solid #43592f!important;" +
-    "box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -3px 6px rgba(22,38,12,.32),inset 0 0 0 1px rgba(255,255,255,.08),0 4px 0 #37492a,0 6px 3px rgba(35,48,22,.25),0 12px 20px rgba(35,50,25,.3)!important;text-shadow:0 -1px 0 rgba(20,32,10,.35)";
+    "background-blend-mode:soft-light,normal,normal!important;color:#fff!important;border:1px solid #6b8857!important;" +
+    "box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -3px 6px rgba(40,62,24,.22),inset 0 0 0 1px rgba(255,255,255,.08),0 3px 0 #5b7747,0 5px 3px rgba(60,80,40,.18),0 10px 18px rgba(60,80,40,.24)!important;text-shadow:0 -1px 0 rgba(20,32,10,.35)";
   var IVORY = "background:" + NOISE + ",radial-gradient(120% 80% at 30% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 60%),linear-gradient(180deg,#fdfbf4 0%,#f3eedf 50%,#e6dec8 100%)!important;" +
     "background-blend-mode:soft-light,normal,normal!important;color:#35492b!important;border:1px solid #cdc4a9!important;" +
     "box-shadow:inset 0 1.5px 0 #fff,inset 0 -3px 6px rgba(120,105,60,.14),0 4px 0 #c3b99c,0 6px 3px rgba(80,72,40,.14),0 11px 18px rgba(70,72,40,.2)!important";
@@ -6293,6 +6293,24 @@ window.SG_DIARY = (function () {
     "#bk2 .bk-quick{padding-bottom:6px}#bk2 .bk-quick button{border-radius:18px!important}",
     /* поиск — утоплен в страницу */
     "html body #bk2 input.bk-find,html body #bk2 .bk-find input{background:" + NOISE + ",linear-gradient(180deg,#ded7c2 0%,#e9e3d1 45%,#f3eee0 100%)!important;background-blend-mode:soft-light,normal!important;border:1px solid #c6bda1!important;box-shadow:inset 0 4px 9px rgba(72,62,30,.3),inset 0 1px 3px rgba(72,62,30,.35),inset 0 -1px 0 rgba(255,255,255,.7),0 1.5px 0 #fff!important}",
+    /* чат: один стиль с книгой */
+    "html body #sg .sg-s{background:linear-gradient(180deg,#fffdf8,#f7f3e8)!important;border:1px solid #e2dac4!important;box-shadow:0 2px 0 #d6cdb2,0 6px 12px rgba(80,72,40,.12)!important}",
+    "html body #sg .sg-s.talk{border-color:#a9bf95!important;box-shadow:0 0 0 3px rgba(127,156,108,.16),0 6px 14px rgba(80,72,40,.14)!important}",
+    "html body #sg .sg-u{background:" + NOISE + ",linear-gradient(180deg,#8cab76,#668754)!important;background-blend-mode:soft-light,normal!important;color:#fff!important;border:1px solid #7b9a66!important;box-shadow:0 2px 0 #5b7747,0 6px 12px rgba(60,80,40,.2)!important}",
+    "html body #sg .sg-in,html body #xrow{background:" + NOISE + ",linear-gradient(180deg,#ece5d1,#e6dec7)!important;background-blend-mode:soft-light,normal!important;max-width:none!important}",
+    "html body #xrow{padding:12px 12px 6px!important;gap:10px;box-shadow:0 -1px 0 #d8cfb4,inset 0 1px 0 #fbf8ee}html body #sg .sg-in{padding-top:6px!important}",
+    "html body #sg .sg-in input{height:52px!important;background:linear-gradient(180deg,#e9e2ce 0%,#f6f2e6 40%,#fdfbf5 100%)!important;border:1px solid #cbc1a4!important;box-shadow:inset 0 4px 8px rgba(90,78,40,.2),inset 0 1px 2px rgba(90,78,40,.25),0 1.5px 0 #fff!important}",
+    "html body #sg .sg-in .sg-send{" + GREEN + "}",
+    "html body #sg .sg-in .sg-conv{height:52px!important;min-width:132px;justify-content:center}",
+    "html body #sg .sg-in .sg-conv[aria-pressed='true']{background:" + NOISE + ",linear-gradient(180deg,#d98a6c 0%,#bd6247 55%,#a34e36 100%)!important;background-blend-mode:soft-light,normal!important;border-color:#b5664c!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 3px 0 #8d422d,0 8px 16px rgba(140,70,45,.3)!important;animation:xPulse 1.4s ease-in-out infinite}",
+    "@keyframes xPulse{50%{filter:brightness(1.12)}}",
+    "#xstate{display:none;align-items:center;justify-content:center;gap:8px;padding:7px 12px 0;font-size:13.5px;font-weight:600;color:#56704a;background:#ece5d1}",
+    "#xstate i{width:9px;height:9px;border-radius:50%;background:#7f9c6c;animation:xPulse 1.2s infinite}#xstate.listen{color:#a34e36}#xstate.listen i{background:#c0614a;box-shadow:0 0 0 4px rgba(192,97,74,.22)}",
+    /* «Содержание книги» — как маленький переплёт: корешок, золотой кант, закладка */
+    "#xrow button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px!important}#xrow button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}",
+    "html body #xrow button.x-book{position:relative;overflow:visible;border-radius:7px 16px 16px 7px!important;padding-left:16px!important;border-color:#d9c084!important;box-shadow:inset 9px 0 0 rgba(40,62,24,.28),inset 10px 0 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(233,208,140,.55),inset 0 1.5px 0 rgba(255,255,255,.5),3px 0 0 #efe8d3,4px 0 0 #c9bd98,0 4px 0 #5b7747,0 10px 18px rgba(60,80,40,.26)!important}",
+    "#xrow button.x-book::after{content:'';position:absolute;right:16px;top:-3px;width:10px;height:20px;background:linear-gradient(180deg,#f0d58f,#c9a24e);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);box-shadow:0 2px 4px rgba(60,50,10,.3)}",
+    "html body #bk2 .bk-top button.bk-ribbon{border-color:#d9c084!important}",
     /* значок на фото: тап включает голос, поэтому звук, а не микрофон */
     "html body .tp-mic{width:30px!important;height:30px!important;display:flex!important;align-items:center;justify-content:center;border-radius:50%;" + GREEN + "}.tp-mic svg{width:18px!important;height:18px!important;fill:none!important;stroke:#fff!important;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}",
     "html body #bk2 .bk-top button.bk-ribbon{font-weight:700}html body #bk2 .bk-top button.bk-ribbon *,html body #sg .sg-in .sg-conv *{color:#fff!important}",
@@ -6433,18 +6451,39 @@ window.SG_DIARY = (function () {
       x.type = "button"; x.className = "sg-ib"; x.innerHTML = "<b>✕</b><span>Закрыть</span>";
       x.onclick = function () { window.SG.close(); }; if (g) g.insertBefore(x, g.firstChild);
       var row = document.createElement("div"); row.id = "xrow";
-      row.innerHTML = '<button type="button">Содержание книги</button><button type="button">Подобрать практику</button>';
+      row.innerHTML = '<button type="button" class="x-book"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5zM12 6.5v13"/></svg>Содержание</button>' +
+        '<button type="button"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 11.5h6"/></svg>Практика</button>';
+      var st = document.createElement("div"); st.id = "xstate"; st.innerHTML = "<i></i><span></span>"; sg.insertBefore(st, $(".sg-in", sg));
       sg.insertBefore(row, $(".sg-in", sg));
       row.children[0].onclick = function () { $("[data-toc]", sg).click(); };
       row.children[1].onclick = function () { $("[data-toc]", sg).click(); setTimeout(function () { go(9); }, 700); };
       var c = $(".sg-conv", sg);
       if (c) {
-        var l = document.createElement("span"); c.appendChild(l);
-        var lab = function () { l.textContent = c.getAttribute("aria-pressed") === "true" ? "Стоп" : "Говорить"; };
+        var MICI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+        var STOPI = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>';
+        var lab = function () { var on = c.getAttribute("aria-pressed") === "true"; c.innerHTML = (on ? STOPI : MICI) + "<span>" + (on ? "Стоп" : "Говорить") + "</span>"; };
         lab(); new MutationObserver(lab).observe(c, { attributes: true, attributeFilter: ["aria-pressed"] });
       }
     }
   }
+  /* кто сейчас говорит; читаемое слово всегда на виду */
+  setInterval(function () {
+    var sg = $("#sg"); if (!sg || sg.style.display === "none") return;
+    var st = $("#xstate", sg), c = $(".sg-conv", sg), feed = $(".sg-feed", sg);
+    if (st && c) {
+      var talk = typeof window.__sgSpeaking === "function" && window.__sgSpeaking();
+      var on = c.getAttribute("aria-pressed") === "true", think = !!$(".sg-typ", sg);
+      var text = talk ? "Я говорю. Коснитесь фото, чтобы остановить" : think ? "Думаю…" : on ? "Слушаю вас, говорите" : "";
+      st.style.display = text ? "flex" : "none"; st.className = on && !talk && !think ? "listen" : "";
+      $("span", st).textContent = text;
+    }
+    var w = feed && $(".sg-now", feed);
+    if (w && Date.now() - (feed._hand || 0) > 4000) {
+      var f = feed.getBoundingClientRect(), r = w.getBoundingClientRect();
+      if (r.bottom > f.bottom - f.height * 0.2 || r.top < f.top + 8) feed.scrollBy({ top: r.top - f.top - f.height * 0.4, behavior: "smooth" });
+    }
+    if (feed && !feed._x) { feed._x = 1; ["touchstart", "wheel"].forEach(function (ev) { feed.addEventListener(ev, function () { feed._hand = Date.now(); }, { passive: true }); }); }
+  }, 250);
   setInterval(function () {
     tidy();
     var toc = $(".bk-toc"), pg = page();
