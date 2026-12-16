@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.38";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.39";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6079,7 +6079,7 @@ window.SG_DIARY = (function () {
     ss.forEach(function (x) { if (/\?\s*$/.test(x)) q = x.trim(); });
     for (var i = 0; i < ss.length; i++) { if (o && (o + ss[i]).length > lim) break; if (/\?\s*$/.test(ss[i]) && i === ss.length - 1) break; o += ss[i]; }
     o = o.trim() || a.slice(0, lim);
-    return o + " " + (q && o.indexOf(q) < 0 && q.length < 170 ? q : (q ? "" : FOLLOW[FI++ % FOLLOW.length]));
+    return o + (q && o.indexOf(q) < 0 && q.length < 170 ? " " + q : "");
   }
   function ask(t, more) {
     if (typeof window.__sgAsk !== "function") return toChat(t);
@@ -6115,11 +6115,11 @@ window.SG_DIARY = (function () {
   }
   /* прямая просьба «дай / включи <практику>» — без расспросов (16.12) */
   function direct(t) {
-    var it = L.intent(t); if (!it || it.indexOf("p:") !== 0) return false;
+    var it = L.intent(t); if (!it || !/^(p|n):/.test(it)) return false;
     var tt = String(t).toLowerCase();
     if (!/(^|[\s,.!])(дай|дайте|давай|давайте|включи|включите|запусти|запустите|открой|откройте|начни|начнём|начнем|поставь|хочу|покажи|проведи)/.test(tt)) return false;
     if (/(что такое|расскаж|объясн|почему|зачем|как (работает|влияет)|чем |(^|\s)не(\s)|без |кроме|друг|или )/.test(tt)) return false;
-    var k = it.slice(2); if (!PR[k]) return false;
+    var k = it.slice(2); if (it.charAt(0) === "n") k = k === "hold" ? "wim" : (L.pick(k) || [])[0]; if (!PR[k]) return false;
     WAIT = null; CUR.need = "по запросу"; DI.crumb(k);
     if (k === "wim") { card(k); chips([["Начать", function () { start(k); }, 1], ["Не сейчас", function () { s(say("decline"), menu); }]]); return true; }
     start(k); return true;
@@ -6133,7 +6133,7 @@ window.SG_DIARY = (function () {
     if (WAIT) { var w = WAIT; WAIT = null; return w(t); }
     if (navTry(t)) return;
     var neg = /(^|[\s,.!?])(не|без|кроме)\s+(\S+\s+){0,2}?(стрельн|бутейк|вим|хоф|одуванч|коггерент|когерент|квадрат|гармон)/i.test(t), alt = /(друго|иное|иной|не то\b|что-?то ещё|что-?нибудь ещё|ещё вариант|поменя|надоел|опять|снова одно)/i.test(t);
-    var it = L.intent(t); if (it && /^(m|n):/.test(it) && /^\s*(объясни|расскаж|что такое|что значит|как (работает|влияет|устроен|действует)|почему|зачем|чем |в чём|в чем|подробн)/i.test(t)) it = null; if (it) { var a = it.split(":"); DI.crumb(a[1]);
+    var it = L.intent(t); if (it && /^(m|n|p):/.test(it) && /(объясни|расскаж|что такое|что значит|что это|как (работает|влияет|устроен|действует|делать|дышать)|почему|зачем|чем (отлича|полез)|в чём|в чем|подробн|противопоказ|можно ли)/i.test(t)) it = null; if (it) { var a = it.split(":"); DI.crumb(a[1]);
       if (a[0] === "p" && (neg || alt)) { CUR.need = CUR.need || "по запросу"; return altOffer(a[1]); }
       if (a[0] === "p") { CUR.need = "по запросу"; return offerKey(a[1]); }
       if (a[0] === "n") return offer(a[1], a[1] === "hold" ? "wim" : undefined);
