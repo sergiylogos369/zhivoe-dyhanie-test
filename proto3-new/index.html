@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 1.3</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 1.4</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.48";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.49";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5685,7 +5685,11 @@ window.SG_DIARY = (function () {
   function sweep() {
     var now = Date.now(); if (now - (D.swept || 0) < 7 * 864e5) return; var old = now - 30 * 864e5;
     var keep = D.diary.filter(function (e) { return e.t >= old; }), gone = D.diary.length - keep.length;
-    if (gone) { var sum = { t: old, summary: true, note: "Сводка старых записей: " + gone }; keep.unshift(sum); }
+    if (gone) {
+      var st = D.stats || { n: 0, pk: {}, mood: {} };
+      D.diary.forEach(function (e) { if (e.t >= old || e.summary) return; st.n++; if (e.practice) st.pk[e.practice] = (st.pk[e.practice] || 0) + 1; if (e.mood) st.mood[e.mood] = (st.mood[e.mood] || 0) + 1; });
+      D.stats = st; keep.unshift({ t: old, summary: true, note: "Сводка старых записей: " + st.n });
+    }
     D.diary = keep; Object.keys(D.crumbs).forEach(function (k) { var c = D.crumbs[k]; if (c.n < 2 && c.t < old) delete D.crumbs[k]; });
     D.swept = now; save();
   }
@@ -6188,6 +6192,8 @@ window.SG_DIARY = (function () {
     DI.sweep(); var pd = D.pending || D.pendingMem;
     if (pd && Date.now() - pd.t < 6 * 3600e3) return feedback(pd);
     if (FIRST) { s(window.__xIntro && window.__xIntro.ended ? "Вот мы и познакомились." : "Здравствуйте. Я ваш цифровой проводник, Сергий Логос.", function () { consent(function () { askMood("Какое у вас сейчас состояние?"); }); }); return; }
+    if (window.__xDirect) return;
+    if (window.__xRole && window.__xRole.id === "support") return supportBegin();
     if (!D.name && !D.nameAsked) { D.nameAsked = true; DI.save(); return askName(function () { askMood(); }); }
     var Lp = DI.lastDone();
     s(say("hello_back"), function () { askMood(Lp && Date.now() - Lp.t < 14 * 864e5 ? say("after_prev", { p: Lp.practice }) : null); });
@@ -6349,9 +6355,24 @@ window.SG_DIARY = (function () {
     }
   }
   window.SG.pmrStart = function () { if (!EL || busy) return false; pmr(); return true; };
+  /* 17.12: у раздела поддержки своя роль: без «в прошлый раз вы выбрали Стрельникову»; предлагаем то, что помогало, и ведём к расслаблению */
+  var SUPG = 0;
+  function supportAfterGround() { s("Если захотите, можем расслабить тело дальше или разобрать, что происходит.", function () { chips([["Расслабление по Джекобсону", pmr, 1], ["Разобраться в состоянии", guided], ["Просто поговорить", talk]]); }); }
+  function supportBegin() {
+    SUPG = Date.now();
+    var nm = D.name ? ", " + D.name : "", ls = null;
+    for (var i = D.diary.length - 1; i >= 0; i--) if (/разбор состояния|расслабление/.test(D.diary[i].mood || "")) { ls = D.diary[i]; break; }
+    var line = ls && Date.now() - ls.t < 3 * 864e5 ? "Я рядом" + nm + ". В прошлый раз мы " + (ls.mood === "расслабление" ? "расслабляли тело" : "разбирали ваше состояние") + ". Как вы сейчас?" : "Я рядом" + nm + ". Как сейчас ваше состояние?";
+    var cp = (D.crumbs.pmr || {}).n || 0, cg = (D.crumbs.guided || {}).n || 0;
+    var list = [["Успокоить тело, 2 минуты", function () { gGround(supportAfterGround); }, 1], ["Расслабление по Джекобсону", pmr], ["Разобраться в состоянии", guided], ["Просто поговорить", talk]];
+    if (cg > cp && cg > 1) list.splice(0, 0, list.splice(2, 1)[0]); else if (cp > cg && cp > 1) list.splice(0, 0, list.splice(1, 1)[0]);
+    list[0][2] = 1; if (list[1]) list[1][2] = 0;
+    s(line, function () { chips(list); });
+  }
   window.SG.guided = guided;
   window.SG.guidedStart = function () { if (!EL || busy) return false; guided(); return true; };
   window.SG.guidedIntro = function (hi) {
+    if (SUPG && Date.now() - SUPG < 25000) return true;
     if (!EL || busy || /Вести дневник\?/.test((FEED.lastElementChild && FEED.lastElementChild.previousElementSibling || {}).textContent || "")) return false;
     s(hi, function () { chips([["Разобраться в состоянии", guided, 1], ["Мне тяжело, помогите успокоиться", function () { gGround(function () { s("Если захотите, можем разобрать, что происходит.", function () { chips([["Разобраться в состоянии", guided, 1], ["Просто поговорить", talk]]); }); }); }], ["Просто поговорить", talk]]); }); return true;
   };
