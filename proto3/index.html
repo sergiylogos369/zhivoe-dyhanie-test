@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.60";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.61";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5670,7 +5670,8 @@ window.SG_DIARY = (function () {
   function save() {
     try { var c = D; if (D.consent !== true) c = Object.assign({}, D, { diary: [], crumbs: {}, name: "", pending: null }); localStorage.setItem(K, JSON.stringify(c)); } catch (e) {}
   }
-  function rec(e) { if (D.consent !== true) return; e.t = Date.now(); D.diary.push(e); if (D.diary.length > 300) D.diary = D.diary.slice(-300); save(); }
+  function dkey(t) { var d = new Date(t); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function rec(e) { if (D.consent !== true) return; e.t = Date.now(); if (e.practice || e.step) { D.days = D.days || {}; var k = dkey(e.t); D.days[k] = (D.days[k] || 0) + 1; } D.diary.push(e); if (D.diary.length > 300) D.diary = D.diary.slice(-300); save(); }
   /* «крошка»: метка из слов человека, вес растёт при повторе */
   function crumb(tag) { if (D.consent !== true || !tag) return; var c = D.crumbs[tag] || { n: 0, t: 0 }; c.n++; c.t = Date.now(); D.crumbs[tag] = c; save(); }
   function lastDone() { for (var i = D.diary.length - 1; i >= 0; i--) if (D.diary[i].practice) return D.diary[i]; return null; }
@@ -5681,20 +5682,31 @@ window.SG_DIARY = (function () {
       var v = /спокойн|энерги/.test(e.after || "") ? 1 : e.done === false ? -1 : 0; sc[e.pk] = (sc[e.pk] || 0) + v; });
     var best = null; Object.keys(sc).forEach(function (k) { if (sc[k] > 0 && (!best || sc[k] > sc[best])) best = k; }); return best;
   }
-  /* недельная чистка: записи старше 30 дней → сводка; разовые крошки старше 30 дней удаляются */
+  /* еженедельно: сырые записи старше 7 дней → недельный отчёт; недельные отчёты старше 30 дней → месячное резюме; календарь (D.days) остаётся */
   function sweep() {
-    var now = Date.now(); if (now - (D.swept || 0) < 7 * 864e5) return; var old = now - 30 * 864e5;
-    var keep = D.diary.filter(function (e) { return e.t >= old; }), gone = D.diary.length - keep.length;
-    if (gone) {
-      var st = D.stats || { n: 0, pk: {}, mood: {} };
-      D.diary.forEach(function (e) { if (e.t >= old || e.summary) return; st.n++; if (e.practice) st.pk[e.practice] = (st.pk[e.practice] || 0) + 1; if (e.mood) st.mood[e.mood] = (st.mood[e.mood] || 0) + 1; });
-      D.stats = st; keep.unshift({ t: old, summary: true, note: "Сводка старых записей: " + st.n });
-    }
-    D.diary = keep; Object.keys(D.crumbs).forEach(function (k) { var c = D.crumbs[k]; if (c.n < 2 && c.t < old) delete D.crumbs[k]; });
+    var now = Date.now(); if (now - (D.swept || 0) < 6 * 864e5) return;
+    var DAY = 864e5, wk = now - 7 * DAY, mo = now - 30 * DAY;
+    function mon(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
+    function add(r, e) { r.n += e.n || 1; var pk = e.pk || (e.practice ? (function () { var o = {}; o[e.practice] = 1; return o; })() : {}), md = e.md || (e.mood && e.mood !== "итог" ? (function () { var o = {}; o[e.mood] = 1; return o; })() : {}), i;
+      for (i in pk) r.pk[i] = (r.pk[i] || 0) + pk[i]; for (i in md) r.md[i] = (r.md[i] || 0) + md[i];
+      if (e.after && e.practice && /спокойн|энерги/.test(e.after)) r.up = (r.up || 0) + 1; if (e.up) r.up = (r.up || 0) + e.up; }
+    var raw = [], keep = [], weeks = {}, months = {};
+    D.diary.forEach(function (e) { if (e.week || e.month || e.summary) keep.push(e); else if (e.t < wk) raw.push(e); else keep.push(e); });
+    keep = keep.filter(function (e) { return !e.summary; });
+    var out = [], ws = {};
+    keep.forEach(function (e) { if (e.week) ws[e.t] = e; else out.push(e); });
+    raw.forEach(function (e) { var k = mon(e.t), r = ws[k] || (ws[k] = { t: k, week: true, n: 0, pk: {}, md: {} }); add(r, e); });
+    var ms = {};
+    out.forEach(function (e) { if (e.month) ms[e.t] = e; });
+    out = out.filter(function (e) { return !e.month; });
+    Object.keys(ws).forEach(function (k) { var w = ws[k]; if (w.t < mo) { var d = new Date(w.t), mk = new Date(d.getFullYear(), d.getMonth(), 1).getTime(), r = ms[mk] || (ms[mk] = { t: mk, month: true, n: 0, pk: {}, md: {} }); add(r, w); } else out.push(w); });
+    Object.keys(ms).forEach(function (k) { out.push(ms[k]); });
+    out.sort(function (a, b) { return a.t - b.t; }); D.diary = out;
+    Object.keys(D.crumbs).forEach(function (k) { var c = D.crumbs[k]; if (c.n < 2 && c.t < mo) delete D.crumbs[k]; });
     D.swept = now; save();
   }
   function topics() { return Object.keys(D.crumbs).filter(function (k) { return D.crumbs[k].n >= 2; }); }
-  return { d: D, save: save, rec: rec, crumb: crumb, lastDone: lastDone, helped: helped, sweep: sweep, topics: topics,
+  return { d: D, save: save, rec: rec, dkey: dkey, crumb: crumb, lastDone: lastDone, helped: helped, sweep: sweep, topics: topics,
     reset: function () { localStorage.removeItem(K); } };
 })();
 
@@ -5754,6 +5766,14 @@ window.SG_DIARY = (function () {
     "#sg .sg-dr{position:absolute;inset:0;background:#ece6d4;display:flex;flex-direction:column;z-index:2}" +
     "#sg .sg-dr .sg-top{display:flex;align-items:center;gap:12px;padding:14px 16px 10px;background:#f2efe6}#sg .sg-dr .sg-top div{flex:1}#sg .sg-dr .sg-top b{display:block;font-size:17px}#sg .sg-dr .sg-top small{color:#5d7455}" +
     "#sg .sg-dr .sg-bar{background:#f2efe6;padding-bottom:calc(10px + env(safe-area-inset-bottom))}" +
+"#sg .kc{display:flex;flex-direction:column;gap:12px;margin:6px 0}#sg .kc-k{border-radius:20px;padding:14px 14px 12px;border:1px solid rgba(0,0,0,.08);box-shadow:0 10px 24px rgba(60,50,20,.2),inset 0 1px 0 rgba(255,255,255,.8);animation:kcIn .5s both}#sg .kc-k:nth-child(2){animation-delay:.12s}#sg .kc-k:nth-child(3){animation-delay:.24s}@keyframes kcIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}" +
+    "#sg .kc-k h4{margin:0 0 9px;font:700 15px Georgia,serif;color:#2f4128}#sg .kc-k.st{background:linear-gradient(160deg,#fff3d6,#f7e3b0)}#sg .kc-k.hp{background:linear-gradient(160deg,#eaf5df,#cfe5bd)}#sg .kc-k.dy{background:linear-gradient(160deg,#ece9f6,#d9d3ee)}" +
+    "#sg .kc-c{display:inline-block;margin:0 6px 6px 0;padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:600;box-shadow:0 2px 5px rgba(0,0,0,.15)}#sg .kc-c.a{background:#d8a43a;color:#fff}#sg .kc-c.g{background:#5f9c4d;color:#fff}#sg .kc-e{color:#7a7a60;font-size:13.5px}" +
+    "#sg .kc-s{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid rgba(80,70,130,.15);font-size:14px}#sg .kc-s:first-of-type{border-top:0}#sg .kc-s b{font-size:13px}#sg .kc-s b.g{color:#3b7a30}#sg .kc-s b.n{color:#7a7a60}#sg .kc-s b.w{color:#b5473a}" +
+    "#sg .xc{background:linear-gradient(180deg,#fffdf5,#f4eed9);border:1px solid #d7c995;border-radius:20px;padding:12px 12px 10px;margin-bottom:12px;box-shadow:0 10px 24px rgba(80,66,20,.2),inset 0 1px 0 #fff}#sg .xc-h{display:flex;align-items:center;justify-content:space-between;font:700 16px Georgia,serif;text-transform:capitalize;color:#2f4128;margin-bottom:8px}#sg .xc-h button{border:0;background:rgba(86,112,74,.15);border-radius:12px;width:34px;height:30px;font-size:18px;color:#3f5636}#sg .xc-h button:disabled{opacity:.3}" +
+    "#sg .xc-w,#sg .xc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}#sg .xc-w i{font-style:normal;text-align:center;font-size:11px;color:#8a8a6a}#sg .xc-g b{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;font-weight:500;color:#7a7a60;background:rgba(120,110,70,.07)}" +
+    "#sg .xc-g b.l1{background:radial-gradient(circle at 35% 30%,#b9d6a6,#8fb87b);color:#24401b;box-shadow:0 2px 5px rgba(70,110,50,.35)}#sg .xc-g b.l2{background:radial-gradient(circle at 35% 30%,#8fc27a,#5f9c4d);color:#fff;box-shadow:0 3px 7px rgba(60,100,40,.45)}#sg .xc-g b.l3{background:radial-gradient(circle at 35% 30%,#5fa14d,#3b7a30);color:#fff;box-shadow:0 3px 8px rgba(40,90,30,.55)}#sg .xc-g b.td{outline:2px solid #c49a3e;outline-offset:1px}#sg .xc-f{text-align:center;font-size:13px;color:#5a6a50;margin-top:9px}" +
+    "#sg .sg-e.xc-res{border-left:5px solid #5f9c4d;background:linear-gradient(90deg,#eef6e6,#fff 40%)}#sg .sg-e.xc-tir{border-left:5px solid #d8a43a;background:linear-gradient(90deg,#fbf1d9,#fff 40%)}#sg .sg-e.xc-anx{border-left:5px solid #c4693f;background:linear-gradient(90deg,#f9e6dc,#fff 40%)}#sg .sg-e.xc-neu{border-left:5px solid #b3ad92}#sg .sg-e.xc-sum{border-left:5px solid #7a6fb0;background:linear-gradient(90deg,#ece9f6,#fff 40%)}" +
     "#sg .sg-e{background:#fff;border-radius:14px;padding:10px 12px;border:1px solid rgba(86,112,74,.2);font-size:14px;line-height:1.45}#sg .sg-e i{color:#5d7455;font-style:normal;font-size:12.5px}" +
     "#sg .sg-e button{float:right;border:0;background:none;color:#9b5b4a;font:inherit;font-size:13px}" +
     "#sg .sg-lib{font-size:13px;opacity:.85;border-left:3px solid #8a6d1f;background:rgba(138,109,31,.12)!important}#sg .sg-q{border-left:3px solid #c49a3e;background:rgba(196,154,62,.14)!important;font-style:italic}#sg .sg-w{border-left:3px solid #5f7d52;background:rgba(95,125,82,.14)!important;font-weight:600}" +
@@ -6165,21 +6185,33 @@ window.SG_DIARY = (function () {
   function fmt(t) { var d = new Date(t); return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + ", " + d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); }
   function diary() {
     var w = document.createElement("div"); w.className = "sg-dr";
+    var MO = 0;
+    function cls(e) { var t = (e.mood || "") + " " + (e.after || ""); if (e.week || e.month || e.summary) return "sum"; if (/спокойн|энерги|ресурс|радост/.test(t) || (e.practice && !e.mood)) return "res"; if (/устал|груст|бессил|апат|подавл/.test(t)) return "tir"; if (/тревог|страх|напряж|злост|раздраж|стресс/.test(t)) return "anx"; return "neu"; }
+    function top(o) { return Object.keys(o || {}).sort(function (a, b) { return o[b] - o[a]; }).slice(0, 3).join(", "); }
+    function cal() {
+      var now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth() + MO, 1), days = D.days || {}, n = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate(), off = (d0.getDay() + 6) % 7, h = "", tot = 0, i, k, v, tk = DI.dkey(Date.now());
+      for (i = 0; i < off; i++) h += "<b></b>";
+      for (i = 1; i <= n; i++) { k = DI.dkey(new Date(d0.getFullYear(), d0.getMonth(), i)); v = days[k] || 0; tot += v ? 1 : 0; h += '<b class="l' + Math.min(3, v) + (k === tk ? " td" : "") + '">' + i + "</b>"; }
+      var st = 0, c = new Date(); if (!days[DI.dkey(c)]) c.setDate(c.getDate() - 1); while (days[DI.dkey(c)]) { st++; c.setDate(c.getDate() - 1); }
+      return '<div class="xc"><div class="xc-h"><button data-mo="-1">‹</button><span>' + d0.toLocaleDateString("ru-RU", { month: "long", year: "numeric" }) + '</span><button data-mo="1"' + (MO >= 0 ? " disabled" : "") + '>›</button></div><div class="xc-w"><i>Пн</i><i>Вт</i><i>Ср</i><i>Чт</i><i>Пт</i><i>Сб</i><i>Вс</i></div><div class="xc-g">' + h + '</div><div class="xc-f">Дней с практикой: <b>' + tot + "</b> · подряд: <b>" + st + "</b></div></div>";
+    }
     function draw() {
       var rows = D.diary.slice().reverse().map(function (e, i) { var j = D.diary.length - 1 - i;
-        return '<div class="sg-e"><button data-del="' + j + '">удалить</button><i>' + fmt(e.t) + "</i><br>" + (e.mood ? "Настроение: " + esc(e.mood) + "<br>" : "") +
+        if (e.week || e.month) return '<div class="sg-e xc-' + "sum" + '"><i>' + (e.month ? "Месяц, " + new Date(e.t).toLocaleDateString("ru-RU", { month: "long", year: "numeric" }) : "Неделя с " + new Date(e.t).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })) + "</i><br>Записей: " + e.n + (e.up ? ", после практики стало спокойнее: " + e.up : "") + (top(e.pk) ? "<br>Практики: " + esc(top(e.pk)) : "") + (top(e.md) ? "<br>Состояния: " + esc(top(e.md)) : "") + "</div>";
+        return '<div class="sg-e xc-' + cls(e) + '"><button data-del="' + j + '">удалить</button><i>' + fmt(e.t) + "</i><br>" + (e.mood ? "Настроение: " + esc(e.mood) + "<br>" : "") +
           (e.practice ? "Практика: " + esc(e.practice) + (e.done === false ? " (не получилось)" : "") + "<br>" : "") + (e.declined ? "Отложено: " + esc(e.declined) + "<br>" : "") +
           (e.step ? "Выбрано: " + esc(e.step) + "<br>" : "") + (e.asked ? "Вопрос: «" + esc(e.asked) + "»<br>" : "") + (e.after ? "После: " + esc(e.after) + "<br>" : "") + (e.note ? "«" + esc(e.note) + "»" : "") + "</div>"; }).join("");
       var tp = DI.topics(), head = (D.name ? "Имя: " + esc(D.name) + "<br>" : "") + (tp.length ? "Частые темы: " + esc(tp.join(", ")) : "");
       w.innerHTML = '<div class="sg-top"><div><b>Мой дневник</b><small>Хранится только на этом устройстве</small></div><button class="sg-ib" data-x>Закрыть</button></div>' +
-        '<div class="sg-feed">' + (D.consent === true ? (head ? '<div class="sg-e">' + head + "</div>" : "") + (rows || '<div class="sg-e">Пока записей нет. После практики я спрошу, как всё прошло, и запишу сюда.</div>') :
+        '<div class="sg-feed">' + (D.consent === true ? cal() + (head ? '<div class="sg-e">' + head + "</div>" : "") + (rows || '<div class="sg-e">Пока записей нет. После практики я спрошу, как всё прошло, и запишу сюда.</div>') :
           '<div class="sg-e">Запись выключена — я ничего не сохраняю.</div>') + "</div>" +
         '<div class="sg-bar"><button data-tg>' + (D.consent === true ? "Выключить запись" : "Включить запись") + "</button>" + (D.diary.length ? "<button data-all>Удалить всё</button>" : "") + "</div>";
     }
     w.onclick = function (e) { var t = e.target;
       if (t.hasAttribute("data-x")) { w.remove(); return; }
+      if (t.hasAttribute("data-mo")) { MO = Math.min(0, MO + (+t.getAttribute("data-mo"))); draw(); return; }
       if (t.hasAttribute("data-del")) { D.diary.splice(+t.getAttribute("data-del"), 1); DI.save(); draw(); return; }
-      if (t.hasAttribute("data-all")) { if (confirm("Удалить все записи дневника и имя? Это нельзя отменить.")) { D.diary = []; D.crumbs = {}; D.name = ""; DI.save(); draw(); } return; }
+      if (t.hasAttribute("data-all")) { if (confirm("Удалить все записи дневника и имя? Это нельзя отменить.")) { D.diary = []; D.days = {}; D.crumbs = {}; D.name = ""; DI.save(); draw(); } return; }
       if (t.hasAttribute("data-tg")) { D.consent = D.consent === true ? false : true; if (!D.consent) { D.diary = []; D.crumbs = {}; D.name = ""; } DI.save(); draw(); } };
     draw(); EL.appendChild(w);
   }
@@ -6509,10 +6541,11 @@ window.SG_DIARY = (function () {
     var top = function (o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).slice(0, 3).map(function (k) { return k + " (" + o[k] + ")"; }).join(", "); };
     if (!Object.keys(mo).length && !Object.keys(pr).length) return s("Карточек пока нет. Пройдите практику, и здесь появится ваш личный след: состояния, то, что помогает, и сдвиги.", function () { chips([["Получить практику", pracList], ["Готово", menu]]); });
     s("Ваши карточки за 30 дней. Они хранятся только на этом устройстве.", function () {
-      msgQuiet("Состояния: " + (top(mo) || "пока нет записей"));
-      msgQuiet("Что помогает: " + (top(pr) || "пока нет записей"));
-      msgQuiet("Сдвиги: " + (sh.length ? sh.slice(-4).map(function (e) { return e.practice + ": " + e.after; }).join("; ") : "появятся после оценки практик"));
-      chips([["Получить практику", pracList], ["Разобраться в состоянии", guided], ["Готово", menu]]); });
+      function chipsOf(o, c) { var ks = Object.keys(o).sort(function (x, y) { return o[y] - o[x]; }).slice(0, 4); return ks.length ? ks.map(function (k) { return '<span class="kc-c ' + c + '">' + esc(k) + " · " + o[k] + "</span>"; }).join("") : '<span class="kc-e">пока нет записей</span>'; }
+      var shifts = sh.slice(-4).map(function (e) { var good = /спокойн|энерги/.test(e.after), same = /так же/.test(e.after); return '<div class="kc-s"><span>' + esc(e.practice) + '</span><b class="' + (good ? "g" : same ? "n" : "w") + '">' + (good ? "стало спокойнее" : same ? "без перемен" : "стало напряжённее") + "</b></div>"; }).join("") || '<span class="kc-e">появятся после оценки практик</span>';
+      var d = document.createElement("div"); d.className = "kc"; d.innerHTML = '<div class="kc-k st"><h4>Состояния</h4><div>' + chipsOf(mo, "a") + '</div></div><div class="kc-k hp"><h4>Что помогает</h4><div>' + chipsOf(pr, "g") + '</div></div><div class="kc-k dy"><h4>Динамика сдвигов</h4>' + shifts + "</div>";
+      FEED.appendChild(d); FEED.scrollTop = FEED.scrollHeight;
+      chips([["Мой дневник", diary, 1], ["Получить практику", pracList], ["Разобраться в состоянии", guided], ["Готово", menu]]); });
   }
   window.SG.cardsStart = function () { if (!EL || busy) return false; cardsShow(); return true; };
   window.SG.pracStart = function () { if (!EL || busy) return false; pracList(); return true; };
