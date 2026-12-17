@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.49";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.50";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6099,7 +6099,8 @@ window.SG_DIARY = (function () {
       var ch = ((res && res.practices) || []).slice(0, 3).map(function (p) { return ["▶ " + p.name, function () {
         var B = window.__azbBridge; hide(); try { if (B && B.startPractice) B.startPractice(Object.assign({ dur: [1, 3, 10] }, p)); } catch (e) {} }]; });
       [[/стрельник/i, "Гимнастика Стрельниковой", 20], [/бутейк/i, "Метод Бутейко", 21], [/вим\s*хоф/i, "Метод Вима Хофа", 22]].forEach(function (l) { if (l[0].test(a + " " + t)) ch.unshift(["Открыть: " + l[1], function () { toBook(l[2]); }, 1]); });
-      if (!more) ch.unshift(["Расскажи подробнее", function () { ask("Расскажи подробнее: " + t, true); }, 1]); ch.push(["Подобрать практику", function () { askMood("Как вы себя ощущаете сейчас?"); }]); ch.push(["Спросить ещё", function () { s("Слушаю вас.", function () { IN.focus(); }); }]);
+      if (window.__xRole && window.__xRole.id === "support") ch.unshift(["Расслабление по Джекобсону, 2 мин", pmr, 1]);
+    if (!more) ch.unshift(["Расскажи подробнее", function () { ask("Расскажи подробнее: " + t, true); }, 1]); ch.push(["Подобрать практику", function () { askMood("Как вы себя ощущаете сейчас?"); }]); ch.push(["Спросить ещё", function () { s("Слушаю вас.", function () { IN.focus(); }); }]);
       chips(ch);
     }).catch(function () { ty.remove(); busy = false; s("Простите, ответ не дошёл. Попробуйте ещё раз чуть позже.", menu); });
   }
@@ -6137,6 +6138,9 @@ window.SG_DIARY = (function () {
       return s(say("crisis", { help: L.help[D.region] || L.help.eu }), function () { chips([["Поговорить", talk], ["Записаться к Сергию", function () { toBook(1); }]]); }); }
     if (L.safety.medical.test(t)) return s(say("medical"), menu);
     if (direct(t)) return;
+    if (window.__xRole && window.__xRole.id === "support" && t.length < 90 && /тревож|страшно|паник|плохо|тяжело|не могу|напряж|злюсь|стресс|устал|одинок|накрыл/i.test(t)) {
+      WAIT = null; DI.crumb("c:стресс"); return s("Слышу вас. Давайте сначала телу: две минуты, без лишних слов.", function () { chips([["Расслабление по Джекобсону, 2 минуты", pmr, 1], ["Успокоить тело, 2 минуты", function () { gGround(supportAfterGround); }], ["Рассказать подробнее", function () { s("Я слушаю. Что сейчас происходит?", function () { WAIT = null; IN.focus(); }); }]]); });
+    }
     var lk = CUR.lk; CUR.lk = null;
     if (lk && PR[lk] && t.length < 40 && /^(да|давай(те)?|начн[её]м|начни(те)?|поехали|ладно|хорошо|согласен|согласна|запускай(те)?|включай(те)?|ок|окей)([\s,.!]+(начн[её]м|начни(те)?|давай(те)?|пожалуйста|сейчас|да))*[\s.!]*$/i.test(t.trim())) { WAIT = null; return start(lk); }
     if (WAIT) { var w = WAIT; WAIT = null; return w(t); }
@@ -6369,6 +6373,15 @@ window.SG_DIARY = (function () {
     list[0][2] = 1; if (list[1]) list[1][2] = 0;
     s(line, function () { chips(list); });
   }
+  /* 17.12 Zero-Knowledge: на сервер уходят только метки (темы и практики), без имени и текста; только при согласии на дневник */
+  window.SG.memo = function () {
+    if (D.consent !== true) return null;
+    var tp = Object.keys(D.crumbs).filter(function (k) { return D.crumbs[k].n >= 2 && /^[cpn]:/.test(k); }).sort(function (a, b) { return D.crumbs[b].n - D.crumbs[a].n; }).slice(0, 3).map(function (k) { return k.slice(0, 30); });
+    var pc = {}; D.diary.forEach(function (e) { if (e.pk) pc[e.pk] = (pc[e.pk] || 0) + 1; });
+    var pr = Object.keys(pc).sort(function (a, b) { return pc[b] - pc[a]; }).slice(0, 2).map(function (k) { return String(k).slice(0, 30); });
+    var sp = ((D.crumbs.pmr || {}).n || 0) >= ((D.crumbs.guided || {}).n || 0) ? ((D.crumbs.pmr || {}).n ? "pmr" : "") : "guided";
+    return { tp: tp, pr: pr, sp: sp, v: Math.min(D.visits || 0, 99) };
+  };
   window.SG.guided = guided;
   window.SG.guidedStart = function () { if (!EL || busy) return false; guided(); return true; };
   window.SG.guidedIntro = function (hi) {
