@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 2.3</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 2.4</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.58";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.59";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5756,7 +5756,7 @@ window.SG_DIARY = (function () {
     "#sg .sg-dr .sg-bar{background:#f2efe6;padding-bottom:calc(10px + env(safe-area-inset-bottom))}" +
     "#sg .sg-e{background:#fff;border-radius:14px;padding:10px 12px;border:1px solid rgba(86,112,74,.2);font-size:14px;line-height:1.45}#sg .sg-e i{color:#5d7455;font-style:normal;font-size:12.5px}" +
     "#sg .sg-e button{float:right;border:0;background:none;color:#9b5b4a;font:inherit;font-size:13px}" +
-    "#sg .sg-q{border-left:3px solid #c49a3e;background:rgba(196,154,62,.14)!important;font-style:italic}#sg .sg-w{border-left:3px solid #5f7d52;background:rgba(95,125,82,.14)!important;font-weight:600}" +
+    "#sg .sg-lib{font-size:13px;opacity:.85;border-left:3px solid #8a6d1f;background:rgba(138,109,31,.12)!important}#sg .sg-q{border-left:3px solid #c49a3e;background:rgba(196,154,62,.14)!important;font-style:italic}#sg .sg-w{border-left:3px solid #5f7d52;background:rgba(95,125,82,.14)!important;font-weight:600}" +
     "#sg .sg-k{opacity:.62;transition:opacity .25s,background .25s;border-radius:4px}#sg .sg-k.sg-now{opacity:1;background:rgba(196,154,62,.2);box-decoration-break:clone;-webkit-box-decoration-break:clone}" +
     "#sgFab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147479000;width:56px;height:56px;border-radius:50%;border:3px solid #f2efe6;box-shadow:0 0 0 2px rgba(127,156,108,.55),0 4px 14px rgba(30,40,25,.3);background:#56704a center/cover no-repeat;display:none;animation:sgFabP 2.4s ease-in-out infinite}#sgFab::after{content:\"Я рядом\";position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;font:300 13px/1 system-ui,sans-serif;color:#3f5636;letter-spacing:.3px;text-shadow:0 0 4px #f2efe6,0 0 4px #f2efe6}#sgFab.tip::after{opacity:0}#sgFab.inbook{opacity:.9;border-width:3px;touch-action:none;box-shadow:0 0 0 2px rgba(111,174,79,.9),0 3px 12px rgba(30,40,25,.4)}#sgFab.inbook::after{display:none}@keyframes sgFabP{0%,100%{box-shadow:0 0 0 2px rgba(127,156,108,.55),0 0 0 0 rgba(127,156,108,.5),0 4px 14px rgba(30,40,25,.3);transform:scale(1)}50%{box-shadow:0 0 0 2px rgba(127,156,108,.8),0 0 0 12px rgba(127,156,108,0),0 4px 14px rgba(30,40,25,.3);transform:scale(1.07)}}@media(prefers-reduced-motion:reduce){#sgFab{animation:none}}" +
     "@keyframes sgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}" +
@@ -6257,7 +6257,7 @@ window.SG_DIARY = (function () {
     if (FEED.children.length > 1 && Date.now() - ACT < 30 * 60e3 && D.met) { scroll(); return; }
     FEED.innerHTML = ""; D.visits++; FIRST = !D.met; if (!D.met) D.met = Date.now(); D.last = Date.now(); DI.save(); begin();
   }
-  function hide() { window.__sgVoiceMode = false; var bf = document.getElementById("bk2fab"); if (bf) bf.style.visibility = ""; if (EL) { EL.style.display = "none"; if (CONV) convSet(false); Q = []; } fab().style.display = "block"; }
+  function hide() { window.__sgVoiceMode = false; try { stopTalk(); pmrEnd(); } catch (e) {} PM = null; PR_T = 0; ACT = 0; var bf = document.getElementById("bk2fab"); if (bf) bf.style.visibility = ""; if (EL) { EL.style.display = "none"; if (CONV) convSet(false); Q = []; } fab().style.display = "block"; }
   window.SG = { open: show, close: hide, reset: function () { DI.reset(); location.reload(); } };
   /* 16.12: реплика с кнопкой по запросу книги (подсказка «что на этой странице»); не перебивает первое знакомство */
   window.SG.tell = function (text, label, answer) {
@@ -6461,20 +6461,43 @@ window.SG_DIARY = (function () {
       ["Оценка ресурса. Как бы вы оценили свою энергию сейчас от 1 до 10?", "Поиск шага. Какое одно действие на 5–10 минут, по вашим силам, сделает день чуть легче? Стакан воды, прогулка, порядок на столе, доброе сообщение, одно отложенное дело.", "Момент старта. Когда именно вы это сделаете? Привяжите шаг к ближайшему ориентиру."],
       "Большие перемены почти всегда начинаются с одного маленького, но реального шага, сделанного сегодня."]
   ];
+  /* 17.12 (PROPOSED): телесные и дыхательные протоколы; без задержек дыхания по умолчанию; не медицинские рекомендации */
+  var PRAC2 = [
+    ["Заземление 5-4-3-2-1", 4, "быстро вернуться в «здесь и сейчас» при тревоге и напряжении", "Сядьте устойчиво, глаза можно оставить открытыми. Дышите спокойно, без задержек.",
+      ["Пять. Найдите взглядом пять предметов вокруг и мысленно назовите их.", "Четыре. Заметьте четыре прикосновения: одежда на коже, стопы на полу, опора под телом.", "Три. Прислушайтесь и назовите три звука рядом или вдали.", "Два. Найдите два запаха или просто сделайте неспешный вдох носом.", "Один. Почувствуйте один вкус во рту. Затем сделайте длинный выдох: вдох на счёт четыре, выдох на счёт шесть."],
+      "Вы вернулись в настоящий момент. Тело знает, как опираться на то, что рядом."],
+    ["Длинный выдох 4/8", 3, "мягко успокоить тело: выдох длиннее вдоха", "Сядьте или лягте удобно. Плечи вниз, челюсть свободна. Задержек не делаем.",
+      ["Вдох носом на счёт четыре, спокойно, без усилия.", "Выдох через слегка сжатые губы на счёт восемь, ровно и мягко.", "Повторите шесть-восемь раз. Если счёт неудобен, делайте короче, например три и шесть. Главное, чтобы выдох был длиннее вдоха."],
+      "Длинный выдох подсказывает телу, что можно расслабиться. Возвращайтесь к нему в любой момент дня."],
+    ["Когерентное дыхание", 5, "ровный ритм дыхания для спокойствия и восстановления", "Сядьте прямо, но без напряжения. Положите руку на живот.",
+      ["Дышите носом: вдох около пяти секунд, выдох около пяти секунд. Без пауз между ними, как лёгкая волна.", "Следите, чтобы живот мягко поднимался на вдохе и опускался на выдохе. Плечи остаются свободными.", "Продолжайте так ещё несколько минут. Если появляется головокружение или неприятно, вернитесь к обычному дыханию."],
+      "Ровный ритм помогает телу и вниманию собраться. Это можно повторять утром и вечером."],
+    ["Квадратное дыхание", 3, "ритм, который собирает внимание", "Сядьте удобно. Если задержки дыхания неприятны, делайте только вдох и выдох на тот же счёт.",
+      ["Вдох носом на четыре счёта.", "Пауза на четыре счёта, если она комфортна.", "Выдох на четыре счёта.", "Пауза на четыре счёта, если она комфортна. Повторите пять-шесть кругов."],
+      "Равномерный ритм успокаивает поток мыслей. Если были неприятные ощущения, в следующий раз уберите паузы."],
+    ["Сканирование тела", 6, "заметить ощущения в теле без оценки", "Лягте или сядьте удобно, глаза закройте или опустите взгляд. Дышите естественно.",
+      ["Стопы и голени. Заметьте, как они лежат, тёплые или прохладные, лёгкие или тяжёлые.", "Бёдра, таз, живот. Не меняйте ничего, просто наблюдайте.", "Грудь, спина, плечи. Позвольте плечам опуститься на выдохе.", "Руки, шея, лицо. Расслабьте лоб, глаза, челюсть.", "Всё тело целиком. Побудьте с ощущением всего тела одну-две минуты."],
+      "Вы научились замечать тело. Это первый шаг к тому, чтобы вовремя его поддерживать."],
+    ["Тепло и тяжесть", 6, "мягкая вегетативная настройка формулами спокойствия (аутогенная тренировка, базовая ступень)", "Удобно сядьте или лягте. Дыхание спокойное. Повторяйте формулы про себя, без усилия.",
+      ["Правая рука тяжёлая. Я спокоен. Правая рука тяжёлая. (Три-четыре раза, затем левая рука, ноги.)", "Правая рука тёплая. Я спокоен. Правая рука тёплая. (Затем левая рука, ноги.)", "Дыхание ровное и спокойное. Сердце бьётся ровно. Я спокоен."],
+      "Закончите так: сожмите кулаки, потянитесь, глубоко вдохните и откройте глаза. Если было неприятно или закружилась голова, прекратите и вернитесь к обычному дыханию."]
+  ];
   var PR_T = 0;
-  function pracRun(k) {
-    var P = PRAC[k], tok = PR_T = {}; DI.crumb("c:" + P[0]);
+  function pracRun(k, set, back) {
+    var P = set[k], tok = PR_T = {}; DI.crumb("c:" + P[0]);
     s(P[0] + ", около " + P[1] + " мин. Цель: " + P[2] + ". " + P[3], function () {
       var go = function (i) {
         if (PR_T !== tok) return;
         if (i >= P[4].length) { PR_T = 0; try { DI.rec({ mood: "практика", step: P[0], practice: P[0] }); } catch (e) {}
-          return s(P[5], function () { chips([["Другая практика", pracList], ["Разобраться в состоянии", guided], ["Готово", menu]]); }); }
-        s(P[4][i], function () { chips([[i + 1 < P[4].length ? "Дальше" : "Завершить", function () { go(i + 1); }, 1], ["Остановить", function () { PR_T = 0; s("Хорошо. Можно вернуться к этому в любой момент.", function () { chips([["Другая практика", pracList], ["Готово", menu]]); }); }]]); });
+          return s(P[5], function () { var d = msgQuiet("В библиотеку практик: «" + P[0] + "»"); d.classList.add("sg-lib"); chips([["Другая практика", back], ["Разобраться в состоянии", guided], ["Готово", menu]]); }); }
+        s(P[4][i], function () { chips([[i + 1 < P[4].length ? "Дальше" : "Завершить", function () { go(i + 1); }, 1], ["Остановить", function () { PR_T = 0; s("Хорошо. Можно вернуться к этому в любой момент.", function () { chips([["Другая практика", back], ["Готово", menu]]); }); }]]); });
       };
-      chips([["Начать", function () { go(0); }, 1], ["Другая практика", pracList]]);
+      chips([["Начать", function () { go(0); }, 1], ["Другая практика", back]]);
     });
   }
-  function pracList() { s("Выберите практику. Каждая занимает от 3 до 5 минут. Отвечать можно вслух или про себя, как удобно.", function () { chips(PRAC.map(function (P, k) { return [P[0], function () { pracRun(k); }]; }).concat([["Назад", menu]])); }); }
+  function pracMind() { s("Мысли и эмоции. Выберите практику, каждая от 3 до 5 минут. Отвечать можно вслух или про себя.", function () { chips(PRAC.map(function (P, k) { return [P[0], function () { pracRun(k, PRAC, pracMind); }]; }).concat([["Назад", pracList]])); }); }
+  function pracBody() { s("Тело и дыхание. Выберите практику. Если станет неприятно, вернитесь к обычному дыханию.", function () { chips(PRAC2.map(function (P, k) { return [P[0], function () { pracRun(k, PRAC2, pracBody); }]; }).concat([["Расслабление по Джекобсону", pmr], ["Назад", pracList]])); }); }
+  function pracList() { s("Какие практики вам сейчас ближе?", function () { chips([["Мысли и эмоции", pracMind, 1], ["Тело и дыхание", pracBody, 1], ["Разобраться в состоянии", guided], ["Назад", menu]]); }); }
   window.SG.pracStart = function () { if (!EL || busy) return false; pracList(); return true; };
   window.SG.pmrStart = function () { if (!EL || busy) return false; pmr(); return true; };
   /* 17.12: у раздела поддержки своя роль: без «в прошлый раз вы выбрали Стрельникову»; предлагаем то, что помогало, и ведём к расслаблению */
@@ -6750,7 +6773,7 @@ window.SG_DIARY = (function () {
       x.onclick = function () { window.SG.close(); }; if (g) g.insertBefore(x, g.firstChild);
       var row = document.createElement("div"); row.id = "xrow";
       row.innerHTML = '<button type="button" class="x-book"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5zM12 6.5v13"/></svg>Содержание</button>' +
-        '<button type="button"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 11.5h6"/></svg>Практика</button>';
+        '<button type="button"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 11.5h6"/></svg>Практики состояний</button>';
       var st = document.createElement("div"); st.id = "xstate"; st.innerHTML = "<i></i><span></span>"; sg.insertBefore(st, $(".sg-in", sg));
       sg.insertBefore(row, $(".sg-in", sg));
       row.children[0].onclick = function () { $("[data-toc]", sg).click(); };
@@ -6800,7 +6823,7 @@ window.SG_DIARY = (function () {
     /* 17.12: аудио-помощник раздела «Психологическая поддержка» скрыт (шаблон: _шаблон_аудио_помощник_раздела.md); вернуть: HELPER_OFF = false */
     var HELPER_OFF = true; if (HELPER_OFF) { var pg23 = document.querySelector('.bk-page[data-n="23"]'); if (pg23) [].forEach.call(pg23.querySelectorAll(".vp"), function (v) { v.style.display = "none"; }); }
     /* 17.12: пункт «Пройти опросник» скрыт (решение Сергия): объединён с «Разобраться в своём состоянии» */
-    $$(".bk-row, .bk-toc .tl, .bk-toc a, .bk-toc button, .bk-toc li").forEach(function (b) { if (/^\s*Пройти опросник/.test(b.textContent) && b.textContent.length < 40) b.style.display = "none"; });
+    $$(".bk-row, .bk-line, .bk-toc .tl, .bk-toc a, .bk-toc button, .bk-toc li").forEach(function (b) { if (/^\s*Пройти опросник/.test(b.textContent) && b.textContent.length < 40) b.style.display = "none"; });
     /* страница «Психологическая поддержка»: пункт «Разобраться в своём состоянии» становится рабочим */
     $$(".bk-row.off").forEach(function (b) {
       var fn = /Разобраться в своём состоянии/.test(b.textContent) ? "guidedStart" : /^\s*Медитации/.test(b.textContent) ? "pmrStart" : /Получить психологическую практику/.test(b.textContent) ? "pracStart" : ""; if (!fn || b._x) return; b._x = 1;
@@ -6814,6 +6837,15 @@ window.SG_DIARY = (function () {
       });
     });
     var fab = $("#sgFab");
+    if (!window.__xTocDirect) { window.__xTocDirect = 1;
+      var MAP = { "Разобраться в своём состоянии": "guidedStart", "Получить психологическую практику": "pracStart", "Медитации": "pmrStart" };
+      document.addEventListener("click", function (e) {
+        var ln = e.target.closest && e.target.closest('.bk-line[data-act="go_c6"]'); if (!ln) return;
+        var sp = ln.querySelector("span"), fn = sp && MAP[sp.textContent.trim()]; if (!fn) return;
+        e.preventDefault(); e.stopPropagation(); window.__xDirect = 1; var f = $("#sgFab"); if (f) f.click();
+        var n = 0, t = setInterval(function () { if (++n > 24) { window.__xDirect = 0; return clearInterval(t); }
+          if (talkOpen() && window.SG && window.SG[fn] && window.SG[fn]()) { window.__xDirect = 0; clearInterval(t); } }, 500);
+      }, true); }
     if (fab) {
       /* в содержании большой «Я рядом» уже на экране — кружок появляется, когда пролистали ниже */
       fab.classList.toggle("x-hide", fab.classList.contains("inbook") && onTop($(".x-guide")));
