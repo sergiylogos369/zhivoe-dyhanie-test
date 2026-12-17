@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 1.7</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 1.8</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.52";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.53";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6357,10 +6357,10 @@ window.SG_DIARY = (function () {
     ["Почувствуйте лёгкость и покой в каждой клетке.", 5], ["Дышите в своём естественном ритме.", 5],
     ["Не спешите возвращаться. Побудьте в этом состоянии ещё пару минут.", 10]];
   /* 17.12: ПМР голосом Сергия (стандарт подачи 16.12): аудиофайл + тексты фраз по времени; если файла нет, идёт текстовая версия */
-  var PM_AU = null, PM_TM = null;
+  var PM_AU = null, PM_TM = null, PM_MU = null;
   function msgQuiet(text) { var d = document.createElement("div"); d.className = "sg-m sg-s"; d.textContent = text; FEED.appendChild(d); scroll(); return d; }
-  function pmrEnd() { if (PM_TM) { clearInterval(PM_TM); PM_TM = null; } if (PM_AU) { try { PM_AU.pause(); } catch (e) {} PM_AU = null; } }
-  function pmrAudio(tok, fallback) {
+  function pmrEnd() { if (PM_MU) { try { PM_MU.pause(); } catch (e) {} PM_MU = null; } if (PM_TM) { clearInterval(PM_TM); PM_TM = null; } if (PM_AU) { try { PM_AU.pause(); } catch (e) {} PM_AU = null; } }
+  function pmrAudio(tok, fallback, music) {
     stopTalk();
     fetch("pmr_dzhekobson.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (J) {
       if (PM !== tok) return;
@@ -6370,6 +6370,7 @@ window.SG_DIARY = (function () {
         s("Практика завершена. Как вы сейчас?", function () { chips([["Ещё раз", pmr], ["Разобраться в состоянии", guided], ["Готово", menu]]); }); };
       var stopIt = function () { pmrEnd(); pmrStop(); };
       a.play().then(function () {
+        if (music) { try { var mu = new Audio("pmr_music.mp3"); mu.loop = true; mu.volume = 0.5; PM_MU = mu; mu.play().catch(function () {}); } catch (e) {} }
         clearChips(); chips([["Остановить", stopIt]]);
         PM_TM = setInterval(function () {
           if (PM !== tok) return pmrEnd();
@@ -6383,7 +6384,7 @@ window.SG_DIARY = (function () {
   function pmr() {
     var tok = PM = {}; DI.crumb("pmr");
     s("Расслабление по Джекобсону, около трёх минут. Если неприятно задерживать дыхание, напрягайтесь на ровном дыхании. Если где-то боль, эту группу пропустите.", function () {
-      chips([["Начать", function () { pmrAudio(tok, function () { run(0); }); }, 1], ["Не сейчас", function () { PM = null; menu(); }]]); });
+      chips([["Начать с музыкой", function () { pmrAudio(tok, function () { run(0); }, true); }, 1], ["Без музыки", function () { pmrAudio(tok, function () { run(0); }, false); }], ["Не сейчас", function () { PM = null; menu(); }]]); });
     function run(i) {
       if (PM !== tok) return;
       if (i >= PM_S.length) { PM = null; try { DI.rec({ mood: "расслабление", step: "ПМР Джекобсона" }); } catch (e) {}
