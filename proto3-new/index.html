@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 3.1</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 3.2</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.64";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.65";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6423,9 +6423,10 @@ window.SG_DIARY = (function () {
       src.start(); g.gain.linearRampToValueAtTime(vol, cx.currentTime + 3); PM_MU = src; PM_G = g; }).catch(function () {}); } catch (e) {} }
   function pmrControls(a, stopIt) {
     var w = document.createElement("div"); w.id = "pmrCtl"; w.style.cssText = "position:absolute;right:12px;top:84px;z-index:60;display:flex;flex-direction:column;gap:10px";
-    function b(txt, bg, fn) { var x = document.createElement("button"); x.type = "button"; x.textContent = txt; x.style.cssText = "width:44px;height:44px;border:0;border-radius:50%;background:" + bg + ";color:#fff;font:700 18px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.28);opacity:.92"; x.onclick = fn; w.appendChild(x); return x; }
-    PM_PB = b("❚❚", "#5f7d52", function () { if (a.paused) { a.play(); if (PM_CX) PM_CX.resume(); PM_PB.textContent = "❚❚"; } else { a.pause(); if (PM_CX) PM_CX.suspend(); PM_PB.textContent = "▶"; } });
-    b("■", "#b5473a", stopIt); (EL || document.body).appendChild(w); }
+    var IC = { p: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/></svg>', y: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.2v13.6L19 12z" fill="#fff"/></svg>', s: '<svg viewBox="0 0 24 24" width="24" height="24"><rect x="5" y="5" width="14" height="14" rx="2.4" fill="#fff"/></svg>' };
+    function b(ic, bg, fn) { var x = document.createElement("button"); x.type = "button"; x.innerHTML = IC[ic]; x.style.cssText = "width:46px;height:46px;padding:0;border:0;border-radius:50%;background:" + bg + ";display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.28);opacity:.94"; x.onclick = fn; w.appendChild(x); return x; }
+    PM_PB = b("p", "#5f7d52", function () { if (a.paused) { a.play(); if (PM_CX) PM_CX.resume(); PM_PB.innerHTML = IC.p; } else { a.pause(); if (PM_CX) PM_CX.suspend(); PM_PB.innerHTML = IC.y; } });
+    b("s", "#b5473a", stopIt); (EL || document.body).appendChild(w); }
   function pmrAudio(tok, fallback, music) {
     stopTalk();
     fetch(PM_NM + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (J) {
