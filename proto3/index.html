@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.43";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.44";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6020,7 +6020,7 @@ window.SG_DIARY = (function () {
     offerKey(pref, [pref].concat(pool.filter(function (k) { return k !== pref; })));
   }
   function offerKey(k, arr, known) {
-    CUR.off = CUR.off || {}; CUR.off[k] = 1; var p = PR[k]; s(say(known ? "offer_known" : "offer", { p: p.t }), function () { card(k); chips([
+    CUR.off = CUR.off || {}; CUR.off[k] = 1; CUR.lk = k; var p = PR[k]; s(say(known ? "offer_known" : "offer", { p: p.t }), function () { card(k); chips([
       ["Давайте", function () { start(k); }, 1],
       arr && arr[1] && arr[1] !== k ? ["Другой вариант", function () { offerKey(arr[1], arr.slice(1)); }] : ["Выбрать из списка", list],
       ["Не сейчас", function () { DI.rec({ mood: CUR.mood, need: CUR.need, declined: p.t }); s(say("decline"), menu); }]]); });
@@ -6093,6 +6093,7 @@ window.SG_DIARY = (function () {
       var dm = msg(a, "s"); if (res && res.answer) approve(t, a, dm); DI.rec({ mood: CUR.mood, asked: t.slice(0, 120) });
       var ch = ((res && res.practices) || []).slice(0, 3).map(function (p) { return ["▶ " + p.name, function () {
         var B = window.__azbBridge; hide(); try { if (B && B.startPractice) B.startPractice(Object.assign({ dur: [1, 3, 10] }, p)); } catch (e) {} }]; });
+      [[/стрельник/i, "Гимнастика Стрельниковой", 20], [/бутейк/i, "Метод Бутейко", 21], [/вим\s*хоф/i, "Метод Вима Хофа", 22]].forEach(function (l) { if (l[0].test(a + " " + t)) ch.unshift(["Открыть: " + l[1], function () { toBook(l[2]); }, 1]); });
       if (!more) ch.unshift(["Расскажи подробнее", function () { ask("Расскажи подробнее: " + t, true); }, 1]); ch.push(["Подобрать практику", function () { askMood("Как вы себя ощущаете сейчас?"); }]); ch.push(["Спросить ещё", function () { s("Слушаю вас.", function () { IN.focus(); }); }]);
       chips(ch);
     }).catch(function () { ty.remove(); busy = false; s("Простите, ответ не дошёл. Попробуйте ещё раз чуть позже.", menu); });
@@ -6131,6 +6132,8 @@ window.SG_DIARY = (function () {
       return s(say("crisis", { help: L.help[D.region] || L.help.eu }), function () { chips([["Поговорить", talk], ["Записаться к Сергию", function () { toBook(1); }]]); }); }
     if (L.safety.medical.test(t)) return s(say("medical"), menu);
     if (direct(t)) return;
+    var lk = CUR.lk; CUR.lk = null;
+    if (lk && PR[lk] && t.length < 40 && /^(да|давай(те)?|начн[её]м|начни(те)?|поехали|ладно|хорошо|согласен|согласна|запускай(те)?|включай(те)?|ок|окей)([\s,.!]+(начн[её]м|начни(те)?|давай(те)?|пожалуйста|сейчас|да))*[\s.!]*$/i.test(t.trim())) { WAIT = null; return start(lk); }
     if (WAIT) { var w = WAIT; WAIT = null; return w(t); }
     if (navTry(t)) return;
     var neg = /(^|[\s,.!?])(не|без|кроме)\s+(\S+\s+){0,2}?(стрельн|бутейк|вим|хоф|одуванч|коггерент|когерент|квадрат|гармон)/i.test(t), alt = /(друго|иное|иной|не то\b|что-?то ещё|что-?нибудь ещё|ещё вариант|поменя|надоел|опять|снова одно)/i.test(t);
