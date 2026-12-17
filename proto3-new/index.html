@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 0.7</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 0.8</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -2652,7 +2652,7 @@ function brainFoot(){ const f = OB.querySelector(".ob-foot"); if (f) f.textConte
 if (location.protocol.indexOf("http") === 0 && (API || location.port === "8765")) fetch(API + "/api/status?client=" + encodeURIComponent(CLIENT)).then(r => r.ok ? r.json() : null).then(s => { if (s && s.llm) { BRAIN.on = true; BRAIN.left = s.left; BRAIN.limit = s.limit; VOICE.ok = !!s.voice; vtgUpdate(); brainFoot(); } }).catch(() => {});
 async function brainAsk(t){ const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 45000);
   try { const r = await fetch(API + "/api/ask", {method:"POST", headers:{"Content-Type":"application/json"}, signal:ctl.signal,
-      body:JSON.stringify({question:t, fragments:[], history:hist.slice(0, -1).slice(-4), client:CLIENT, voice:!!window.__sgVoiceMode})});
+      body:JSON.stringify({question:t, fragments:[], history:hist.slice(0, -1).slice(-4), client:CLIENT, voice:!!window.__sgVoiceMode, role:(window.__xRole ? window.__xRole.id : ""), page:(window.__xRole ? window.__xRole.title : "")})});
     const res = await r.json(); if (typeof res.left === "number") { BRAIN.left = res.left; brainFoot(); } return res; }
   finally { clearTimeout(to); } }
 let busy = false, lastSent = "", lastSentAt = 0;
@@ -6380,6 +6380,40 @@ window.SG_DIARY = (function () {
     return play.apply(a, arguments);
   };
 
+  /* роль проводника по месту: тот же Сергий, другие акценты (17.12.2026) */
+  var ROLE_UI = {
+    welcome: { ph: "Напишите или скажите…" },
+    toc: { ph: "Что ищете в книге?", hi: "Я помогу найти нужный раздел. Скажите, что вас сейчас беспокоит или чему хотите научиться." },
+    practice: { ph: "Спросите про технику…", hi: "Я рядом на этой практике: могу подсказать технику и напомнить о безопасности." },
+    chapter: { ph: "Спросите про эту страницу…" },
+    support: {
+      ph: "Что сейчас происходит?",
+      hi: "Я рядом. Здесь я больше слушаю и помогаю успокоиться. Можно выговориться, а можно сначала успокоить дыхание. Что сейчас с вами?",
+      label: "Мне тяжело, помогите успокоиться",
+      answer: "Давайте по шагам. Почувствуйте стопы на полу. Назовите про себя пять предметов, которые видите. Потом сделайте медленный вдох носом и длинный спокойный выдох, чуть длиннее вдоха. Без задержек. Если вам очень плохо или есть мысли причинить себе вред, пожалуйста, сразу обратитесь в экстренную службу или службу помощи в вашей стране и не оставайтесь одни."
+    }
+  };
+  var lastRole = { id: "welcome", title: "" };
+  function role() {
+    if (talkOpen()) return lastRole; /* диалог поверх страницы: роль той страницы, с которой позвали */
+    var r;
+    if (!inBook()) r = { id: "welcome", title: "" };
+    else {
+      var pg = page(), h = pg && $("h1,h2,h3", pg), title = h ? h.innerText.replace(/\s+/g, " ").trim() : "";
+      if (document.body.classList.contains("x-on-toc") || /^Содержание/i.test(title)) r = { id: "toc", title: "Содержание" };
+      else if (/психолог|поддержк/i.test(title)) r = { id: "support", title: title };
+      else if (/Бутейко|Стрельников|Вим\s*Хоф|практик/i.test(title)) r = { id: "practice", title: title };
+      else if (!title || /^Азбука здорового дыхания/i.test(title)) r = { id: "welcome", title: "" };
+      else r = { id: "chapter", title: title };
+    }
+    return (lastRole = r);
+  }
+  setInterval(function () {
+    var r = role(); window.__xRole = r;
+    var inp = $("#sg .sg-in input"), want = (ROLE_UI[r.id] || ROLE_UI.welcome).ph;
+    if (inp && inp.placeholder !== want) inp.placeholder = want;
+  }, 500);
+
   /* проводник знает, с какой страницы его позвали */
   function pageHelp(pg) {
     var h = pg && $("h1,h2,h3", pg), title = h ? h.innerText.replace(/\s+/g, " ").trim() : "";
@@ -6398,10 +6432,14 @@ window.SG_DIARY = (function () {
   document.addEventListener("click", function (e) {
     var f = e.target.closest && e.target.closest("#sgFab");
     if (!f || !f.classList.contains("inbook")) return;
-    var help = pageHelp(page()); if (!help) return;
+    var rl = role(), ru = ROLE_UI[rl.id] || {}, ph = pageHelp(page()), hi, lab, ans;
+    if (ru.hi && rl.id === "support") { hi = ru.hi; lab = ru.label; ans = ru.answer; }
+    else if (ph) { hi = (ru.hi ? ru.hi + " " : "") + "Вы на странице «" + ph.title + "». Подсказать, что здесь есть?"; lab = "Что на этой странице?"; ans = ph.answer; }
+    else if (ru.hi) { hi = ru.hi; lab = "Что здесь можно сделать?"; ans = "Откройте «Содержание» вверху или напишите, что вас сейчас беспокоит: я подскажу раздел и подберу практику."; }
+    else return;
     var n = 0, t = setInterval(function () {
       if (++n > 12) return clearInterval(t);
-      if (talkOpen() && window.SG.tell && window.SG.tell("Вы на странице «" + help.title + "». Подсказать, что здесь есть?", "Что на этой странице?", help.answer)) clearInterval(t);
+      if (talkOpen() && window.SG.tell && window.SG.tell(hi, lab, ans)) clearInterval(t);
     }, 600);
   }, true);
 
