@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.63";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.64";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6410,7 +6410,7 @@ window.SG_DIARY = (function () {
     ["Почувствуйте лёгкость и покой в каждой клетке.", 5], ["Дышите в своём естественном ритме.", 5],
     ["Не спешите возвращаться. Побудьте в этом состоянии ещё пару минут.", 10]];
   /* 17.12: ПМР голосом Сергия (стандарт подачи 16.12): аудиофайл + тексты фраз по времени; если файла нет, идёт текстовая версия */
-  var PM_AU = null, PM_TM = null, PM_MU = null;
+  var PM_AU = null, PM_TM = null, PM_MU = null, PM_NM = "pmr_dzhekobson", PM_MF = "pmr_music.mp3";
   function msgQuiet(text) { var d = document.createElement("div"); d.className = "sg-m sg-s"; d.textContent = text; FEED.appendChild(d); if (Date.now() - UT < 6000) return d; FEED.scrollTop = FEED.scrollHeight; return d; }
   var PM_CX = null, PM_PB = null, PM_G = null, PM_FT = null;
   function pmrEnd() { if (PM_FT) { clearTimeout(PM_FT); PM_FT = null; } PM_G = null; var pb = document.getElementById("pmrCtl"); if (pb) pb.remove(); PM_PB = null;
@@ -6418,7 +6418,7 @@ window.SG_DIARY = (function () {
     if (PM_TM) { clearInterval(PM_TM); PM_TM = null; } if (PM_AU) { try { PM_AU.pause(); } catch (e) {} PM_AU = null; } }
   /* музыка без шва: WebAudio, петля без пауз; громкость 1 */
   function pmrMusic(vol) { try { var C = window.AudioContext || window.webkitAudioContext; var cx = new C(); PM_CX = cx;
-    fetch("pmr_music.mp3").then(function (r) { return r.arrayBuffer(); }).then(function (ab) { return new Promise(function (ok, no) { cx.decodeAudioData(ab, ok, no); }); }).then(function (buf) {
+    fetch(PM_MF).then(function (r) { return r.arrayBuffer(); }).then(function (ab) { return new Promise(function (ok, no) { cx.decodeAudioData(ab, ok, no); }); }).then(function (buf) {
       if (PM_CX !== cx) return; var src = cx.createBufferSource(), g = cx.createGain(); src.buffer = buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(cx.destination);
       src.start(); g.gain.linearRampToValueAtTime(vol, cx.currentTime + 3); PM_MU = src; PM_G = g; }).catch(function () {}); } catch (e) {} }
   function pmrControls(a, stopIt) {
@@ -6428,9 +6428,9 @@ window.SG_DIARY = (function () {
     b("■", "#b5473a", stopIt); (EL || document.body).appendChild(w); }
   function pmrAudio(tok, fallback, music) {
     stopTalk();
-    fetch("pmr_dzhekobson.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (J) {
+    fetch(PM_NM + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (J) {
       if (PM !== tok) return;
-      var a = new Audio("pmr_dzhekobson.mp3"), i = 0, done = false; a.preload = "auto"; PM_AU = a;
+      var a = new Audio(PM_NM + ".mp3"), i = 0, done = false; a.preload = "auto"; PM_AU = a;
       a.onerror = function () { if (!done && PM === tok) { pmrEnd(); fallback(); } };
       a.onended = function () { if (PM !== tok) return; done = true; PM = null; if (PM_TM) { clearInterval(PM_TM); PM_TM = null; } PM_AU = null;
         try { DI.rec({ mood: "расслабление", step: "ПМР Джекобсона" }); } catch (e) {}
@@ -6451,7 +6451,15 @@ window.SG_DIARY = (function () {
     }).catch(function () { if (PM === tok) fallback(); });
   }
   function pmrStop() { pmrEnd(); PM = null; s("Хорошо, останавливаемся. Можно вернуться к этому в любой момент.", function () { chips([["Разобраться в состоянии", guided], ["Готово", menu]]); }); }
+  function med6() {
+    PM_NM = "med6f"; PM_MF = "med6_music.mp3";
+    var tok = PM = {}; DI.crumb("med6");
+    s("Шестифазная медитация, 12 минут: расслабление, обращение к Высшей силе, благодарность, прощение, цель дня и мягкий выход. Сядьте удобно, лучше в наушниках. Дыхание ведёт ровный счёт: пять секунд вдох, пять выдох.", function () {
+      chips([["Начать с музыкой", function () { pmrAudio(tok, menu, true); }, 1], ["Без музыки", function () { pmrAudio(tok, menu, false); }], ["Не сейчас", function () { PM = null; medMenu(); }]]); });
+  }
+  function medMenu() { msg("Какую медитацию выберем?"); chips([["Расслабление по Джекобсону, 4 мин", pmr, 1], ["Шестифазная медитация, 12 мин", med6], ["Назад", menu]]); }
   function pmr() {
+    PM_NM = "pmr_dzhekobson"; PM_MF = "pmr_music.mp3";
     var tok = PM = {}; DI.crumb("pmr");
     s("Расслабление по Джекобсону, около трёх минут. Если неприятно задерживать дыхание, напрягайтесь на ровном дыхании. Если где-то боль, эту группу пропустите.", function () {
       chips([["Начать с музыкой", function () { pmrAudio(tok, function () { run(0); }, true); }, 1], ["Без музыки", function () { pmrAudio(tok, function () { run(0); }, false); }], ["Не сейчас", function () { PM = null; menu(); }]]); });
@@ -6554,7 +6562,7 @@ window.SG_DIARY = (function () {
   function psyOpen() { if (window.__xOpenPsy) window.__xOpenPsy(); }
   window.SG.cardsStart = function () { if (!EL || busy) return false; cardsShow(); return true; };
   window.SG.pracStart = function () { if (!EL || busy) return false; pracList(); return true; };
-  window.SG.pmrStart = function () { if (!EL || busy) return false; pmr(); return true; };
+  window.SG.pmrStart = function () { if (!EL || busy) return false; medMenu(); return true; };
   /* 17.12: у раздела поддержки своя роль: без «в прошлый раз вы выбрали Стрельникову»; предлагаем то, что помогало, и ведём к расслаблению */
   var SUPG = 0;
   function supportAfterGround() { s("Если захотите, можем расслабить тело дальше или разобрать, что происходит.", function () { chips([["Расслабление по Джекобсону", pmr, 1], ["Разобраться в состоянии", guided], ["Просто поговорить", talk], ["Связаться с психологом", psyOpen]]); }); }
