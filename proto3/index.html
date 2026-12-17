@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.51";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.52";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6356,11 +6356,34 @@ window.SG_DIARY = (function () {
     ["Всё тело собрано как струна… держим… три… два… один.", 4], ["И с долгим, свободным выдохом отпустите всё без остатка.", 3],
     ["Почувствуйте лёгкость и покой в каждой клетке.", 5], ["Дышите в своём естественном ритме.", 5],
     ["Не спешите возвращаться. Побудьте в этом состоянии ещё пару минут.", 10]];
-  function pmrStop() { PM = null; s("Хорошо, останавливаемся. Можно вернуться к этому в любой момент.", function () { chips([["Разобраться в состоянии", guided], ["Готово", menu]]); }); }
+  /* 17.12: ПМР голосом Сергия (стандарт подачи 16.12): аудиофайл + тексты фраз по времени; если файла нет, идёт текстовая версия */
+  var PM_AU = null, PM_TM = null;
+  function msgQuiet(text) { var d = document.createElement("div"); d.className = "sg-m sg-s"; d.textContent = text; FEED.appendChild(d); scroll(); return d; }
+  function pmrEnd() { if (PM_TM) { clearInterval(PM_TM); PM_TM = null; } if (PM_AU) { try { PM_AU.pause(); } catch (e) {} PM_AU = null; } }
+  function pmrAudio(tok, fallback) {
+    stopTalk();
+    fetch("pmr_dzhekobson.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (J) {
+      if (PM !== tok) return;
+      var a = new Audio("pmr_dzhekobson.mp3"), i = 0, done = false; PM_AU = a;
+      a.onerror = function () { if (!done && PM === tok) { pmrEnd(); fallback(); } };
+      a.onended = function () { if (PM !== tok) return; done = true; pmrEnd(); PM = null; try { DI.rec({ mood: "расслабление", step: "ПМР Джекобсона" }); } catch (e) {}
+        s("Практика завершена. Как вы сейчас?", function () { chips([["Ещё раз", pmr], ["Разобраться в состоянии", guided], ["Готово", menu]]); }); };
+      var stopIt = function () { pmrEnd(); pmrStop(); };
+      a.play().then(function () {
+        clearChips(); chips([["Остановить", stopIt]]);
+        PM_TM = setInterval(function () {
+          if (PM !== tok) return pmrEnd();
+          var t = a.currentTime, shown = false; while (i < J.marks.length && J.marks[i].t <= t + 0.2) { msgQuiet(J.marks[i].text); i++; shown = true; }
+          if (shown) chips([["Остановить", stopIt]]);
+        }, 200);
+      }, function () { if (PM === tok) { pmrEnd(); fallback(); } });
+    }).catch(function () { if (PM === tok) fallback(); });
+  }
+  function pmrStop() { pmrEnd(); PM = null; s("Хорошо, останавливаемся. Можно вернуться к этому в любой момент.", function () { chips([["Разобраться в состоянии", guided], ["Готово", menu]]); }); }
   function pmr() {
     var tok = PM = {}; DI.crumb("pmr");
     s("Расслабление по Джекобсону, около трёх минут. Если неприятно задерживать дыхание, напрягайтесь на ровном дыхании. Если где-то боль, эту группу пропустите.", function () {
-      chips([["Начать", function () { run(0); }, 1], ["Не сейчас", function () { PM = null; menu(); }]]); });
+      chips([["Начать", function () { pmrAudio(tok, function () { run(0); }); }, 1], ["Не сейчас", function () { PM = null; menu(); }]]); });
     function run(i) {
       if (PM !== tok) return;
       if (i >= PM_S.length) { PM = null; try { DI.rec({ mood: "расслабление", step: "ПМР Джекобсона" }); } catch (e) {}
