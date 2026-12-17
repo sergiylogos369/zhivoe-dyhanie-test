@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 1.1</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 1.2</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.46";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.47";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6256,13 +6256,13 @@ window.SG_DIARY = (function () {
      Без баллов, диагнозов и ИИ-генерации мыслей: всё детерминированно, формулировки человека сохраняются как есть. */
   var G = {};
   var G_DIST = [
-    [/(всё пропало|все пропало|катастроф|кошмар|ужас|конец)/i, "катастрофизация: ждём худшего"],
-    [/(думает|подумают|считает|осуждает|решит, что|наверное, он|наверное, она)/i, "чтение мыслей: уверенность в чужих мыслях"],
-    [/(никогда|всегда|вечно|опять|снова)/i, "сверхобобщение (слова «всегда», «никогда»)"],
-    [/(должен|должна|обязан|обязана|надо бы|нельзя)/i, "долженствование"],
-    [/(из-за меня|я виноват|я виновата|моя вина)/i, "персонализация: вся вина на себе"],
-    [/(все|никто|совсем|полностью|целиком)/i, "чёрно-белое мышление"],
-    [/(раз мне страшно|раз я чувствую|чувствую, значит)/i, "эмоциональное обоснование"]
+    [/(всё пропало|все пропало|катастроф|кошмар|ужас|конец)/i, "катастрофизация: ждём худшего", ["Худший вариант возможен, но не единственный. Что вероятнее всего?","Пока я знаю точно только то, что уже случилось."]],
+    [/(думает|подумают|считает|осуждает|решит, что|наверное, он|наверное, она)/i, "чтение мыслей: уверенность в чужих мыслях", ["Я не знаю, что он на самом деле думает. Это моё предположение.","Можно спросить человека прямо, вместо того чтобы гадать."]],
+    [/(никогда|всегда|вечно|опять|снова)/i, "сверхобобщение (слова «всегда», «никогда»)", ["Бывало и по-другому. Вспомню случай, когда получилось.","Это про сегодняшний случай, а не про всю мою жизнь."]],
+    [/(должен|должна|обязан|обязана|надо бы|нельзя)/i, "долженствование", ["Я хотел бы так, но не обязан. Выбираю то, что мне по силам.","Что для меня сейчас действительно важно, а не «надо»?"]],
+    [/(из-за меня|я виноват|я виновата|моя вина)/i, "персонализация: вся вина на себе", ["Моя доля здесь есть, но не вся. Остальное от других и от обстоятельств.","Что здесь зависело от меня, а что нет?"]],
+    [/(все|никто|совсем|полностью|целиком)/i, "чёрно-белое мышление", ["Между «всё» и «ничего» есть середина. Что-то уже получается.","Есть и хорошее, и трудное одновременно."]],
+    [/(раз мне страшно|раз я чувствую|чувствую, значит)/i, "эмоциональное обоснование", ["Чувство настоящее, но оно не доказывает, что так и есть.","Мне страшно, и при этом это может быть безопасно."]]
   ];
   function gStrong(i) { return i === "Сильное"; }
   function gGround(next) {
@@ -6281,28 +6281,30 @@ window.SG_DIARY = (function () {
     s("Какое это ощущение?", function () {
       chips([["Сжатие"], ["Тяжесть"], ["Жар"], ["Холод"], ["Дрожь"], ["Пустота"], ["Ком"]].map(function (x) { return [x[0], function () { G.sens = x[0].toLowerCase(); gBodyInt(); }]; })); });
   }
+  function scale(cb) { var a = []; for (var i = 1; i <= 10; i++) a.push([String(i), (function (n) { return function () { cb(n); }; })(i)]); return a; }
   function gBodyInt() {
-    s("Насколько оно сильное?", function () {
-      chips([["Слабое"], ["Заметное"], ["Сильное"]].map(function (x) { return [x[0], function () {
-        G.bi = x[0].toLowerCase();
-        var dorsal = gStrong(x[0]) && (/пустота|холод/.test(G.sens) || /нет контакта/.test(G.zone));
-        if (gStrong(x[0])) gGround(gEmo); else gEmo();
-      }]; })); });
+    s("Насколько сильно это ощущается, от 1 до 10?", function () {
+      chips(scale(function (n) { G.bi = n; if (n >= 7) gGround(gEmo); else gEmo(); })); });
   }
   function gEmo() {
     s("Шаг 2 из 4. Как бы вы назвали это чувство? Название само по себе чуть снижает накал.", function () {
       var list = ["Тревога", "Злость", "Грусть", "Стыд или вина", "Бессилие", "Растерянность"];
-      chips(list.map(function (e) { return [e, function () { G.emo = e.toLowerCase(); gThought(); }]; }).concat([["Другое", function () {
-        s("Назовите своими словами.", function () { WAIT = function (t) { G.emo = t.slice(0, 60); gThought(); }; IN.focus(); }); }]]));
+      chips(list.map(function (e) { return [e, function () { G.emo = e.toLowerCase(); gEmoInt(); }]; }).concat([["Другое", function () {
+        s("Назовите своими словами.", function () { WAIT = function (t) { G.emo = t.slice(0, 60); gEmoInt(); }; IN.focus(); }); }]]));
     });
+  }
+  function gEmoInt() {
+    s("А насколько сильно это чувство, от 1 до 10?", function () { chips(scale(function (n) { G.ei = n; gThought(); })); });
   }
   function gThought() {
     s("Шаг 3 из 4. Какая мысль сейчас крутится в голове? Напишите или скажите, как есть.", function () {
       WAIT = function (t) {
-        G.thought = t.slice(0, 300); G.dist = null;
-        for (var i = 0; i < G_DIST.length; i++) if (G_DIST[i][0].test(t)) { G.dist = G_DIST[i][1]; break; }
-        var tail = function () { s("Что бы вы сказали близкому человеку, у которого такая мысль? Напишите более спокойную формулировку своими словами, или пропустите.", function () {
-          WAIT = function (b) { G.bal = b.slice(0, 300); gAction(); }; IN.focus(); chips([["Пропустить", function () { WAIT = null; gAction(); }]]); }); };
+        G.thought = t.slice(0, 300); G.dist = null; var alts = null;
+        for (var i = 0; i < G_DIST.length; i++) if (G_DIST[i][0].test(t)) { G.dist = G_DIST[i][1]; alts = G_DIST[i][2]; break; }
+        alts = alts || ["Это сильное чувство, но не факт. Я могу выдохнуть и посмотреть шире.", "Я не обязан решать всё прямо сейчас. Достаточно одного шага."];
+        var tail = function () { s("Вот более трезвые формулировки. Это подсказки: выберите ту, что откликается, или скажите своими словами.", function () {
+          WAIT = function (b) { G.bal = b.slice(0, 300); gAction(); };
+          chips(alts.map(function (a) { return [a, function () { WAIT = null; G.bal = a; gAction(); }]; }).concat([["Пропустить", function () { WAIT = null; gAction(); }]])); IN.focus(); }); };
         if (G.dist) s("Это похоже на «" + G.dist + "». Это привычка мышления, а не факт.", tail); else tail();
       };
       IN.focus();
@@ -6323,7 +6325,7 @@ window.SG_DIARY = (function () {
   function gSave() { try { DI.rec({ mood: "разбор состояния", step: ("тело: " + (G.zone || "") + ", " + (G.sens || "") + "; чувство: " + (G.emo || "") + (G.dist ? "; мысль: " + G.dist : "") + (G.act ? "; шаг: " + G.act : "")).slice(0, 200) }); } catch (e) {} }
   function gDone() {
     gSave();
-    var m = "Фиксирую: в теле — " + (G.sens || "ощущение") + " (" + (G.zone || "—") + "), чувство — " + (G.emo || "—") + (G.act ? ", ближайший шаг — " + G.act : "") + ". Вы справились с разбором.";
+    var m = "Фиксирую: в теле — " + (G.sens || "ощущение") + " (" + (G.zone || "—") + (G.bi ? ", " + G.bi + " из 10" : "") + "), чувство — " + (G.emo || "—") + (G.ei ? " (" + G.ei + " из 10)" : "") + (G.bal ? ", опора — «" + G.bal + "»" : "") + (G.act ? ", ближайший шаг — " + G.act : "") + ". Вы справились с разбором.";
     s(m, function () { chips([["Ещё практика", function () { askMood("Как вы сейчас?"); }], ["Поговорить", talk], ["Готово", menu]]); });
   }
   window.SG.guided = guided;
