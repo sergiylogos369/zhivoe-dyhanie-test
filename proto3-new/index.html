@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 1.8</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 1.9</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.53";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.54";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5756,6 +5756,7 @@ window.SG_DIARY = (function () {
     "#sg .sg-dr .sg-bar{background:#f2efe6;padding-bottom:calc(10px + env(safe-area-inset-bottom))}" +
     "#sg .sg-e{background:#fff;border-radius:14px;padding:10px 12px;border:1px solid rgba(86,112,74,.2);font-size:14px;line-height:1.45}#sg .sg-e i{color:#5d7455;font-style:normal;font-size:12.5px}" +
     "#sg .sg-e button{float:right;border:0;background:none;color:#9b5b4a;font:inherit;font-size:13px}" +
+    "#sg .sg-q{border-left:3px solid #c49a3e;background:rgba(196,154,62,.14)!important;font-style:italic}#sg .sg-w{border-left:3px solid #5f7d52;background:rgba(95,125,82,.14)!important;font-weight:600}" +
     "#sg .sg-k{opacity:.62;transition:opacity .25s,background .25s;border-radius:4px}#sg .sg-k.sg-now{opacity:1;background:rgba(196,154,62,.2);box-decoration-break:clone;-webkit-box-decoration-break:clone}" +
     "#sgFab{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147479000;width:56px;height:56px;border-radius:50%;border:3px solid #f2efe6;box-shadow:0 0 0 2px rgba(127,156,108,.55),0 4px 14px rgba(30,40,25,.3);background:#56704a center/cover no-repeat;display:none;animation:sgFabP 2.4s ease-in-out infinite}#sgFab::after{content:\"Я рядом\";position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;font:300 13px/1 system-ui,sans-serif;color:#3f5636;letter-spacing:.3px;text-shadow:0 0 4px #f2efe6,0 0 4px #f2efe6}#sgFab.tip::after{opacity:0}#sgFab.inbook{opacity:.9;border-width:3px;touch-action:none;box-shadow:0 0 0 2px rgba(111,174,79,.9),0 3px 12px rgba(30,40,25,.4)}#sgFab.inbook::after{display:none}@keyframes sgFabP{0%,100%{box-shadow:0 0 0 2px rgba(127,156,108,.55),0 0 0 0 rgba(127,156,108,.5),0 4px 14px rgba(30,40,25,.3);transform:scale(1)}50%{box-shadow:0 0 0 2px rgba(127,156,108,.8),0 0 0 12px rgba(127,156,108,0),0 4px 14px rgba(30,40,25,.3);transform:scale(1.07)}}@media(prefers-reduced-motion:reduce){#sgFab{animation:none}}" +
     "@keyframes sgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}" +
@@ -6333,11 +6334,27 @@ window.SG_DIARY = (function () {
       WAIT = function (t) { G.act = t.slice(0, 200); gDone(); }; IN.focus(); chips([["Пока без шага", function () { WAIT = null; gDone(); }]]); });
   }
   function gSave() { try { DI.rec({ mood: "разбор состояния", step: ("тело: " + (G.zone || "") + ", " + (G.sens || "") + "; чувство: " + (G.emo || "") + (G.dist ? "; мысль: " + G.dist : "") + (G.act ? "; шаг: " + G.act : "")).slice(0, 200) }); } catch (e) {} }
+  /* 17.12 (PROPOSED, ждёт утверждения Сергия): краткие мудрые рекомендации по чувству; без диагнозов */
+  var G_REC = {
+    "тревога": "Тревога смотрит в будущее, а дыхание живёт сейчас. Сделайте выдох длиннее вдоха и вернитесь в этот момент. Сейчас от вас нужен лишь один шаг, и этого достаточно.",
+    "злость": "Злость сообщает, что для вас что-то важно. Выдохните её длинным выдохом и спросите себя: что именно мне нужно защитить?",
+    "грусть": "Грусть похожа на волну: она поднимается и уходит, если не удерживать её. Выдыхайте и смотрите шире. Сегодняшний день лишь часть вашего пути.",
+    "стыд или вина": "Вина и стыд говорят о том, что вам не всё равно. Выдохните и отнеситесь к себе так, как к близкому другу: с теплом и без приговора.",
+    "бессилие": "Когда кажется, что сил нет, помогает самый маленький шаг. Выдохните и найдите одно действие, которое сейчас в вашей власти.",
+    "растерянность": "Растерянность это пауза перед ясностью. Не спешите отвечать на все вопросы сразу. Выдохните и ответьте на один: что мне сейчас нужно?"
+  };
+  function sq(text, cls, then) { busy = true; var t = document.createElement("div"); t.className = "sg-typ"; t.textContent = "•••"; FEED.appendChild(t); scroll();
+    setTimeout(function () { t.remove(); var d = msg(text, "s"); d.classList.add(cls); busy = false; if (then) then(); }, 420); }
   function gDone() {
     gSave();
-    var m = "Фиксирую: в теле — " + (G.sens || "ощущение") + " (" + (G.zone || "—") + (G.bi ? ", " + G.bi + " из 10" : "") + "), чувство — " + (G.emo || "—") + (G.ei ? " (" + G.ei + " из 10)" : "") + (G.bal ? ", опора — «" + G.bal + "»" : "") + (G.act ? ", ближайший шаг — " + G.act : "") + ". Вы справились с разбором.";
-    s(m, function () { chips([["Ещё практика", function () { askMood("Как вы сейчас?"); }], ["Поговорить", talk], ["Готово", menu]]); });
+    var body = "В теле: " + (G.sens || "ощущение") + " (" + (G.zone || "—") + (G.bi ? ", " + G.bi + " из 10" : "") + "). Чувство: " + (G.emo || "—") + (G.ei ? ", " + G.ei + " из 10" : "") + ".";
+    var rec = G_REC[G.emo] || "Любое чувство приходит и уходит. Выдыхайте и смотрите шире: вы больше, чем это состояние.";
+    s("Вот что вы сейчас прояснили.", function () { s(body, function () {
+      var after = function () { sq(rec, "sg-w", function () { var fin = function () { chips([["Расслабление по Джекобсону", pmr, 1], ["Ещё практика", function () { askMood("Как вы сейчас?"); }], ["Поговорить", talk], ["Готово", menu]]); };
+        if (G.act) s("Ближайший шаг: " + G.act + ".", fin); else fin(); }); };
+      if (G.bal) sq("Ваша опора: «" + G.bal + "»", "sg-q", after); else after(); }); });
   }
+
   /* 17.12 (PROPOSED, ТЗ v2.6 §16.1): прогрессивная мышечная релаксация по Джекобсону. Без задержек дыхания, безопасна во всех зонах. */
   var PM = null;
   /* сценарий Gemini 17.12 «Практика №1» (PROPOSED): [текст, пауза после, сек] */
@@ -6359,7 +6376,7 @@ window.SG_DIARY = (function () {
   /* 17.12: ПМР голосом Сергия (стандарт подачи 16.12): аудиофайл + тексты фраз по времени; если файла нет, идёт текстовая версия */
   var PM_AU = null, PM_TM = null, PM_MU = null;
   function msgQuiet(text) { var d = document.createElement("div"); d.className = "sg-m sg-s"; d.textContent = text; FEED.appendChild(d); scroll(); return d; }
-  function pmrEnd() { if (PM_MU) { try { PM_MU.pause(); } catch (e) {} PM_MU = null; } if (PM_TM) { clearInterval(PM_TM); PM_TM = null; } if (PM_AU) { try { PM_AU.pause(); } catch (e) {} PM_AU = null; } }
+  function pmrEnd() { var pb = document.getElementById("pmrStopBtn"); if (pb) pb.remove(); if (PM_MU) { try { PM_MU.pause(); } catch (e) {} PM_MU = null; } if (PM_TM) { clearInterval(PM_TM); PM_TM = null; } if (PM_AU) { try { PM_AU.pause(); } catch (e) {} PM_AU = null; } }
   function pmrAudio(tok, fallback, music) {
     stopTalk();
     fetch("pmr_dzhekobson.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (J) {
@@ -6370,10 +6387,14 @@ window.SG_DIARY = (function () {
         s("Практика завершена. Как вы сейчас?", function () { chips([["Ещё раз", pmr], ["Разобраться в состоянии", guided], ["Готово", menu]]); }); };
       var stopIt = function () { pmrEnd(); pmrStop(); };
       a.play().then(function () {
-        if (music) { try { var mu = new Audio("pmr_music.mp3"); mu.loop = true; mu.volume = 0.5; PM_MU = mu; mu.play().catch(function () {}); } catch (e) {} }
+        if (music) { try { var mu = new Audio("pmr_music.mp3"); mu.loop = true; mu.volume = 1; PM_MU = mu; mu.play().catch(function () {}); } catch (e) {} }
         clearChips(); chips([["Остановить", stopIt]]);
+        var pb = document.createElement("button"); pb.id = "pmrStopBtn"; pb.type = "button"; pb.textContent = "■ Остановить медитацию";
+        pb.style.cssText = "position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;padding:11px 20px;border:0;border-radius:22px;background:#a8603f;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.28)";
+        pb.onclick = stopIt; (EL || document.body).appendChild(pb);
         PM_TM = setInterval(function () {
           if (PM !== tok) return pmrEnd();
+          if (EL && getComputedStyle(EL).display === "none") { pmrEnd(); PM = null; return; }
           var t = a.currentTime, shown = false; while (i < J.marks.length && J.marks[i].t <= t + 0.2) { msgQuiet(J.marks[i].text); i++; shown = true; }
           if (shown) chips([["Остановить", stopIt]]);
         }, 200);
