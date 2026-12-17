@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.47";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.48";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6328,6 +6328,27 @@ window.SG_DIARY = (function () {
     var m = "Фиксирую: в теле — " + (G.sens || "ощущение") + " (" + (G.zone || "—") + (G.bi ? ", " + G.bi + " из 10" : "") + "), чувство — " + (G.emo || "—") + (G.ei ? " (" + G.ei + " из 10)" : "") + (G.bal ? ", опора — «" + G.bal + "»" : "") + (G.act ? ", ближайший шаг — " + G.act : "") + ". Вы справились с разбором.";
     s(m, function () { chips([["Ещё практика", function () { askMood("Как вы сейчас?"); }], ["Поговорить", talk], ["Готово", menu]]); });
   }
+  /* 17.12 (PROPOSED, ТЗ v2.6 §16.1): прогрессивная мышечная релаксация по Джекобсону. Без задержек дыхания, безопасна во всех зонах. */
+  var PM = null;
+  var PM_G = [["кисти и предплечья", "Сожмите кулаки и согните руки в локтях."], ["плечи и шея", "Поднимите плечи к ушам."], ["лицо", "Зажмурьтесь и слегка сожмите челюсти."], ["грудь и спина", "Сведите лопатки за спиной."], ["живот", "Напрягите мышцы живота."], ["ноги и стопы", "Напрягите бёдра и потяните носки на себя."]];
+  function pmrStop() { PM = null; s("Хорошо, останавливаемся. Можно вернуться к этому в любой момент.", function () { chips([["Разобраться в состоянии", guided], ["Готово", menu]]); }); }
+  function pmr() {
+    var tok = PM = {}; DI.crumb("pmr");
+    s("Расслабление по Джекобсону. Мы по очереди напрягаем и расслабляем группы мышц. Дышите ровно, дыхание не задерживайте. Если где-то боль или травма, эту группу пропустите. Это около трёх минут.", function () {
+      chips([["Начать", function () { run(0); }, 1], ["Не сейчас", function () { PM = null; menu(); }]]); });
+    function run(i) {
+      if (PM !== tok) return;
+      if (i >= PM_G.length) { PM = null; s("Вот и всё. Побудьте так ещё несколько вдохов и выдохов. Тело стало тяжёлым и тёплым. Это хороший момент, чтобы просто отдохнуть.", function () {
+        try { DI.rec({ mood: "расслабление", step: "ПМР Джекобсона" }); } catch (e) {}
+        chips([["Ещё раз", pmr], ["Разобраться в состоянии", guided], ["Готово", menu]]); }); return; }
+      var g = PM_G[i];
+      s("Группа " + (i + 1) + " из " + PM_G.length + ": " + g[0] + ". " + g[1] + " Напрягите на пять секунд.", function () {
+        chips([["Остановить", pmrStop]]);
+        setTimeout(function () { if (PM !== tok) return;
+          s("Отпустите. Пусть мышцы станут тёплыми и тяжёлыми. Дышите спокойно.", function () { chips([["Остановить", pmrStop]]); setTimeout(function () { run(i + 1); }, 14000); }); }, 6500); });
+    }
+  }
+  window.SG.pmrStart = function () { if (!EL || busy) return false; pmr(); return true; };
   window.SG.guided = guided;
   window.SG.guidedStart = function () { if (!EL || busy) return false; guided(); return true; };
   window.SG.guidedIntro = function (hi) {
