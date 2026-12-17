@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.62";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.63";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6076,7 +6076,7 @@ window.SG_DIARY = (function () {
     s(say(D.consent === true ? "thanks" : "thanks_nosave") + (notDone ? " Ничего страшного — можно попробовать в другой раз или выбрать что-то полегче." : ""), menu);
   }
   function menu() { s(say("next"), function () { chips([["Ещё практика", function () { askMood("Как вы сейчас?"); }], ["Содержание", function () { toBook(1); }],
-    ["Поговорить", talk], ["Ваш дневник", diary]]); }); }
+    ["Поговорить", talk], ["Мой дневник", diary]]); }); }
   function talk() { s("С удовольствием. Расскажите, что у вас на душе или что хотите узнать. Можно написать или сказать в микрофон.", function () {
     WAIT = function (t) { ask(t); }; IN.focus(); chips([["Вернуться к выбору", function () { WAIT = null; askMood(); }]]); }); }
   function toChat(t) {
@@ -6202,7 +6202,7 @@ window.SG_DIARY = (function () {
           (e.practice ? "Практика: " + esc(e.practice) + (e.done === false ? " (не получилось)" : "") + "<br>" : "") + (e.declined ? "Отложено: " + esc(e.declined) + "<br>" : "") +
           (e.step ? "Выбрано: " + esc(e.step) + "<br>" : "") + (e.asked ? "Вопрос: «" + esc(e.asked) + "»<br>" : "") + (e.after ? "После: " + esc(e.after) + "<br>" : "") + (e.note ? "«" + esc(e.note) + "»" : "") + "</div>"; }).join("");
       var tp = DI.topics(), head = (D.name ? "Имя: " + esc(D.name) + "<br>" : "") + (tp.length ? "Частые темы: " + esc(tp.join(", ")) : "");
-      w.innerHTML = '<div class="sg-top"><div><b>Ваш дневник</b><small>Хранится только на этом устройстве</small></div><button class="sg-ib" data-x>Закрыть</button></div>' +
+      w.innerHTML = '<div class="sg-top"><div><b>Мой дневник</b><small>Хранится только на этом устройстве</small></div><button class="sg-ib" data-x>Закрыть</button></div>' +
         '<div class="sg-feed">' + (D.consent === true ? cal() + (head ? '<div class="sg-e">' + head + "</div>" : "") + (rows || '<div class="sg-e">Пока записей нет. После практики я спрошу, как всё прошло, и запишу сюда.</div>') :
           '<div class="sg-e">Запись выключена — я ничего не сохраняю.</div>') + "</div>" +
         '<div class="sg-bar"><button data-tg>' + (D.consent === true ? "Выключить запись" : "Включить запись") + "</button>" + (D.diary.length ? "<button data-all>Удалить всё</button>" : "") + "</div>";
@@ -6548,7 +6548,7 @@ window.SG_DIARY = (function () {
       var shifts = sh.slice(-4).map(function (e) { var good = /спокойн|энерги/.test(e.after), same = /так же/.test(e.after); return '<div class="kc-s"><span>' + esc(e.practice) + '</span><b class="' + (good ? "g" : same ? "n" : "w") + '">' + (good ? "стало спокойнее" : same ? "без перемен" : "стало напряжённее") + "</b></div>"; }).join("") || '<span class="kc-e">появятся после оценки практик</span>';
       var d = document.createElement("div"); d.className = "kc"; d.innerHTML = '<div class="kc-k st"><h4>Состояния</h4><div>' + chipsOf(mo, "a") + '</div></div><div class="kc-k hp"><h4>Что помогает</h4><div>' + chipsOf(pr, "g") + '</div></div><div class="kc-k dy"><h4>Динамика сдвигов</h4>' + shifts + "</div>";
       FEED.appendChild(d); FEED.scrollTop = FEED.scrollHeight;
-      chips([["Ваш дневник", diary, 1], ["Получить практику", pracList], ["Разобраться в состоянии", guided], ["Связаться с психологом", psyOpen], ["Готово", menu]]); });
+      chips([["Мой дневник", diary, 1], ["Получить практику", pracList], ["Разобраться в состоянии", guided], ["Связаться с психологом", psyOpen], ["Готово", menu]]); });
   }
   window.SG.diaryOpen = function () { if (!EL) return false; diary(); return true; };
   function psyOpen() { if (window.__xOpenPsy) window.__xOpenPsy(); }

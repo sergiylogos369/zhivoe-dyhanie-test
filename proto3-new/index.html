@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 2.8</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 2.9</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.62";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.63";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6076,7 +6076,7 @@ window.SG_DIARY = (function () {
     s(say(D.consent === true ? "thanks" : "thanks_nosave") + (notDone ? " Ничего страшного — можно попробовать в другой раз или выбрать что-то полегче." : ""), menu);
   }
   function menu() { s(say("next"), function () { chips([["Ещё практика", function () { askMood("Как вы сейчас?"); }], ["Содержание", function () { toBook(1); }],
-    ["Поговорить", talk], ["Ваш дневник", diary]]); }); }
+    ["Поговорить", talk], ["Мой дневник", diary]]); }); }
   function talk() { s("С удовольствием. Расскажите, что у вас на душе или что хотите узнать. Можно написать или сказать в микрофон.", function () {
     WAIT = function (t) { ask(t); }; IN.focus(); chips([["Вернуться к выбору", function () { WAIT = null; askMood(); }]]); }); }
   function toChat(t) {
@@ -6202,7 +6202,7 @@ window.SG_DIARY = (function () {
           (e.practice ? "Практика: " + esc(e.practice) + (e.done === false ? " (не получилось)" : "") + "<br>" : "") + (e.declined ? "Отложено: " + esc(e.declined) + "<br>" : "") +
           (e.step ? "Выбрано: " + esc(e.step) + "<br>" : "") + (e.asked ? "Вопрос: «" + esc(e.asked) + "»<br>" : "") + (e.after ? "После: " + esc(e.after) + "<br>" : "") + (e.note ? "«" + esc(e.note) + "»" : "") + "</div>"; }).join("");
       var tp = DI.topics(), head = (D.name ? "Имя: " + esc(D.name) + "<br>" : "") + (tp.length ? "Частые темы: " + esc(tp.join(", ")) : "");
-      w.innerHTML = '<div class="sg-top"><div><b>Ваш дневник</b><small>Хранится только на этом устройстве</small></div><button class="sg-ib" data-x>Закрыть</button></div>' +
+      w.innerHTML = '<div class="sg-top"><div><b>Мой дневник</b><small>Хранится только на этом устройстве</small></div><button class="sg-ib" data-x>Закрыть</button></div>' +
         '<div class="sg-feed">' + (D.consent === true ? cal() + (head ? '<div class="sg-e">' + head + "</div>" : "") + (rows || '<div class="sg-e">Пока записей нет. После практики я спрошу, как всё прошло, и запишу сюда.</div>') :
           '<div class="sg-e">Запись выключена — я ничего не сохраняю.</div>') + "</div>" +
         '<div class="sg-bar"><button data-tg>' + (D.consent === true ? "Выключить запись" : "Включить запись") + "</button>" + (D.diary.length ? "<button data-all>Удалить всё</button>" : "") + "</div>";
@@ -6548,7 +6548,7 @@ window.SG_DIARY = (function () {
       var shifts = sh.slice(-4).map(function (e) { var good = /спокойн|энерги/.test(e.after), same = /так же/.test(e.after); return '<div class="kc-s"><span>' + esc(e.practice) + '</span><b class="' + (good ? "g" : same ? "n" : "w") + '">' + (good ? "стало спокойнее" : same ? "без перемен" : "стало напряжённее") + "</b></div>"; }).join("") || '<span class="kc-e">появятся после оценки практик</span>';
       var d = document.createElement("div"); d.className = "kc"; d.innerHTML = '<div class="kc-k st"><h4>Состояния</h4><div>' + chipsOf(mo, "a") + '</div></div><div class="kc-k hp"><h4>Что помогает</h4><div>' + chipsOf(pr, "g") + '</div></div><div class="kc-k dy"><h4>Динамика сдвигов</h4>' + shifts + "</div>";
       FEED.appendChild(d); FEED.scrollTop = FEED.scrollHeight;
-      chips([["Ваш дневник", diary, 1], ["Получить практику", pracList], ["Разобраться в состоянии", guided], ["Связаться с психологом", psyOpen], ["Готово", menu]]); });
+      chips([["Мой дневник", diary, 1], ["Получить практику", pracList], ["Разобраться в состоянии", guided], ["Связаться с психологом", psyOpen], ["Готово", menu]]); });
   }
   window.SG.diaryOpen = function () { if (!EL) return false; diary(); return true; };
   function psyOpen() { if (window.__xOpenPsy) window.__xOpenPsy(); }
@@ -6732,6 +6732,7 @@ window.SG_DIARY = (function () {
   };
   var lastRole = { id: "welcome", title: "" };
   function role() {
+    if (window.__xForceRole) return (lastRole = window.__xForceRole);
     if (talkOpen()) return lastRole; /* диалог поверх страницы: роль той страницы, с которой позвали */
     var r;
     if (!inBook()) r = { id: "welcome", title: "" };
@@ -6953,11 +6954,20 @@ window.SG_DIARY = (function () {
             if ((hr && (hr < 25 || hr > 250)) || (sy && (sy < 50 || sy > 260)) || (di && (di < 30 || di > 160)) || (sy && di && di >= sy)) { t.textContent = "Проверьте цифры"; return setTimeout(function () { t.textContent = "Сохранить замер"; }, 1800); }
             S.rows.push({ t: Date.now(), hr: hr || 0, sys: sy || 0, dia: di || 0, ctx: ctx }); sv(S); ctx = ""; draw(); } };
       };
+      var inj2 = setInterval(function () {
+        /* «Ваш дневник» → «Мой дневник» везде в книге */
+        var w = document.createTreeWalker(document.getElementById("bk2") || document.body, NodeFilter.SHOW_TEXT), nd; while ((nd = w.nextNode())) if (nd.nodeValue.trim() === "Ваш дневник") nd.nodeValue = nd.nodeValue.replace("Ваш дневник", "Мой дневник");
+        /* строка «Датчики ресурса» в Содержании под главой с дневником */
+        var chs = [].filter.call(document.querySelectorAll(".bk-toc .bk-ch"), function (b) { return /дневник/i.test(b.textContent); })[0];
+        if (chs && !document.querySelector('.bk-toc [data-act="sensors"]')) { var ps = document.querySelector('.bk-toc .bk-line[data-act="psychat"]'); if (ps) { var c = ps.cloneNode(true); c.setAttribute("data-act", "sensors"); var sp = c.querySelector("span"); if (sp) sp.textContent = "Датчики ресурса"; var sec = chs.closest("section") || chs.parentNode; sec.appendChild(c); } }
+      }, 700);
+      document.addEventListener("click", function (e) { var ln = e.target.closest && e.target.closest('[data-act="psychat"]'); if (!ln) return; e.preventDefault(); e.stopPropagation();
+        window.__xForceRole = { id: "support", title: "Психологическая поддержка" }; var f = $("#sgFab"); if (f) f.click(); var seen = 0, t = setInterval(function () { if (talkOpen()) seen = 1; else if (seen) { window.__xForceRole = null; clearInterval(t); } }, 800); }, true);
       var inj = setInterval(function () { var d = $('[data-act="diary"]'); if (!d || $('[data-act="sensors"]')) return; var c = d.cloneNode(true); c.setAttribute("data-act", "sensors"); var t1 = c.querySelector(".bk-t") || c.querySelector("span"), t2 = c.querySelector(".bk-d"); if (t1) t1.textContent = "Датчики ресурса"; if (t2) t2.textContent = "замеры пульса и давления"; d.parentNode.insertBefore(c, d.nextSibling); }, 600);
       document.addEventListener("click", function (e) { var ln = e.target.closest && e.target.closest('[data-act="sensors"]'); if (!ln) return; e.preventDefault(); e.stopPropagation(); window.__xOpenSens(); }, true); }
     if (!window.__xDiaryDirect) { window.__xDiaryDirect = 1;
       document.addEventListener("click", function (e) {
-        var ln = e.target.closest && e.target.closest('[data-act="diary"]'); if (!ln) return;
+        var ln = e.target.closest && e.target.closest('[data-act="diary"]'); if (!ln) { var ch = e.target.closest && e.target.closest(".bk-toc .bk-ch"); if (ch && /дневник/i.test(ch.textContent)) ln = ch; } if (!ln) return;
         e.preventDefault(); e.stopPropagation(); window.__xDirect = 1; var f = $("#sgFab"); if (f) f.click();
         var n = 0, t = setInterval(function () { if (++n > 24) { window.__xDirect = 0; return clearInterval(t); }
           if (talkOpen() && window.SG && window.SG.diaryOpen && window.SG.diaryOpen()) { window.__xDirect = 0; clearInterval(t); } }, 400);
