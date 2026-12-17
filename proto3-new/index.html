@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 0.9</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 1.0</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.44";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.45";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5768,7 +5768,8 @@ window.SG_DIARY = (function () {
   var NEEDBOT = false;
   function scroll() { var tk = FEED.querySelector(".sg-s.talk"); if (tk) { NEEDBOT = true; var fr0 = FEED.getBoundingClientRect(), r0 = tk.getBoundingClientRect(); if (r0.top < fr0.top + 6 || r0.bottom > fr0.bottom - 6) FEED.scrollTop += r0.top - fr0.top - 8; return; }
     var m = FEED.lastElementChild; while (m && !m.classList.contains("sg-m")) m = m.previousElementSibling;
-    if (m && m.classList.contains("sg-s") && m.offsetHeight > FEED.clientHeight * .55) FEED.scrollTop += m.getBoundingClientRect().top - FEED.getBoundingClientRect().top - 8; else FEED.scrollTop = FEED.scrollHeight; }
+    var hasCh = FEED.lastElementChild && FEED.lastElementChild.classList.contains("sg-ch");
+    if (m && !hasCh && m.classList.contains("sg-s") && m.offsetHeight > FEED.clientHeight * .55) FEED.scrollTop += m.getBoundingClientRect().top - FEED.getBoundingClientRect().top - 8; else FEED.scrollTop = FEED.scrollHeight; }
   function compact() {}
   /* поле ввода поднимается над клавиатурой: проводник занимает только видимую часть экрана */
   function fit() { if (!EL) return; var v = window.visualViewport, vk = navigator.virtualKeyboard, kh = vk && vk.boundingRect ? Math.round(vk.boundingRect.height || 0) : 0;
@@ -6251,6 +6252,85 @@ window.SG_DIARY = (function () {
     if (!EL || busy || /Вести дневник\?/.test((FEED.lastElementChild && FEED.lastElementChild.previousElementSibling || {}).textContent || "")) return false;
     s(text, function () { chips([[label, function () { s(answer); }]]); }); return true;
   };
+  /* 17.12 Milestone 1 (PROPOSED): «Тело → Эмоция → Мысль → Действие» в разделе поддержки.
+     Без баллов, диагнозов и ИИ-генерации мыслей: всё детерминированно, формулировки человека сохраняются как есть. */
+  var G = {};
+  var G_DIST = [
+    [/(всё пропало|все пропало|катастроф|кошмар|ужас|конец)/i, "катастрофизация: ждём худшего"],
+    [/(думает|подумают|считает|осуждает|решит, что|наверное, он|наверное, она)/i, "чтение мыслей: уверенность в чужих мыслях"],
+    [/(никогда|всегда|вечно|опять|снова)/i, "сверхобобщение (слова «всегда», «никогда»)"],
+    [/(должен|должна|обязан|обязана|надо бы|нельзя)/i, "долженствование"],
+    [/(из-за меня|я виноват|я виновата|моя вина)/i, "персонализация: вся вина на себе"],
+    [/(все|никто|совсем|полностью|целиком)/i, "чёрно-белое мышление"],
+    [/(раз мне страшно|раз я чувствую|чувствую, значит)/i, "эмоциональное обоснование"]
+  ];
+  function gStrong(i) { return i === "Сильное"; }
+  function gGround(next) {
+    G.grounded = true;
+    s("Сначала опора. Глаза можно оставить открытыми. Почувствуйте стопы на полу. Назовите про себя пять предметов, которые видите.", function () {
+      chips([["Назвал(а)", function () { s("Теперь дыхание: спокойный вдох носом и длинный, мягкий выдох. Без задержек. Три раза в своём темпе.", function () {
+        chips([["Готово", function () { s("Хорошо. Если станет тяжело, можно остановиться в любой момент.", next); }, 1]]); }); }, 1]]); });
+  }
+  function guided() {
+    G = {}; DI.crumb("guided");
+    s("Давайте по шагам, без спешки. Шаг 1 из 4. Где в теле это чувствуется сильнее всего?", function () {
+      chips([["Голова, челюсти", "голова и челюсти"], ["Горло", "горло"], ["Грудь", "грудь"], ["Живот", "живот"], ["Плечи, спина", "плечи и спина"], ["Не чувствую тела", "нет контакта с телом"]].map(function (z) {
+        return [z[0], function () { G.zone = z[1]; gSens(); }]; })); });
+  }
+  function gSens() {
+    s("Какое это ощущение?", function () {
+      chips([["Сжатие"], ["Тяжесть"], ["Жар"], ["Холод"], ["Дрожь"], ["Пустота"], ["Ком"]].map(function (x) { return [x[0], function () { G.sens = x[0].toLowerCase(); gBodyInt(); }]; })); });
+  }
+  function gBodyInt() {
+    s("Насколько оно сильное?", function () {
+      chips([["Слабое"], ["Заметное"], ["Сильное"]].map(function (x) { return [x[0], function () {
+        G.bi = x[0].toLowerCase();
+        var dorsal = gStrong(x[0]) && (/пустота|холод/.test(G.sens) || /нет контакта/.test(G.zone));
+        if (gStrong(x[0])) gGround(gEmo); else gEmo();
+      }]; })); });
+  }
+  function gEmo() {
+    s("Шаг 2 из 4. Как бы вы назвали это чувство? Название само по себе чуть снижает накал.", function () {
+      var list = ["Тревога", "Злость", "Грусть", "Стыд или вина", "Бессилие", "Растерянность"];
+      chips(list.map(function (e) { return [e, function () { G.emo = e.toLowerCase(); gThought(); }]; }).concat([["Другое", function () {
+        s("Назовите своими словами.", function () { WAIT = function (t) { G.emo = t.slice(0, 60); gThought(); }; IN.focus(); }); }]]));
+    });
+  }
+  function gThought() {
+    s("Шаг 3 из 4. Какая мысль сейчас крутится в голове? Напишите или скажите, как есть.", function () {
+      WAIT = function (t) {
+        G.thought = t.slice(0, 300); G.dist = null;
+        for (var i = 0; i < G_DIST.length; i++) if (G_DIST[i][0].test(t)) { G.dist = G_DIST[i][1]; break; }
+        var tail = function () { s("Что бы вы сказали близкому человеку, у которого такая мысль? Напишите более спокойную формулировку своими словами, или пропустите.", function () {
+          WAIT = function (b) { G.bal = b.slice(0, 300); gAction(); }; IN.focus(); chips([["Пропустить", function () { WAIT = null; gAction(); }]]); }); };
+        if (G.dist) s("Это похоже на «" + G.dist + "». Это привычка мышления, а не факт.", tail); else tail();
+      };
+      IN.focus();
+    });
+  }
+  function gAction() {
+    s("Шаг 4 из 4. Что сделаем сейчас? Сначала тело, потом один маленький шаг.", function () {
+      chips([
+        ["Успокоить тело, 2 минуты", function () { gGround(gMicro); }, 1],
+        ["Подобрать практику", function () { gSave(); askMood("Как вы сейчас?"); }],
+        ["Один маленький шаг", gMicro]]);
+    });
+  }
+  function gMicro() {
+    s("Какое одно небольшое действие вы можете сделать в ближайший час? Это то, что в вашей власти.", function () {
+      WAIT = function (t) { G.act = t.slice(0, 200); gDone(); }; IN.focus(); chips([["Пока без шага", function () { WAIT = null; gDone(); }]]); });
+  }
+  function gSave() { try { DI.rec({ mood: "разбор состояния", step: ("тело: " + (G.zone || "") + ", " + (G.sens || "") + "; чувство: " + (G.emo || "") + (G.dist ? "; мысль: " + G.dist : "") + (G.act ? "; шаг: " + G.act : "")).slice(0, 200) }); } catch (e) {} }
+  function gDone() {
+    gSave();
+    var m = "Фиксирую: в теле — " + (G.sens || "ощущение") + " (" + (G.zone || "—") + "), чувство — " + (G.emo || "—") + (G.act ? ", ближайший шаг — " + G.act : "") + ". Вы справились с разбором.";
+    s(m, function () { chips([["Ещё практика", function () { askMood("Как вы сейчас?"); }], ["Поговорить", talk], ["Готово", menu]]); });
+  }
+  window.SG.guided = guided;
+  window.SG.guidedIntro = function (hi) {
+    if (!EL || busy || /Вести дневник\?/.test((FEED.lastElementChild && FEED.lastElementChild.previousElementSibling || {}).textContent || "")) return false;
+    s(hi, function () { chips([["Разобраться в состоянии", guided, 1], ["Мне тяжело, помогите успокоиться", function () { gGround(function () { s("Если захотите, можем разобрать, что происходит.", function () { chips([["Разобраться в состоянии", guided, 1], ["Просто поговорить", talk]]); }); }); }], ["Просто поговорить", talk]]); }); return true;
+  };
   /* 15.12: обложка остаётся обложкой; книга — по кнопке «Открыть книгу»; проводник — по круглой кнопке с фото */
   function hintFab() { var f = fab(); if (document.getElementById("sgTip")) return; var t = document.createElement("div"); t.id = "sgTip"; t.textContent = "Я рядом. Нажмите, чтобы поговорить";
     t.style.cssText = "position:fixed;left:80px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:2147479001;background:#fff;color:#3f5636;border-radius:14px;padding:8px 12px;font-size:13.5px;box-shadow:0 2px 10px rgba(0,0,0,.15);max-width:220px";
@@ -6440,9 +6520,10 @@ window.SG_DIARY = (function () {
     else if (ph) { hi = (ru.hi ? ru.hi + " " : "") + "Вы на странице «" + ph.title + "». Подсказать, что здесь есть?"; lab = "Что на этой странице?"; ans = ph.answer; }
     else if (ru.hi) { hi = ru.hi; lab = "Что здесь можно сделать?"; ans = "Откройте «Содержание» вверху или напишите, что вас сейчас беспокоит: я подскажу раздел и подберу практику."; }
     else return;
-    var n = 0, t = setInterval(function () {
+    var n = 0, isSup = rl.id === "support", t = setInterval(function () {
       if (++n > 12) return clearInterval(t);
-      if (talkOpen() && window.SG.tell && window.SG.tell(hi, lab, ans)) clearInterval(t);
+      if (!talkOpen()) return;
+      if (isSup ? (window.SG.guidedIntro && window.SG.guidedIntro(hi)) : (window.SG.tell && window.SG.tell(hi, lab, ans))) clearInterval(t);
     }, 600);
   }, true);
 
