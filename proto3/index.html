@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.45";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.46";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5809,7 +5809,7 @@ window.SG_DIARY = (function () {
   var SPK = 0;
   function speak(text, el) {
     if (!speakable()) return; [].forEach.call(FEED.querySelectorAll(".sg-s.talk"), function (x) { x.classList.remove("talk"); });
-    el.classList.add("talk"); SAYING = text; var clean = function (z) { return z.replace(/[•«»]/g, ""); };
+    el.classList.add("talk"); scroll(); SAYING = text; var clean = function (z) { return z.replace(/[•«»]/g, ""); };
     var ch = text.length > 140 && typeof window.__sgTts === "function" ? chunkify(text) : null;
     if (!ch || ch.length < 2) { PEND = true; var pr; try { pr = window.__sgSay(clean(text), el); } catch (e) {}
       Promise.resolve(pr).then(function () { PEND = false; }, function () { PEND = false; }); return; }
@@ -6327,6 +6327,7 @@ window.SG_DIARY = (function () {
     s(m, function () { chips([["Ещё практика", function () { askMood("Как вы сейчас?"); }], ["Поговорить", talk], ["Готово", menu]]); });
   }
   window.SG.guided = guided;
+  window.SG.guidedStart = function () { if (!EL || busy) return false; guided(); return true; };
   window.SG.guidedIntro = function (hi) {
     if (!EL || busy || /Вести дневник\?/.test((FEED.lastElementChild && FEED.lastElementChild.previousElementSibling || {}).textContent || "")) return false;
     s(hi, function () { chips([["Разобраться в состоянии", guided, 1], ["Мне тяжело, помогите успокоиться", function () { gGround(function () { s("Если захотите, можем разобрать, что происходит.", function () { chips([["Разобраться в состоянии", guided, 1], ["Просто поговорить", talk]]); }); }); }], ["Просто поговорить", talk]]); }); return true;
