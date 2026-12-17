@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.57";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.58";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6376,16 +6376,16 @@ window.SG_DIARY = (function () {
     ["Не спешите возвращаться. Побудьте в этом состоянии ещё пару минут.", 10]];
   /* 17.12: ПМР голосом Сергия (стандарт подачи 16.12): аудиофайл + тексты фраз по времени; если файла нет, идёт текстовая версия */
   var PM_AU = null, PM_TM = null, PM_MU = null;
-  function msgQuiet(text) { var d = document.createElement("div"); d.className = "sg-m sg-s"; d.textContent = text; FEED.appendChild(d); scroll(); return d; }
-  var PM_CX = null, PM_PB = null;
-  function pmrEnd() { var pb = document.getElementById("pmrCtl"); if (pb) pb.remove(); PM_PB = null;
+  function msgQuiet(text) { var d = document.createElement("div"); d.className = "sg-m sg-s"; d.textContent = text; FEED.appendChild(d); if (Date.now() - UT < 6000) return d; FEED.scrollTop = FEED.scrollHeight; return d; }
+  var PM_CX = null, PM_PB = null, PM_G = null, PM_FT = null;
+  function pmrEnd() { if (PM_FT) { clearTimeout(PM_FT); PM_FT = null; } PM_G = null; var pb = document.getElementById("pmrCtl"); if (pb) pb.remove(); PM_PB = null;
     if (PM_MU) { try { PM_MU.stop(); } catch (e) {} PM_MU = null; } if (PM_CX) { try { PM_CX.close(); } catch (e) {} PM_CX = null; }
     if (PM_TM) { clearInterval(PM_TM); PM_TM = null; } if (PM_AU) { try { PM_AU.pause(); } catch (e) {} PM_AU = null; } }
   /* музыка без шва: WebAudio, петля без пауз; громкость 1 */
   function pmrMusic(vol) { try { var C = window.AudioContext || window.webkitAudioContext; var cx = new C(); PM_CX = cx;
     fetch("pmr_music.mp3").then(function (r) { return r.arrayBuffer(); }).then(function (ab) { return new Promise(function (ok, no) { cx.decodeAudioData(ab, ok, no); }); }).then(function (buf) {
       if (PM_CX !== cx) return; var src = cx.createBufferSource(), g = cx.createGain(); src.buffer = buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(cx.destination);
-      src.start(); g.gain.linearRampToValueAtTime(vol, cx.currentTime + 3); PM_MU = src; }).catch(function () {}); } catch (e) {} }
+      src.start(); g.gain.linearRampToValueAtTime(vol, cx.currentTime + 3); PM_MU = src; PM_G = g; }).catch(function () {}); } catch (e) {} }
   function pmrControls(a, stopIt) {
     var w = document.createElement("div"); w.id = "pmrCtl"; w.style.cssText = "position:absolute;right:12px;top:84px;z-index:60;display:flex;flex-direction:column;gap:10px";
     function b(txt, bg, fn) { var x = document.createElement("button"); x.type = "button"; x.textContent = txt; x.style.cssText = "width:44px;height:44px;border:0;border-radius:50%;background:" + bg + ";color:#fff;font:700 18px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.28);opacity:.92"; x.onclick = fn; w.appendChild(x); return x; }
@@ -6397,8 +6397,12 @@ window.SG_DIARY = (function () {
       if (PM !== tok) return;
       var a = new Audio("pmr_dzhekobson.mp3"), i = 0, done = false; a.preload = "auto"; PM_AU = a;
       a.onerror = function () { if (!done && PM === tok) { pmrEnd(); fallback(); } };
-      a.onended = function () { if (PM !== tok) return; done = true; var mu = PM_MU; if (mu && PM_CX) { try { PM_CX.suspend(); } catch (e) {} } setTimeout(function () { pmrEnd(); }, 200); PM = null; try { DI.rec({ mood: "расслабление", step: "ПМР Джекобсона" }); } catch (e) {}
-        msgQuiet("Практика завершена. Как вы сейчас?"); chips([["Ещё раз", pmr], ["Разобраться в состоянии", guided], ["Готово", menu]]); };
+      a.onended = function () { if (PM !== tok) return; done = true; PM = null; if (PM_TM) { clearInterval(PM_TM); PM_TM = null; } PM_AU = null;
+        try { DI.rec({ mood: "расслабление", step: "ПМР Джекобсона" }); } catch (e) {}
+        /* слова закончились: музыка играет ещё минуту и мягко затухает (6 с) */
+        var ctl = document.getElementById("pmrCtl"); if (ctl) { if (ctl.children[0]) ctl.children[0].remove(); if (ctl.children[0]) ctl.children[0].onclick = function () { pmrEnd(); }; }
+        PM_FT = setTimeout(function () { if (PM_G && PM_CX) { try { PM_G.gain.setValueAtTime(PM_G.gain.value, PM_CX.currentTime); PM_G.gain.linearRampToValueAtTime(0, PM_CX.currentTime + 6); } catch (e) {} } PM_FT = setTimeout(pmrEnd, 6500); }, 60000);
+        msgQuiet("Практика завершена. Побудьте ещё немного в этом состоянии. Как вы сейчас?"); chips([["Ещё раз", function () { pmrEnd(); pmr(); }], ["Разобраться в состоянии", function () { pmrEnd(); guided(); }], ["Готово", function () { pmrEnd(); menu(); }]]); };
       var stopIt = function () { pmrEnd(); pmrStop(); };
       a.play().then(function () {
         if (music) pmrMusic(1);
