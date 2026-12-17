@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 1.5</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 1.6</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.50";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.51";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6340,22 +6340,32 @@ window.SG_DIARY = (function () {
   }
   /* 17.12 (PROPOSED, ТЗ v2.6 §16.1): прогрессивная мышечная релаксация по Джекобсону. Без задержек дыхания, безопасна во всех зонах. */
   var PM = null;
-  var PM_G = [["кисти и предплечья", "Сожмите кулаки и согните руки в локтях."], ["плечи и шея", "Поднимите плечи к ушам."], ["лицо", "Зажмурьтесь и слегка сожмите челюсти."], ["грудь и спина", "Сведите лопатки за спиной."], ["живот", "Напрягите мышцы живота."], ["ноги и стопы", "Напрягите бёдра и потяните носки на себя."]];
+  /* сценарий Gemini 17.12 «Практика №1» (PROPOSED): [текст, пауза после, сек] */
+  var PM_S = [
+    ["Сядьте удобно. Опора устойчивая.", 2], ["Сделайте спокойный вдох…", 4], ["и глубокий, протяжный выдох.", 6],
+    ["Отпустите лишние мысли. Внимание полностью переходит в тело.", 3], ["Почувствуйте стопы и пальцы ног.", 3],
+    ["Медленно поднимите внимание выше — к голеням, коленям, бёдрам.", 3], ["Ощутите живот, грудную клетку, плечи и лицо.", 3],
+    ["Начинаем снизу. На плавном вдохе потяните носочки на себя, сожмите пальцы ног и сильно напрягите икры и бёдра.", 2],
+    ["Держим напряжение… четыре… три… два… один.", 4], ["С протяжным выдохом полностью сбросьте напряжение.", 2], ["Ноги тяжёлые и тёплые. Наблюдайте отпускание.", 8],
+    ["Переходим к центру. На вдохе плотно напрягите мышцы пресса. Живот твёрдый, собранный.", 2], ["Удерживаем… четыре… три… два… один.", 4],
+    ["На длинном выдохе отпустите живот.", 2], ["Дыхание мягкое. Внутри — тишина и тепло.", 8],
+    ["На вдохе сожмите кулаки, прижмите предплечья к груди и подтяните плечи высоко к ушам. Подбородок слегка опустите к грудине.", 2],
+    ["Максимальное напряжение в кистях, руках и плечах… четыре… три… два… один.", 4],
+    ["С выдохом резко сбросьте всё. Руки свободно падают, плечи опускаются вниз.", 2], ["Почувствуйте приятную волну расслабления по шее и рукам.", 8],
+    ["Теперь единая волна по всему телу.", 2], ["Сделайте глубокий вдох и плавно включите всё сразу: стопы, ноги, живот, спину, кулаки, плечи и мышцы лица.", 2],
+    ["Всё тело собрано как струна… держим… три… два… один.", 4], ["И с долгим, свободным выдохом отпустите всё без остатка.", 3],
+    ["Почувствуйте лёгкость и покой в каждой клетке.", 5], ["Дышите в своём естественном ритме.", 5],
+    ["Не спешите возвращаться. Побудьте в этом состоянии ещё пару минут.", 10]];
   function pmrStop() { PM = null; s("Хорошо, останавливаемся. Можно вернуться к этому в любой момент.", function () { chips([["Разобраться в состоянии", guided], ["Готово", menu]]); }); }
   function pmr() {
     var tok = PM = {}; DI.crumb("pmr");
-    s("Расслабление по Джекобсону. Мы по очереди напрягаем и расслабляем группы мышц. Дышите ровно, дыхание не задерживайте. Если где-то боль или травма, эту группу пропустите. Это около трёх минут.", function () {
+    s("Расслабление по Джекобсону, около трёх минут. Если неприятно задерживать дыхание, напрягайтесь на ровном дыхании. Если где-то боль, эту группу пропустите.", function () {
       chips([["Начать", function () { run(0); }, 1], ["Не сейчас", function () { PM = null; menu(); }]]); });
     function run(i) {
       if (PM !== tok) return;
-      if (i >= PM_G.length) { PM = null; s("Вот и всё. Побудьте так ещё несколько вдохов и выдохов. Тело стало тяжёлым и тёплым. Это хороший момент, чтобы просто отдохнуть.", function () {
-        try { DI.rec({ mood: "расслабление", step: "ПМР Джекобсона" }); } catch (e) {}
-        chips([["Ещё раз", pmr], ["Разобраться в состоянии", guided], ["Готово", menu]]); }); return; }
-      var g = PM_G[i];
-      s("Группа " + (i + 1) + " из " + PM_G.length + ": " + g[0] + ". " + g[1] + " Напрягите на пять секунд.", function () {
-        chips([["Остановить", pmrStop]]);
-        setTimeout(function () { if (PM !== tok) return;
-          s("Отпустите. Пусть мышцы станут тёплыми и тяжёлыми. Дышите спокойно.", function () { chips([["Остановить", pmrStop]]); setTimeout(function () { run(i + 1); }, 14000); }); }, 6500); });
+      if (i >= PM_S.length) { PM = null; try { DI.rec({ mood: "расслабление", step: "ПМР Джекобсона" }); } catch (e) {}
+        return s("Практика завершена. Как вы сейчас?", function () { chips([["Ещё раз", pmr], ["Разобраться в состоянии", guided], ["Готово", menu]]); }); }
+      s(PM_S[i][0], function () { chips([["Остановить", pmrStop]]); setTimeout(function () { run(i + 1); }, PM_S[i][1] * 1000 + 1500); });
     }
   }
   window.SG.pmrStart = function () { if (!EL || busy) return false; pmr(); return true; };
