@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.65";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.66";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6110,6 +6110,9 @@ window.SG_DIARY = (function () {
     return o + (q && o.indexOf(q) < 0 && q.length < 170 ? " " + q : "");
   }
   function ask(t, more) {
+    var mm = !more && window.__xOpenAp && /аптек|простуд|насморк|кашел|кашл|заложен|паническ|головн.{0,6}бол|болит голова/i.exec(t);
+    if (mm) { var w = mm[0].toLowerCase(), id = /паническ/.test(w) ? "panic" : /кашел|кашл/.test(w) ? "cough" : /заложен|насморк/.test(w) ? "buteyko" : /простуд/.test(w) ? "resist" : /бол/.test(w) ? "head" : "";
+      return s("Для этого у меня есть раздел «Аптека дыхания». Открыть?", function () { chips([["Открыть практику", function () { window.__xOpenAp(id); menu(); }, 1], ["Все практики Аптеки", function () { window.__xOpenAp(); menu(); }], ["Назад", menu]]); }); }
     if (typeof window.__sgAsk !== "function") return toChat(t);
     try { var lb = FEED.querySelectorAll(".sg-s[data-say]"); window.__sgLast = lb.length ? (lb[lb.length - 1].getAttribute("data-say") || "").slice(0, 300) : ""; } catch (e) { window.__sgLast = ""; }
     busy = true; var ty = document.createElement("div"); ty.className = "sg-typ"; ty.textContent = "•••"; FEED.appendChild(ty); scroll();
@@ -6543,7 +6546,7 @@ window.SG_DIARY = (function () {
   }
   function pracMind() { s("Мысли и эмоции. Выберите практику, каждая от 3 до 5 минут. Отвечать можно вслух или про себя.", function () { chips(PRAC.map(function (P, k) { return [P[0], function () { pracRun(k, PRAC, pracMind); }]; }).concat([["Назад", pracList]])); }); }
   function pracBody() { s("Тело и дыхание. Выберите практику. Если станет неприятно, вернитесь к обычному дыханию.", function () { chips(PRAC2.map(function (P, k) { return [P[0], function () { pracRun(k, PRAC2, pracBody); }]; }).concat([["Расслабление по Джекобсону", pmr], ["Назад", pracList]])); }); }
-  function pracList() { s("Какие практики вам сейчас ближе?", function () { chips([["Мысли и эмоции", pracMind, 1], ["Тело и дыхание", pracBody, 1], ["Разобраться в состоянии", guided], ["Назад", menu]]); }); }
+  function pracList() { s("Какие практики вам сейчас ближе?", function () { chips([["Мысли и эмоции", pracMind, 1], ["Тело и дыхание", pracBody, 1], ["Разобраться в состоянии", guided], ["Аптека дыхания", function () { window.__xOpenAp(); }], ["Назад", menu]]); }); }
 
   /* 17.12 (PROPOSED, по описанию Gemini): «Мои карточки» собираются из дневника на устройстве: состояния, что помогает, сдвиги */
   function cardsShow() {
