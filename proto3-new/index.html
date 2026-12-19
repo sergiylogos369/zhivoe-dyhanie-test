@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 3.7</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 3.8</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -7061,7 +7061,7 @@ window.SG_DIARY = (function () {
     var T = window.__apT || {}, k = id;
     if (id === "resist") k = z === "B" ? "resist_b" : ex ? "resist_x" : v === "straw" ? "resist_w" : "resist";
     else if (id === "frolov") k = z === "B" ? "frolov_b" : ex ? "frolov_x" : v === "tdi" ? "frolov_t" : "frolov";
-    else if (id === "buteyko") k = ex && z !== "B" ? "buteyko_x" : "buteyko";
+    else if (id === "buteyko") { if (ex && z === "B") return null; k = ex ? "buteyko_x" : "buteyko"; }
     else return null;
     return T[k] || null;
   }
@@ -7069,6 +7069,7 @@ window.SG_DIARY = (function () {
     var F = function (n, d, c, pic, t) { return P(n, d, c, pic, t || QT); }, bf = v === "straw" ? "straw" : v === "candle" ? "candle" : "balloon";
     if (p.id === "resist" && z === "B") return [F("Бережный выдох", 215, [3, 0, 6, 0], bf), F("Отдых", 45, null, "quiet")];
     if (p.id === "resist" && ex) return [F("Настройка", 30, [4, 0, 6, 0], "circle"), F("Выдох с сопротивлением", 172, [4, 0, 8, 0], bf), F("Отдых", 68, null, "quiet")];
+    if (p.id === "resist" && v === "straw") return [F("Настройка", 28, [4, 0, 6, 0], "circle"), F("Выдох в воду", 187, [4, 0, 8, 0], "straw"), F("Передышка", 25, null, "quiet"), F("Выдох в воду", 185, [4, 0, 8, 0], "straw"), F("Отдых", 85, null, "quiet")];
     if (p.id === "frolov") {
       if (z === "B") return [F("Щадящий ритм", 265, [2, 0, 8, 0], "frolov"), F("Выход", 65, null, "quiet")];
       if (ex) return [F("Калибровка животом", 80, [2, 0, 6, 0], "frolov"), F("Цикл 10 секунд", 200, [2, 0, 8, 0], "frolov"), F("Выход", 80, [4, 0, 6, 0], "circle")];
@@ -7090,8 +7091,15 @@ window.SG_DIARY = (function () {
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   var O = null, TM = null, AC = null, VA = null, BACK_HOOK = null;
-  var VOICE = { resist_x: "ap_resist_x.mp3" };
-  function stop() { BACK_HOOK = null; if (VA) { try { VA.pause(); } catch (e) {} VA = null; } if (TM) { clearInterval(TM); TM = null; } if (AC) { try { AC.close(); } catch (e) {} AC = null; } }
+  /* голос: каждая реплика — отдельный файл v/<хэш текста>.mp3; нет файла — практика идёт молча */
+  var VB = false, WL = null, RT = null;
+  function vid(t) { var h = 5381; for (var n = 0; n < t.length; n++) h = (Math.imul(h, 33) ^ t.charCodeAt(n)) >>> 0; return h.toString(36); }
+  function spk(t, then) { if (!VA) VA = new Audio(); var me = VA, end = function () { if (VA !== me) return; VB = false; if (then) then(); }; VB = true; me.onended = end; me.onerror = end; me.src = "v/" + vid(t) + ".mp3"; var r = me.play(); if (r) r.catch(function () { if (VA === me && me.paused && !PAU) VB = false; }); }
+  var PAU = false;
+  function vhold(on) { PAU = on; if (VA && VB) { if (on) VA.pause(); else VA.play().catch(function () { VB = false; }); } }
+  /* реплики практики: [секунда от начала, текст] */
+  function events(ph, sc) { var ev = [], at = 0; ph.forEach(function (F) { if (!sc || F.v === "cp") ev.push([at, F.t]); at += F.d; }); if (sc) ev = ev.concat(sc); return ev.sort(function (x, y) { return x[0] - y[0]; }); }
+  function stop() { BACK_HOOK = null; VB = false; PAU = false; clearTimeout(RT); if (WL) { try { WL.release(); } catch (e) {} WL = null; } if (VA) { try { VA.pause(); } catch (e) {} VA = null; } if (TM) { clearInterval(TM); TM = null; } if (AC) { try { AC.close(); } catch (e) {} AC = null; } }
   function close() { stop(); if (O) O.remove(); O = null; }
   function frame(html, back) { O.innerHTML = '<button class="bk" type="button">‹ Назад</button>' + html; O.scrollTop = 0; O.querySelector(".bk").onclick = function () { if (BACK_HOOK) return BACK_HOOK(); stop(); back ? back() : close(); }; arrow(); }
   function arrow() { var b = document.createElement("button"); b.type = "button"; b.id = "apdn"; b.setAttribute("aria-label", "Вниз"); b.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 9l7 7 7-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'; O.appendChild(b);
@@ -7136,7 +7144,8 @@ window.SG_DIARY = (function () {
   }
   function redScreen(p) {
     frame('<h1>Сейчас без практики</h1>' + (window.__apRed || []).map(function (t) { return '<div class="txt" style="min-height:0">' + t + "</div>"; }).join("") + '<button class="go gh" id="apb">К списку</button>', home);
-    q("#apb").onclick = home;
+    q("#apb").onclick = function () { stop(); home(); };
+    var R = window.__apRed || [], n = 0; (function say() { if (n < R.length) spk(R[n++], function () { RT = setTimeout(say, 2500); }); })();
   }
   function yellow(p, opt) {
     frame('<h1>Щадящий режим</h1><div class="txt">Делаем мягче: без долгих выдохов и без усилия. Если станет хуже — остановитесь.</div><button class="go" id="apy">Начать щадящий вариант</button>', function () { setup(p); });
@@ -7169,7 +7178,7 @@ window.SG_DIARY = (function () {
     else s += torus(); if (0) s += '<circle cx="100" cy="100" r="94" fill="none" stroke="#c49a3e" stroke-width="1.5" stroke-dasharray="3 7"/><g id="apm" style="transform-origin:100px 100px"><circle cx="100" cy="100" r="80" fill="url(#apg)"/><circle cx="80" cy="76" r="20" fill="#fff" opacity=".25"/></g>';
     return s + "</svg>";
   }
-  function tone(f) { if (!AC || (VA && !VA.paused)) return; try { var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.frequency.value = f; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + .7); o.start(t); o.stop(t + .75); } catch (e) {} }
+  function tone(f) { if (!AC || VB) return; try { var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.frequency.value = f; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + .7); o.start(t); o.stop(t + .75); } catch (e) {} }
 
   var IC = { p: '<svg viewBox="0 0 24 24" width="24" height="24"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/></svg>', y: '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.2v13.6L19 12z" fill="#fff"/></svg>', s: '<svg viewBox="0 0 24 24" width="24" height="24"><rect x="5" y="5" width="14" height="14" rx="2.4" fill="#fff"/></svg>', n: '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M5 5.5v13l9-6.5z M15.5 5.5h3.5v13h-3.5z" fill="#fff"/></svg>' };
 
@@ -7178,15 +7187,17 @@ window.SG_DIARY = (function () {
     var ph = phases(p, z, opt.ex, opt.v, opt), sc = script(p.id, z, opt.ex, opt.v), i = 0, t = 0, paused = false, last = Date.now(), seg = -1, rec = { title: p.title, t: Date.now() }, cpOn = 0;
     var howOff = 0, total = ph.reduce(function (a, x) { return a + x.d; }, 0), done = 0;
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
-    var vk = null; if (window.__apT) Object.keys(VOICE).forEach(function (k) { if (window.__apT[k] === sc) vk = k; });
-    if (vk) { VA = new Audio(VOICE[vk]); VA.play().catch(function () {}); }
+    var ev = events(ph, sc), ptr = 0, line = "";
+    function speak() { if (ptr < ev.length) { line = ev[ptr++][1]; spk(line); } }
+    speak(); ev.slice(1).forEach(function (e) { try { fetch("v/" + vid(e[1]) + ".mp3").catch(function () {}); } catch (x) {} });
+    try { navigator.wakeLock.request("screen").then(function (w) { if (TM) WL = w; else w.release(); }).catch(function () {}); } catch (e) {}
     function show() {
       var F = ph[i]; seg = -1;
-      frame('<div class="ph">' + F.n + '</div><div class="stage">' + art(F.v === "cp" || F.v === "quiet" || F.v === "sigh" || F.v === "huff" ? "circle" : F.v) + '</div><div class="cue" id="apc"></div><div class="txt" id="apx2">' + F.t + "</div>" +
+      frame('<div class="ph">' + F.n + '</div><div class="stage">' + art(F.v === "cp" || F.v === "quiet" || F.v === "sigh" || F.v === "huff" ? "circle" : F.v) + '</div><div class="cue" id="apc"></div><div class="txt" id="apx2">' + (line || F.t) + "</div>" +
         (F.v === "cp" ? '<button class="go" id="apcp">Старт задержки</button>' : "") + (p.id === "panic" && F.r && !opt.easy ? '<button class="go gh" id="apez">Мне тяжело — сделать легче</button>' : "") +
         '<div class="bar"><i id="apl"></i></div><div class="ctl"><button id="app" style="background:#5f7d52">' + IC.p + '</button><button id="apn" style="background:#c49a3e" title="Следующий этап">' + IC.n + '</button><button id="aps" style="background:#b5473a">' + IC.s + "</button></div>", function () { setup(p); });
-      q("#app").onclick = function () { paused = !paused; this.innerHTML = paused ? IC.y : IC.p; if (VA) { if (paused) VA.pause(); else VA.play().catch(function () {}); } };
-      q("#apn").onclick = function () { next(); if (VA && TM) try { VA.currentTime = done; } catch (e) {} };
+      q("#app").onclick = function () { paused = !paused; this.innerHTML = paused ? IC.y : IC.p; vhold(paused); };
+      q("#apn").onclick = function () { if (VA) VA.pause(); VB = false; next(); if (TM) { ptr = 0; while (ptr < ev.length && ev[ptr][0] < done - 1) ptr++; line = ph[i].t; q("#apx2").textContent = line; } };
       q("#aps").onclick = interrupt; BACK_HOOK = interrupt;
       if (i > 0) { var h = document.createElement("div"); h.className = "how"; h.innerHTML = 'Как вы сейчас?<br><button type="button">Хорошо, продолжаю</button><button type="button">Не очень</button>'; q(".ctl").insertAdjacentElement("beforebegin", h);
         var bs = h.querySelectorAll("button"); bs[0].onclick = function () { h.remove(); arrow(); }; bs[1].onclick = interrupt; clearTimeout(howOff); howOff = setTimeout(function () { h.remove(); }, 15000); arrow(); }
@@ -7196,7 +7207,7 @@ window.SG_DIARY = (function () {
         else { var sec = Math.round((Date.now() - cpOn) / 1000); cpOn = 0; rec[F.a] = sec; this.textContent = "Ваша пауза: " + sec + " с. Дышите спокойно"; this.disabled = true; t = Math.max(t, F.d - 12); }
       };
     }
-    function hold(on) { paused = on; if (VA) { if (on) VA.pause(); else VA.play().catch(function () {}); } }
+    function hold(on) { paused = on; vhold(on); }
     function interrupt() {
       hold(true); BACK_HOOK = null;
       var at = ph[i].n;
@@ -7258,7 +7269,8 @@ window.SG_DIARY = (function () {
         each("#apb circle", function (c, n) { var u = (t * .6 + n / 7) % 1; c.setAttribute("cy", (172 - 52 * u).toFixed(1)); c.setAttribute("opacity", bub ? (1 - u * .5).toFixed(2) : 0); });
         each("#apw circle", function (c, n) { c.setAttribute("opacity", bub ? (.25 + .25 * Math.sin(t * 8 - n * 1.4)).toFixed(2) : 0); });
       }
-      var tx = q("#apx2"); if (sc && tx && ph[i].v !== "cp") { var el = done + t, line = ""; sc.forEach(function (c) { if (c[0] <= el) line = c[1]; }); if (line && tx.textContent !== line) tx.textContent = line; }
+if (!VB && !cpOn && ptr < ev.length && ev[ptr][0] <= done + t) speak();
+      var tx = q("#apx2"); if (tx && line && tx.textContent !== line) tx.textContent = line;
       var bar = q("#apl"); if (bar) bar.style.width = Math.min(100, (done + Math.min(t, F.d)) / total * 100) + "%";
       if (t >= F.d && !cpOn) next();
     }
@@ -7274,6 +7286,8 @@ window.SG_DIARY = (function () {
     if (!el) return home();
     close(); el.click();
   }
+  /* список всех реплик для озвучки */
+  window.__apLines = function () { var o = {}; LIST.forEach(function (p) { ["A", "B"].forEach(function (z) { [false, true].forEach(function (ex) { if (ex && (!p.min[1] || p.pick2)) return; (p.pick ? ["balloon", "candle", "straw"] : p.pick2 ? ["dry", "wet"] : p.pick3 ? ["lips", "tdi"] : [""]).forEach(function (v) { var ph = phases(p, z, ex, v, {}), sc = script(p.id, z, ex, v), tot = ph.reduce(function (a, x) { return a + x.d; }, 0); events(ph, sc).forEach(function (e, n, A) { o[vid(e[1])] = o[vid(e[1])] || { t: e[1], gap: 999, w: p.id + z + ex + v }; var g = (A[n + 1] ? A[n + 1][0] : tot) - e[0]; if (g < o[vid(e[1])].gap) { o[vid(e[1])].gap = g; } }); }); }); }); }); (window.__apRed || []).forEach(function (t) { o[vid(t)] = { t: t, gap: 999, w: "red" }; }); return o; };
   window.__xOpenAp = function (id) { close(); O = document.createElement("div"); O.id = "xAp"; document.body.appendChild(O); var p = LIST.filter(function (x) { return x.id === id; })[0]; if (p) { CUR = ""; return setup(p); } CUR = GR.some(function (g) { return g[0] === id; }) ? id : ""; home(); };
 
   /* отдельный блок «Аптека дыхания» в Содержании: между Мастерской и Библиотекой */
