@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 3.4</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 3.5</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -7099,7 +7099,7 @@ window.SG_DIARY = (function () {
   function home() {
     var S = ld(), last = S.log[S.log.length - 1];
     frame('<h1>Аптека дыхания</h1><p class="sub">Выберите, что сейчас беспокоит</p>' +
-      [["Простуда и заложенный нос", "как дышать при заложенном носе, гимнастика при простуде", ["buteyko", "resist"]], ["Кашель и мокрота", "гимнастика от кашля, отхождение мокроты", ["cough"]], ["Восстановление после болезни", "восстановление лёгких после вируса", ["rehab", "frolov"]], ["Стресс, паника, головная боль", "как успокоить дыхание, головная боль напряжения", ["panic", "stress", "head"]]].map(function (g) {
+      [["Восстановление после вируса и простуды", "заложенный нос, кашель, дыхание после болезни", ["buteyko", "resist", "cough", "rehab"]], ["Экстренная помощь", "паника, острый стресс, головная боль напряжения", ["panic", "stress", "head"]], ["Тренировка и адаптация", "замер паузы и эндогенное дыхание", ["frolov", "buteyko"]]].map(function (g) {
         return '<h3 style="font:700 15px Georgia,serif;margin:16px 0 2px">' + g[0] + '</h3><div style="font-size:12px;color:#8a8a6a;margin-bottom:8px">' + g[1] + "</div>" + g[2].map(function (id) { var p = LIST.filter(function (x) { return x.id === id; })[0]; return '<button class="it" data-p="' + p.id + '"><i>' + p.ic + "</i><span><b>" + p.title + "</b><span>" + p.sub + " · " + String(p.min[0]).replace(".", ",") + " мин</span></span></button>"; }).join(""); }).join("") +
       (last ? '<p class="note">В прошлый раз: ' + last.title + (last.cp1 ? ", пауза " + last.cp1 + " → " + (last.cp2 || "—") + " с" : "") + (last.after ? ", стало: " + last.after : "") + "</p>" : ""));
     each(".it", function (b) { b.onclick = function () { setup(LIST.filter(function (p) { return p.id === b.dataset.p; })[0]); }; });
