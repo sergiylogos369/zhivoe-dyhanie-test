@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 4.1</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 4.2</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.69";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.70";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5710,6 +5710,60 @@ window.SG_DIARY = (function () {
     reset: function () { localStorage.removeItem(K); } };
 })();
 
+/* Ответы проводника: одна запись = один вопрос человека. Из этих же записей потом собираются страницы для поиска.
+   id — постоянный ключ; sec — раздел приложения; q — как спрашивают люди; re — как узнаём (текст уже без ё и знаков);
+   a — ответ: первая фраза сразу по существу; go — кнопки, первая главная. Порядок важен: сверху частное, снизу общее.
+   Статус текстов: утверждены Сергием 19.12 с поручением поправить; новые определения методов — PROPOSED. */
+window.SG_ANSWERS = [
+  { id: "can", sec: "guide", q: ["что ты умеешь", "чем ты можешь помочь"], re: /(что (ты|вы) (умее|може)|функционал|твои возможности|чем (ты |вы )?(можешь|можете) (мне )?помочь)/,
+    a: "Подберу дыхание под ваше состояние и проведу через практику голосом. Покажу практики при заложенном носе, кашле, стрессе и панике. Включу медитацию, помогу разобраться в своём состоянии, открою нужный раздел и отвечу на вопросы о дыхании. С чего начнём?", go: ["pick", "apteka", "med", "guided"] },
+  { id: "inperson", sec: "guide", q: ["можно ли заниматься очно", "как найти инструктора"], re: /((^| )очно|инструктор|сертифиц)/,
+    a: "Практики проходят прямо здесь, в приложении. Я веду голосом, шаг за шагом, в вашем темпе, и остановиться можно в любой момент.", go: ["calm", "pick"] },
+  { id: "psy", sec: "support", q: ["связаться с психологом"], re: /психолог(у|а|ом|и|ов)?( |$)/, a: "Связь с психологом есть в разделе «Психологическая поддержка». Нажмите кнопку, и я её открою.", go: ["psy", "guided"] },
+  { id: "who", sec: "guide", q: ["кто ты", "кто проводит практику"], re: /(кто (ты|вы|же|будет|провод|вед|такой)|какой проводник|ты (человек|робот|живой))/,
+    a: "Я цифровой проводник. Веду по книге и по практикам голосом, шаг за шагом, и подбираю их под ваше состояние.", go: ["calm", "ask"] },
+  { id: "support", sec: "support", q: ["психологическая поддержка", "мне нужна поддержка"], re: /(психологическ|поддержк)/,
+    a: "Начать можно с тела: две минуты, чтобы вернуть опору. Потом, если захотите, разберём ваше состояние по шагам или послушаем медитацию. Что сейчас ближе?", go: ["ground", "guided", "med", "psy"] },
+  { id: "find", sec: "guide", q: ["не могу найти практику"], re: /(не могу найти|не нахожу|нет кнопк|не вижу кнопк|где кнопк)/, a: "Давайте откроем прямо отсюда. Что ищете?", go: ["pick", "med", "apteka", "toc"] },
+  { id: "workshop", sec: "workshop", q: ["как настроить своё дыхание", "конструктор дыхания"], re: /(мастерск|конструктор).{0,80}(себе|сам|уровень|настро|сделать)/,
+    a: "Да, это можно настроить самому. В Мастерской есть «Конструктор дыхания»: вы задаёте вдох, паузу и выдох. Начните с коротких пауз и прибавляйте понемногу.", go: ["p13", "ask"] },
+  { id: "pose", sec: "start", q: ["дыхательные практики лёжа или сидя", "в какой позе дышать"], re: /(лежа|сидя|в какой позе|какая поза)/,
+    a: "Спокойные практики можно делать и сидя, и лёжа: главное, чтобы спина была свободна. Практики с задержками — только сидя с опорой или лёжа, никогда стоя, в воде или за рулём.", go: ["calm", "ask"] },
+  { id: "kp", sec: "buteyko", q: ["что такое контрольная пауза", "как измерить контрольную паузу"], re: /контрольн\S* пауз/,
+    a: "Контрольная пауза — это сколько секунд вам комфортно не дышать после обычного выдоха. Терпеть не нужно: замер заканчивается при первом желании вдохнуть.", go: ["kp", "ask"] },
+  { id: "strel", sec: "strelnikova", q: ["что такое гимнастика Стрельниковой", "что даёт гимнастика Стрельниковой"], re: /(гимнастик|стрельник).{0,40}(что такое|расскаж|для чего|что дает|зачем|комплекс)|(что такое|расскаж|для чего|что дает|зачем).{0,40}(гимнастик|стрельник)|^ну и для чего/,
+    a: "Гимнастика Стрельниковой — это дыхательная система, где короткий шумный вдох носом делают одновременно с движением, а выдох происходит сам. Такое сочетание называют парадоксальным дыханием. Её создала педагог по вокалу Александра Стрельникова для работы с певческим голосом. В комплексе двенадцать упражнений, здесь он занимает около тринадцати минут.", go: ["p20", "ask"] },
+  { id: "buteyko", sec: "buteyko", q: ["что такое метод Бутейко", "метод Бутейко для чего"], re: /бутейк.{0,40}(что такое|расскаж|для чего|что дает|зачем|суть)|(что такое|расскаж|для чего|что дает|зачем|суть).{0,40}бутейк/,
+    a: "Метод Бутейко — это спокойное уменьшенное дыхание носом: вдыхаем чуть тише и меньше обычного, без усилия. Отправная точка — контрольная пауза, по ней видно, как меняется дыхание.", go: ["p21", "kp", "ask"] },
+  { id: "wim", sec: "wimhof", q: ["что такое метод Вима Хофа", "дыхание Вима Хофа"], re: /((^| )вим|хоф|демохов).{0,40}(что такое|расскаж|для чего|что дает|зачем|суть)|(что такое|расскаж|для чего|что дает|зачем|суть).{0,40}((^| )вим|хоф|демохов)/,
+    a: "Метод Вима Хофа — это серии глубоких вдохов, после которых дыхание задерживают. Практика интенсивная: только сидя с опорой или лёжа, не в воде и не за рулём. Перед началом прочитайте противопоказания.", go: ["p22", "ask"] },
+  { id: "frolov", sec: "apteka", q: ["дыхание по Фролову", "тренажёр Фролова"], re: /фролов/,
+    a: "Дыхание по Фролову — это короткий вдох животом и долгий ровный выдох с лёгким сопротивлением: в воду тренажёра или через узкую щель губ. Практика есть в «Аптеке дыхания».", go: ["frolov", "ask"] },
+  { id: "intero", sec: "science", q: ["что такое интероцепция"], re: /инт[еи]р[оа]цепц/,
+    a: "Интероцепция — это то, как мозг чувствует тело изнутри: дыхание, сердцебиение, голод, напряжение. Самый простой способ её заметить — понаблюдать за несколькими вдохами.", go: ["calm", "ask"] },
+  { id: "hypoxia", sec: "science", q: ["что такое гипоксия"], re: /гипокси/,
+    a: "Гипоксия — это нехватка кислорода в тканях. Терпеть до головокружения в наших практиках не нужно: пауза должна оставаться комфортной.", go: ["calm", "ask"] },
+  { id: "psysom", sec: "support", q: ["что такое психосоматика"], re: /психосомат/,
+    a: "Психосоматика — это связь переживаний и тела: при тревоге сжимается живот, при напряжении каменеют плечи. Но если что-то болит, сначала стоит показаться врачу.", go: ["guided", "calm", "ask"] },
+  { id: "nerve", sec: "science", q: ["как дыхание влияет на нервную систему"], re: /(нейрофизиолог|нервн\S* систем)/,
+    a: "Дыхание связано с нервной системой напрямую: на вдохе сердце бьётся чуть чаще, на выдохе чуть реже. Поэтому долгий спокойный выдох помогает телу успокоиться.", go: ["calm", "ask"] }
+];
+window.SG_LINES = {
+  calm: "Начнём с ровного дыхания: вдох и выдох одинаковой длины, без задержек.",
+  n7: "Если это про напряжение, то это много. Давайте сначала дадим телу опору.",
+  n4: "Если это про напряжение, то оно заметное, но с ним можно поработать.",
+  n1: "Если это про напряжение, то его совсем немного. Можно просто закрепить это состояние.",
+  near: "Хорошо. Что вам сейчас ближе?",
+  hold: "Длинные задержки есть в методе Вима Хофа. Только сидя с опорой или лёжа, не в воде и не за рулём. При беременности, эпилепсии, болезнях сердца и высоком давлении он не подходит.",
+  apteka: "Для этого у меня есть раздел «Аптека дыхания». Открыть?",
+  which: "Какую медитацию выберем?",
+  med6: "Шестифазная медитация, 12 минут: расслабление, обращение к Высшей силе, благодарность, прощение, цель дня и мягкий выход. Сядьте удобно, лучше в наушниках. Дыхание ведёт ровный счёт: пять секунд вдох, пять выдох.",
+  pmr: "Расслабление по Джекобсону, около трёх минут. Если неприятно задерживать дыхание, напрягайтесь на ровном дыхании. Если где-то боль, эту группу пропустите."
+};
+
+/* список готовых записей, создаётся реплики_проводника.js */
+window.SG_PRE = {"1pgp4wg":1,"8ia7jn":1,"tuum8z":1,"1m88um1":1,"3d7e4r":1,"1essa4p":1,"fltjr1":1,"10r6chs":1,"1mq17nz":1,"14uic9k":1,"ug7yw3":1,"1gpq8s":1,"61gzha":1,"10p9fry":1,"mmgoft":1,"6766ca":1,"14g0poa":1,"rf5u0v":1,"1o1akvi":1,"vpnb83":1,"1o9u9oo":1,"1ii7f7h":1,"ukp413":1,"1r0855d":1,"1x8r0sy":1,"1jvn6rp":1,"14y782t":1,"1mulj22":1,"d3yfyc":1,"1i474h2":1,"10bw5xm":1,"110i3dr":1,"12v6fax":1,"tuo544":1,"1hbb8fo":1,"l4b6ow":1,"133eldj":1,"ww34wt":1,"1bkceco":1,"dh5dxh":1,"1cq3ds":1,"1qm97ty":1,"1ikib3o":1,"1a2r1ot":1,"14mwh4s":1,"1yegpp6":1,"1gt6ilc":1,"1jwouxn":1};
+
 /* ПРОВОДНИК — диалоговый движок + оркестратор (PROPOSED, 14.12.2026).
    Берёт знания из SG_LIB, слова из SG_PHRASES, историю из SG_DIARY и решает следующий шаг.
    Свободные вопросы — мозг цифрового Сергия (window.__sgAsk), голос — window.__sgSay (тот же сервер, что в книге). */
@@ -5833,11 +5887,22 @@ window.SG_DIARY = (function () {
   function seeSpan(sp) { var fr = FEED.getBoundingClientRect(), r = sp.getBoundingClientRect();
     if (r.bottom > fr.bottom - 10) FEED.scrollTop += r.bottom - fr.bottom + 50; else if (r.top < fr.top + 10) FEED.scrollTop -= fr.top - r.top + 20; }
   var SPK = 0;
+  /* ответы, озвученные заранее (v/<хэш>.mp3): звучат сразу и без расхода; нет файла — обычная озвучка */
+  function preId(t) { var h = 5381; for (var n = 0; n < t.length; n++) h = (Math.imul(h, 33) ^ t.charCodeAt(n)) >>> 0; return h.toString(36); }
+  function preHas(t) { return !!(window.SG_PRE && window.SG_PRE[preId(t.trim())]); }
+  function preHook() {
+    var o = window.__sgTts; if (typeof o !== "function" || o._pre) return; var C = {};
+    window.__sgTts = function (t) { var k = preId(String(t).trim()); if (!window.SG_PRE || !window.SG_PRE[k]) return o(t); if (!C[k]) C[k] = fetch("v/" + k + ".mp3").then(function (r) { if (!r.ok) throw 0; return r.blob(); }).catch(function () { delete C[k]; return o(t); }); return C[k]; };
+    window.__sgTts._pre = 1;
+  }
+  window.SG_CHUNKS = function (t) { var c = function (z) { return z.replace(/[•«»]/g, "").trim(); }; return t.length > 140 ? chunkify(t).map(function (x) { return c(t.slice(x[0], x[1])); }) : [c(t)]; };
   function speak(text, el) {
+    preHook();
     if (!speakable()) return; [].forEach.call(FEED.querySelectorAll(".sg-s.talk"), function (x) { x.classList.remove("talk"); });
     el.classList.add("talk"); scroll(); SAYING = text; var clean = function (z) { return z.replace(/[•«»]/g, ""); };
     var ch = text.length > 140 && typeof window.__sgTts === "function" ? chunkify(text) : null;
-    if (!ch || ch.length < 2) { PEND = true; var pr; try { pr = window.__sgSay(clean(text), el); } catch (e) {}
+    if ((!ch || ch.length < 2) && typeof window.__sgPlay === "function" && preHas(clean(text))) ch = [[0, text.length]];
+    else if (!ch || ch.length < 2) { PEND = true; var pr; try { pr = window.__sgSay(clean(text), el); } catch (e) {}
       Promise.resolve(pr).then(function () { PEND = false; }, function () { PEND = false; }); return; }
     var my = ++SPK, pcs = ch.map(function (c) { return clean(text.slice(c[0], c[1]).trim()); }), pf = {}, ks = el.getAttribute("data-say") === text ? karaoke(el, text, ch) : null;
     function pre(i) { if (i < pcs.length && !pf[i]) pf[i] = window.__sgTts(pcs[i]).catch(function () {}); return pf[i]; }
@@ -6113,7 +6178,7 @@ window.SG_DIARY = (function () {
   function ask(t, more) {
     var mm = !more && window.__xOpenAp && /аптек|простуд|насморк|кашел|кашл|заложен|паническ|головн.{0,6}бол|болит голова/i.exec(t);
     if (mm) { var w = mm[0].toLowerCase(), id = /паническ/.test(w) ? "panic" : /кашел|кашл/.test(w) ? "cough" : /заложен|насморк/.test(w) ? "buteyko" : /простуд/.test(w) ? "resist" : /бол/.test(w) ? "head" : "";
-      return s("Для этого у меня есть раздел «Аптека дыхания». Открыть?", function () { chips([["Открыть практику", function () { window.__xOpenAp(id); menu(); }, 1], ["Все практики Аптеки", function () { window.__xOpenAp(); menu(); }], ["Назад", menu]]); }); }
+      return s(LN.apteka, function () { chips([["Открыть практику", function () { window.__xOpenAp(id); menu(); }, 1], ["Все практики Аптеки", function () { window.__xOpenAp(); menu(); }], ["Назад", menu]]); }); }
     if (typeof window.__sgAsk !== "function") return toChat(t);
     try { var lb = FEED.querySelectorAll(".sg-s[data-say]"); window.__sgLast = lb.length ? (lb[lb.length - 1].getAttribute("data-say") || "").slice(0, 300) : ""; } catch (e) { window.__sgLast = ""; }
     busy = true; var ty = document.createElement("div"); ty.className = "sg-typ"; ty.textContent = "•••"; FEED.appendChild(ty); scroll();
@@ -6149,7 +6214,7 @@ window.SG_DIARY = (function () {
   }
   /* прямая просьба «дай / включи <практику>» — без расспросов (16.12) */
   function direct(t) {
-    var it = L.intent(t); if (!it || !/^(p|n):/.test(it)) return false;
+    var it = L.intent(t); if (!it || it === "n:hold" || !/^(p|n):/.test(it)) return false;
     var tt = String(t).toLowerCase();
     if (!/(^|[\s,.!])(дай|дайте|давай|давайте|включи|включите|запусти|запустите|открой|откройте|начни|начнём|начнем|поставь|хочу|покажи|проведи)/.test(tt)) return false;
     if (/(что такое|расскаж|объясн|почему|зачем|как (работает|влияет)|чем |(^|\s)не(\s)|без |кроме|друг|или )/.test(tt)) return false;
@@ -6171,32 +6236,25 @@ window.SG_DIARY = (function () {
     WAIT = null; if (k) k(); else medMenu(); return true;
   }
   /* 19.12: точные ответы на частые вопросы (по разбору 64 фраз Сергия). Тексты — PROPOSED, ждут утверждения. */
-  function calmNow() { s("Начнём с ровного дыхания: вдох и выдох одинаковой длины, без задержек.", function () { chips([["Начать", function () { start("coh"); }, 1], ["Другая практика", function () { altOffer("coh"); }]]); }); }
-  var C_PR = ["Попробовать практику", calmNow, 1], C_ASK = ["Спросить ещё", function () { s("Слушаю вас.", function () { IN.focus(); }); }];
-  var QUICK = [
-    [/(что (ты|вы) (умее|може)|функционал|твои возможности|чем (ты |вы )?(можешь|можете) (мне )?помочь)/, "Я умею три вещи: подобрать дыхание под ваше состояние, провести через практику голосом и ответить на вопросы о дыхании. С чего начнём?", function () { return [["Подобрать практику", function () { askMood("Как вы сейчас?"); }, 1], ["Аптека дыхания", function () { window.__xOpenAp ? window.__xOpenAp() : menu(); }], ["Медитации", medMenu], C_ASK]; }],
-    [/(очно|инструктор|сертифиц|живо(й|го|му) (человек|наставник|специалист)|записаться)/, "Списка инструкторов и центров у меня нет, и выдумывать его я не стану. Если нужен живой человек, можно написать психологу.", function () { return [["Связаться с психологом", psyOpen, 1], C_PR.slice(0, 2)]; }],
-    [/(кто (ты|вы|же|будет|провод|вед|такой)|какой проводник|ты (человек|робот|живой))/, "Я цифровой проводник Сергия Логоса: говорю его голосом и веду по его книге. Практику проведу я, шаг за шагом.", function () { return [C_PR, C_ASK]; }],
-    [/(психолог|поддержк)/, "Здесь можно успокоить тело, разобрать своё состояние по шагам или послушать медитацию. Если нужен живой человек, есть связь с психологом. Что сейчас ближе?", function () { return [["Успокоить тело, 2 минуты", function () { gGround(supportAfterGround); }, 1], ["Разобраться в состоянии", guided], ["Медитации", medMenu], ["Связаться с психологом", psyOpen]]; }],
-    [/(не могу найти|не нахожу|нет кнопк|не вижу кнопк|где кнопк)/, "Давайте откроем прямо отсюда. Что ищете?", function () { return [["Дыхательные практики", function () { askMood("Как вы сейчас?"); }, 1], ["Медитации", medMenu], ["Аптека дыхания", function () { window.__xOpenAp ? window.__xOpenAp() : menu(); }], ["Содержание", function () { toBook(1); }]]; }],
-    [/(мастерск|конструктор).{0,80}(себе|сам|уровень|настро|сделать)/, "Можно. В Мастерской есть «Конструктор дыхания»: вы сами задаёте вдох, паузу и выдох. Начните с коротких пауз и прибавляйте понемногу.", function () { return [["Открыть конструктор", function () { toBook(13); }, 1], C_ASK]; }],
-    [/(лежа|сидя|в какой позе|какая поза)/, "Спокойные практики можно делать и сидя, и лёжа: главное, чтобы спина была свободна. С задержками только сидя с опорой или лёжа, никогда стоя, в воде или за рулём.", function () { return [C_PR, C_ASK]; }],
-    [/инт[еи]р[оа]цепц/, "Интероцепция — это то, как мозг чувствует тело изнутри: дыхание, сердцебиение, голод, напряжение. Самый простой способ её заметить — понаблюдать за несколькими вдохами.", function () { return [C_PR, C_ASK]; }],
-    [/гипокси/, "Гипоксия — это нехватка кислорода в тканях. Терпеть до головокружения в наших практиках не нужно: пауза должна оставаться комфортной.", function () { return [C_PR, C_ASK]; }],
-    [/психосомат/, "Психосоматика — это связь переживаний и тела: при тревоге сжимается живот, при напряжении каменеют плечи. Но если что-то болит, сначала стоит показаться врачу.", function () { return [["Разобраться в состоянии", guided, 1], C_PR.slice(0, 2), C_ASK]; }],
-    [/(нейрофизиолог|нервн\S* систем)/, "Да. Главное просто: на вдохе сердце бьётся чуть чаще, на выдохе чуть реже. Поэтому долгий спокойный выдох помогает телу успокоиться.", function () { return [C_PR, C_ASK]; }],
-    [/(что такое|расскажи|для чего|что да[её]т|зачем).{0,40}(гимнастик|стрельник)|(гимнастик|стрельник).{0,40}(что такое|расскажи|для чего|что да[её]т|зачем|комплекс)|^ну и для чего/, "Гимнастика Стрельниковой — комплекс упражнений: короткие шумные вдохи носом вместе с движением, а выдох происходит сам. Родилась она как гимнастика для голоса певцов.", function () { return [["Открыть гимнастику", function () { toBook(20); }, 1], C_ASK]; }]
-  ];
+  var LN = window.SG_LINES;
+  function calmNow() { s(LN.calm, function () { chips([["Начать", function () { start("coh"); }, 1], ["Другая практика", function () { altOffer("coh"); }]]); }); }
+  function ap(id) { return function () { if (window.__xOpenAp) { window.__xOpenAp(id); menu(); } else menu(); }; }
+  /* кнопки ответов: ключи из proto3_answers.js */
+  var GO = { pick: ["Подобрать практику", function () { askMood("Как вы сейчас?"); }], calm: ["Попробовать практику", calmNow], apteka: ["Аптека дыхания", ap()], frolov: ["Открыть практику", ap("frolov")], kp: ["Измерить паузу", ap("buteyko")],
+    med: ["Медитации", medMenu], guided: ["Разобраться в состоянии", guided], ground: ["Успокоить тело, 2 минуты", function () { gGround(supportAfterGround); }], psy: ["Связаться с психологом", psyOpen], toc: ["Содержание", function () { toBook(1); }],
+    ask: ["Спросить ещё", function () { s("Слушаю вас.", function () { IN.focus(); }); }], p13: ["Открыть конструктор", function () { toBook(13); }], p20: ["Открыть гимнастику", function () { toBook(20); }], p21: ["Открыть метод", function () { toBook(21); }], p22: ["Открыть метод", function () { toBook(22); }] };
+  function goChips(k) { chips(k.map(function (x, n) { return [GO[x][0], GO[x][1], n ? 0 : 1]; })); }
+  var QUICK = window.SG_ANSWERS;
   var NOW = /((дай|дайте|хочу|хотел|давай|начн|начин|покаж|подыш).{0,40}(практик|подыш|упражнен|прямо сейчас))|((практик|упражнен).{0,30}(дай|дать|давай|уже))|^((ну|да|так) )*(давай|давайте)( \S+){0,2} (начн\S*|начин\S*|попроб\S*|подыш\S*|поим)$|^.{0,40}давай начн\S*$/;
   function quick(t) {
     var n = norm(t), i, m;
     m = /^(?:ну |лучше |примерно |где то |наверное ){0,2}(10|[1-9]|десять|девять|восемь|семь|шесть|пять|четыре|три|два|один)(?: примерно| из 10| из десяти| баллов)*$/.exec(n);
     if (m) { var v = +m[1] || { десять: 10, девять: 9, восемь: 8, семь: 7, шесть: 6, пять: 5, четыре: 4, три: 3, два: 2, один: 1 }[m[1]];
-      s(v >= 7 ? "Если это про напряжение, то " + v + " из десяти — много. Давайте сначала дадим телу опору." : v >= 4 ? "Если это про напряжение, то " + v + " из десяти — заметно, но с этим можно поработать." : "Если это про напряжение, то " + v + " из десяти — совсем немного. Можно просто закрепить.", function () { chips([["Успокоить тело, 2 минуты", function () { gGround(supportAfterGround); }, 1], ["Разобраться в состоянии", guided], C_PR.slice(0, 2)]); }); return true; }
-    for (i = 0; i < QUICK.length; i++) if (QUICK[i][0].test(n)) { DI.crumb("q" + i); (function (Q1) { s(Q1[1], function () { chips(Q1[2]()); }); })(QUICK[i]); return true; }
+s(v >= 7 ? LN.n7 : v >= 4 ? LN.n4 : LN.n1, function () { goChips(["ground", "guided", "calm"]); }); return true; }
+    for (i = 0; i < QUICK.length; i++) if (QUICK[i].re.test(n)) { DI.crumb("q:" + QUICK[i].id); (function (Q1) { s(Q1.a, function () { goChips(Q1.go); }); })(QUICK[i]); return true; }
     if (L.intent(t)) return false;
     if (/(что.{0,3}то (еще|новое)|еще.{0,20}(вариант|предлож|посовет)|что еще.{0,30}(посовет|предлож)|(вариант|посовет|предлож).{0,20}еще|предложи то что|других? практик|что то еще)/.test(n)) { altOffer(CUR.lk || undefined); return true; }
-    if (/^((ну|да|так|ага|и) )*(да|хочу|хотелось бы|хорошо|давай|давайте|ладно|поехали)$/.test(n)) { s("Хорошо. Что вам сейчас ближе?", function () { chips([["Успокоиться", function () { offer("calm"); }, 1], ["Взбодриться", function () { offer("energy"); }], ["Медитация", medMenu], C_ASK]); }); return true; }
+    if (/^((ну|да|так|ага|и) )*(да|хочу|хотелось бы|хорошо|давай|давайте|ладно|поехали)$/.test(n)) { s(LN.near, function () { chips([["Успокоиться", function () { offer("calm"); }, 1], ["Взбодриться", function () { offer("energy"); }], ["Медитация", medMenu], GO.ask]); }); return true; }
     if (NOW.test(n) && !/(что такое|это что|что это|почему|зачем|расскаж)/.test(n)) { calmNow(); return true; }
     return false;
   }
@@ -6218,14 +6276,14 @@ window.SG_DIARY = (function () {
     }
     var lk = CUR.lk; CUR.lk = null;
     if (lk && PR[lk] && t.length < 40 && /^(да|давай(те)?|начн[её]м|начни(те)?|поехали|ладно|хорошо|согласен|согласна|запускай(те)?|включай(те)?|ок|окей)([\s,.!]+(начн[её]м|начни(те)?|давай(те)?|пожалуйста|сейчас|да))*[\s.!]*$/i.test(t.trim())) { WAIT = null; return start(lk); }
-    if (WAIT) { var w = WAIT; WAIT = null; return w(t); }
+    if (WAIT) { var w = WAIT; WAIT = null; if (w(t) !== "pass") return; }
     if (quick(t)) return;
     if (navTry(t)) return;
     var neg = /(^|[\s,.!?])(не|без|кроме)\s+(\S+\s+){0,2}?(стрельн|бутейк|вим|хоф|одуванч|коггерент|когерент|квадрат|гармон)/i.test(t), alt = /(друго|иное|иной|не то\b|что-?то ещё|что-?нибудь ещё|ещё вариант|поменя|надоел|опять|снова одно)/i.test(t);
     var it = L.intent(t); if (it && /^(m|n|p):/.test(it) && /(объясни|расскаж|что такое|что значит|что это|как (работает|влияет|устроен|действует|делать|дышать)|почему|зачем|чем (отлича|полез)|в чём|в чем|подробн|противопоказ|можно ли)/i.test(t)) it = null; if (it) { var a = it.split(":"); DI.crumb(a[1]);
       if (a[0] === "p" && (neg || alt)) { CUR.need = CUR.need || "по запросу"; return altOffer(a[1]); }
       if (a[0] === "p") { CUR.need = "по запросу"; return offerKey(a[1]); }
-      if (it === "n:hold") return s("Длинные задержки есть в методе Вима Хофа. Только сидя с опорой или лёжа, не в воде и не за рулём. При беременности, эпилепсии, болезнях сердца и высоком давлении он не подходит.", function () { chips([["Это не про меня, открыть", function () { offer("hold", "wim"); }, 1], ["Короткие паузы, мягко", function () { offerKey("harm"); }]]); });
+      if (it === "n:hold") return s(LN.hold, function () { chips([["Это не про меня, открыть", function () { offer("hold", "wim"); }, 1], ["Короткие паузы, мягко", function () { offerKey("harm"); }]]); });
       if (a[0] === "n") return offer(a[1], undefined);
       if (a[0] === "m") { CUR.mood = { anxiety: "тревога", tired: "усталость", good: "хорошее" }[a[1]]; return ({ anxiety: anxiety, tired: tired, good: good })[a[1]](); }
       if (a[1] === "pick") return askMood("С удовольствием подберу. Подскажите, как вы сейчас?");
@@ -6280,7 +6338,10 @@ window.SG_DIARY = (function () {
   try { if (D.name && (NSTOP.test(D.name) || D.name.length < 2)) { D.name = ""; DI.save(); } } catch (e) {}
   function askName(then, tries) { tries = tries || 0;
     s(tries ? "Не расслышал. Повторите, пожалуйста, как к вам обращаться." : say("ask_name"), function () {
-      WAIT = function (t) { var nm = parseName(t);
+      WAIT = function (t) {
+        /* вместо имени человек сразу просит практику или задаёт вопрос */
+        var nt = norm(t); if (!/(зовут|имя|называй|зови)/i.test(t) && (QUICK.some(function (x) { return x.re.test(nt); }) || (nt.split(" ").length > 1 && (L.intent(t) || NOW.test(nt))))) return "pass";
+        var nm = parseName(t);
         if (!nm) { if (tries < 2) return askName(then, tries + 1); D.name = ""; DI.save(); return s("Хорошо, можно и без имени.", then); }
         s("Я правильно понял: " + nm + "?", function () { chips([["Да", function () { D.name = nm; DI.save(); s("Очень приятно, " + nm + "!", then); }, 1], ["Нет, повторить", function () { askName(then, 1); }]]); }); };
       chips([["Пропустить", function () { WAIT = null; then(); }]]); IN.focus(); }); }
@@ -6514,17 +6575,17 @@ window.SG_DIARY = (function () {
   function med6() {
     PM_NM = "med6f"; PM_MF = "med6_music.mp3";
     var tok = PM = {}; DI.crumb("med6");
-    s("Шестифазная медитация, 12 минут: расслабление, обращение к Высшей силе, благодарность, прощение, цель дня и мягкий выход. Сядьте удобно, лучше в наушниках. Дыхание ведёт ровный счёт: пять секунд вдох, пять выдох.", function () {
+    s(LN.med6, function () {
       chips([["Начать с музыкой", function () { pmrAudio(tok, menu, true); }, 1], ["Без музыки", function () { pmrAudio(tok, menu, false); }], ["Не сейчас", function () { PM = null; medMenu(); }]]); medStart(tok, menu); });
   }
   /* ответ голосом: «начинай», «без музыки» */
   function medStart(tok, fb) { WAIT = function (t) { var n = norm(t); if (PM !== tok) return free(t); if (/без музык/.test(n)) return pmrAudio(tok, fb, false); if (/^(да|давай|начн|начин|начать|поехали|включ|запус|с музык|хорошо|ок|готов)/.test(n)) return pmrAudio(tok, fb, true); PM = null; free(t); }; WAIT.med = 1; }
-  function medMenu() { msg("Какую медитацию выберем?"); chips([["Расслабление по Джекобсону, 4 мин", pmr, 1], ["Шестифазная медитация, 12 мин", med6], ["Назад", menu]]);
+  function medMenu() { msg(LN.which); chips([["Расслабление по Джекобсону, 4 мин", pmr, 1], ["Шестифазная медитация, 12 мин", med6], ["Назад", menu]]);
     WAIT = function (t) { var n = norm(t), k = medKey(t) || (/втор|двенадц|12|длинн/.test(n) ? med6 : /перв|четыре|коротк|расслаб/.test(n) ? pmr : null); if (k) return k(); free(t); }; WAIT.med = 1; }
   function pmr() {
     PM_NM = "pmr_dzhekobson"; PM_MF = "pmr_music.mp3";
     var tok = PM = {}; DI.crumb("pmr");
-    s("Расслабление по Джекобсону, около трёх минут. Если неприятно задерживать дыхание, напрягайтесь на ровном дыхании. Если где-то боль, эту группу пропустите.", function () {
+    s(LN.pmr, function () {
       chips([["Начать с музыкой", function () { pmrAudio(tok, function () { run(0); }, true); }, 1], ["Без музыки", function () { pmrAudio(tok, function () { run(0); }, false); }], ["Не сейчас", function () { PM = null; menu(); }]]); medStart(tok, function () { run(0); }); });
     function run(i) {
       if (PM !== tok) return;
