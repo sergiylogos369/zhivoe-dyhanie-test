@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.70";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.71";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6157,10 +6157,17 @@ window.SG_PRE = {"1pgp4wg":1,"8ia7jn":1,"tuum8z":1,"1m88um1":1,"3d7e4r":1,"1essa
   function libGet() { try { return JSON.parse(localStorage.getItem("azb.sg.lib") || "[]"); } catch (e) { return []; } }
   function libAdd(q, a) { var L2 = libGet(); if (!L2.some(function (x) { return x.a === a; })) { L2.push({ q: q, a: a, t: new Date().toISOString() }); localStorage.setItem("azb.sg.lib", JSON.stringify(L2)); } libCount(); }
   function libCount() { var b = EL && EL.querySelector("[data-lib]"); if (b) b.querySelector("i").textContent = libGet().length; }
-  function libExport() { var L2 = libGet(); if (!L2.length) return s("Одобренных ответов пока нет. Нажимайте «👍 в библиотеку» под удачными ответами.");
+  /* выгрузил — библиотека пустеет; выгруженное лежит в архиве на устройстве, его можно вернуть */
+  function libArch(L2) { try { var o = JSON.parse(localStorage.getItem("azb.sg.lib.arch") || "[]"); localStorage.setItem("azb.sg.lib.arch", JSON.stringify(o.concat(L2))); localStorage.setItem("azb.sg.lib", JSON.stringify(libGet().filter(function (x) { return !L2.some(function (y) { return y.a === x.a; }); }))); } catch (e) {} libCount(); }
+  function libBack(L2) { try { localStorage.setItem("azb.sg.lib", JSON.stringify(L2.concat(libGet()))); } catch (e) {} libCount(); }
+  /* 19.12: первые 64 ответа уже выгружены и разобраны — переносим в архив один раз */
+  function libMove() { try { if (localStorage.getItem("azb.sg.lib.m1")) return; var old = libGet().filter(function (x) { return x.t && x.t <= "2026-12-19T17:40:19.163Z"; }); if (old.length) libArch(old); localStorage.setItem("azb.sg.lib.m1", "1"); } catch (e) {} }
+  libMove();
+  function libExport() { var L2 = libGet(); if (!L2.length) return s("Новых ответов в библиотеке нет. Нажимайте «👍 в библиотеку» под удачными ответами.");
     var nm = "biblioteka_odobrennye_" + new Date().toISOString().slice(0, 10) + ".txt", bl = new Blob([JSON.stringify(L2, null, 1)], { type: "text/plain" });
-    var save = function () { var a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); s("Выгрузил одобренные ответы: " + L2.length + ". Файл — в «Загрузках»."); };
-    try { var f = new File([bl], nm, { type: "text/plain" }); if (navigator.canShare && navigator.canShare({ files: [f] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { navigator.share({ files: [f], title: "Одобренные ответы" }).then(function () { s("Готово, ответов в файле: " + L2.length + "."); }, function (e) { if (!e || e.name !== "AbortError") save(); }); return; } } catch (e) {}
+    var ok = function () { libArch(L2); s("Выгрузил, ответов в файле: " + L2.length + ". Библиотека очищена.", function () { chips([["Хорошо", menu, 1], ["Файл не сохранился, вернуть", function () { libBack(L2); s("Вернул ответы в библиотеку.", menu); }]]); }); };
+    var save = function () { var a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); ok(); };
+    try { var f = new File([bl], nm, { type: "text/plain" }); if (navigator.canShare && navigator.canShare({ files: [f] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { navigator.share({ files: [f], title: "Одобренные ответы" }).then(ok, function (e) { if (!e || e.name !== "AbortError") save(); }); return; } } catch (e) {}
     save(); }
   function approve(q, a, d) { if (!TEST || !d) return; var b = document.createElement("button"); b.type = "button"; b.className = "sg-pl sg-ok"; b.textContent = "👍 в библиотеку";
     if (libGet().some(function (x) { return x.a === a; })) { b.textContent = "✓ в библиотеке"; b.disabled = true; }

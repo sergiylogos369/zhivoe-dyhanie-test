@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 4.2</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 4.3</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.70";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.71";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -4690,6 +4690,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     var c = [0, 1, 2].map(function (j) { return Math.min(255, Math.round((a[j] + (b[j] - a[j]) * t) * w)); });
     return "rgba(" + c.join(",") + ",.97)";
   }
+  window.__bkFx = { photo: photo, fmt: fmt, stop: vStop, draw: function (cv, now, prog, on) { draw(cv, now, false, on, prog, on); } };
   requestAnimationFrame(fxLoop);
   /* кнопка «во весь экран» в шапке книги; звук листания — рядом с «Обложкой» */
   (function () {
@@ -6157,10 +6158,17 @@ window.SG_PRE = {"1pgp4wg":1,"8ia7jn":1,"tuum8z":1,"1m88um1":1,"3d7e4r":1,"1essa
   function libGet() { try { return JSON.parse(localStorage.getItem("azb.sg.lib") || "[]"); } catch (e) { return []; } }
   function libAdd(q, a) { var L2 = libGet(); if (!L2.some(function (x) { return x.a === a; })) { L2.push({ q: q, a: a, t: new Date().toISOString() }); localStorage.setItem("azb.sg.lib", JSON.stringify(L2)); } libCount(); }
   function libCount() { var b = EL && EL.querySelector("[data-lib]"); if (b) b.querySelector("i").textContent = libGet().length; }
-  function libExport() { var L2 = libGet(); if (!L2.length) return s("Одобренных ответов пока нет. Нажимайте «👍 в библиотеку» под удачными ответами.");
+  /* выгрузил — библиотека пустеет; выгруженное лежит в архиве на устройстве, его можно вернуть */
+  function libArch(L2) { try { var o = JSON.parse(localStorage.getItem("azb.sg.lib.arch") || "[]"); localStorage.setItem("azb.sg.lib.arch", JSON.stringify(o.concat(L2))); localStorage.setItem("azb.sg.lib", JSON.stringify(libGet().filter(function (x) { return !L2.some(function (y) { return y.a === x.a; }); }))); } catch (e) {} libCount(); }
+  function libBack(L2) { try { localStorage.setItem("azb.sg.lib", JSON.stringify(L2.concat(libGet()))); } catch (e) {} libCount(); }
+  /* 19.12: первые 64 ответа уже выгружены и разобраны — переносим в архив один раз */
+  function libMove() { try { if (localStorage.getItem("azb.sg.lib.m1")) return; var old = libGet().filter(function (x) { return x.t && x.t <= "2026-12-19T17:40:19.163Z"; }); if (old.length) libArch(old); localStorage.setItem("azb.sg.lib.m1", "1"); } catch (e) {} }
+  libMove();
+  function libExport() { var L2 = libGet(); if (!L2.length) return s("Новых ответов в библиотеке нет. Нажимайте «👍 в библиотеку» под удачными ответами.");
     var nm = "biblioteka_odobrennye_" + new Date().toISOString().slice(0, 10) + ".txt", bl = new Blob([JSON.stringify(L2, null, 1)], { type: "text/plain" });
-    var save = function () { var a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); s("Выгрузил одобренные ответы: " + L2.length + ". Файл — в «Загрузках»."); };
-    try { var f = new File([bl], nm, { type: "text/plain" }); if (navigator.canShare && navigator.canShare({ files: [f] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { navigator.share({ files: [f], title: "Одобренные ответы" }).then(function () { s("Готово, ответов в файле: " + L2.length + "."); }, function (e) { if (!e || e.name !== "AbortError") save(); }); return; } } catch (e) {}
+    var ok = function () { libArch(L2); s("Выгрузил, ответов в файле: " + L2.length + ". Библиотека очищена.", function () { chips([["Хорошо", menu, 1], ["Файл не сохранился, вернуть", function () { libBack(L2); s("Вернул ответы в библиотеку.", menu); }]]); }); };
+    var save = function () { var a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); ok(); };
+    try { var f = new File([bl], nm, { type: "text/plain" }); if (navigator.canShare && navigator.canShare({ files: [f] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { navigator.share({ files: [f], title: "Одобренные ответы" }).then(ok, function (e) { if (!e || e.name !== "AbortError") save(); }); return; } } catch (e) {}
     save(); }
   function approve(q, a, d) { if (!TEST || !d) return; var b = document.createElement("button"); b.type = "button"; b.className = "sg-pl sg-ok"; b.textContent = "👍 в библиотеку";
     if (libGet().some(function (x) { return x.a === a; })) { b.textContent = "✓ в библиотеке"; b.disabled = true; }
@@ -6832,7 +6840,25 @@ s(v >= 7 ? LN.n7 : v >= 4 ? LN.n4 : LN.n1, function () { goChips(["ground", "gui
     return e && (e.closest(".bk-page") || e.closest(".sheet") || e.closest("article"));
   }
 
-  /* вступление дослушано — открывается разговор */
+  /* вступление: пока человек его не слушал, страница ждёт сколько угодно. Если слушал хотя бы часть — 3 секунды и разговор.
+     Любое касание отменяет переход; после чата второй раз сам не открывается, пока книгу не закроют */
+  var INT = { t0: 0, done: false, fresh: false, book: false };
+  function introHeard(set) { try { if (set) localStorage.setItem("azb.intro.heard", "1"); return localStorage.getItem("azb.intro.heard") === "1"; } catch (e) { return false; } }
+  function introOn() { var p = page(); return !!p && !!$(".tp", p) && inBook() && !talkOpen() && !$("#xAp"); }
+  function introTxt(n) { $$("#xskip").forEach(function (b) { var t = n ? "Перейдём к разговору через " + n : "Пропустить и поговорить"; if (b.textContent !== t) b.textContent = t; }); }
+  function introGo() { if (!INT.t0 && !INT.done && introOn()) INT.t0 = Date.now(); }
+  function introOff() { INT.t0 = 0; INT.done = true; introTxt(0); }
+  document.addEventListener("pointerdown", function () { if (INT.t0) introOff(); }, true);
+  setInterval(function () {
+    var b = inBook(), on = b && introOn();
+    if (b && !INT.book) { INT.fresh = true; INT.done = false; } INT.book = b;
+    if (INT.fresh && b) { if (on) { INT.fresh = false; if (introHeard()) introGo(); } else if (!talkOpen()) INT.fresh = false; }
+    if (!INT.t0) return;
+    if (!on || (window.__xIntro && !window.__xIntro.paused)) { INT.t0 = 0; introTxt(0); return; }
+    var left = 3 - (Date.now() - INT.t0) / 1000; if (left > 0) return introTxt(Math.ceil(left));
+    introOff(); if (window.SG) { window.SG.open(); var sg = $("#sg"); if (sg && sg.animate) sg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: "ease-out" }); }
+  }, 200);
+
   var play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () {
     var a = this;
@@ -6840,10 +6866,9 @@ s(v >= 7 ? LN.n7 : v >= 4 ? LN.n4 : LN.n1, function () { goChips(["ground", "gui
       window.__xIntro = a;
       if (!a._x) {
         a._x = 1;
-        a.addEventListener("ended", function () {
-          if (!/\/intro_v\d+\.mp3/.test(a.src || "")) return;
-          setTimeout(function () { if (inBook() && !talkOpen() && window.SG) window.SG.open(); }, 700);
-        });
+        /* начал слушать — запоминаем; остановил или дослушал — через 3 секунды разговор */
+        a.addEventListener("timeupdate", function () { if (a.currentTime >= 3) introHeard(true); });
+        ["pause", "ended"].forEach(function (ev) { a.addEventListener(ev, function () { if (introHeard()) { INT.done = false; introGo(); } }); });
       }
     }
     return play.apply(a, arguments);
@@ -7133,8 +7158,8 @@ s(v >= 7 ? LN.n7 : v >= 4 ? LN.n4 : LN.n1, function () { goChips(["ground", "gui
   /* фаза: [название, секунды, ритм [вдох, пауза, выдох, пауза] | null, картинка, подсказка, действие] */
   function P(n, d, r, v, t, a) { return { n: n, d: d, r: r, v: v, t: t, a: a }; }
   var LIST = [
-    { id: "buteyko", ic: "👃", title: "Заложен нос: метод Бутейко", sub: "тихое дыхание и замер паузы", min: [10, 5], build: function (z, ex) { var cp = function (i) { return P("Контрольная пауза " + i, ex ? 60 : 90, null, "cp", "Сделайте обычный вдох и обычный выдох. Зажмите нос и коснитесь круга. Захотелось вдохнуть — коснитесь ещё раз. Терпеть не нужно.", "cp" + i); };
-        var q = function (n) { return P("Тихое дыхание, раунд " + n, 180, null, "quiet", "Расслабьте плечи, грудь и живот. Вдыхайте чуть меньше обычного, носом. Лёгкий «воздушный голод» на 2–3 из 10, без напряжения. Если хочется вдохнуть глубоко, отпустите контроль на пару циклов."); };
+    { id: "buteyko", ic: "👃", title: "Заложен нос: метод Бутейко", sub: "тихое дыхание и замер паузы", min: [10, 5], build: function (z, ex) { var cp = function (i) { return P("Контрольная пауза " + i, ex ? 60 : 90, null, "cp", (i === 1 ? "Начнём с замера: он покажет вашу точку отсчёта. " : "Теперь повторим замер и сравним с началом. ") + "Сделайте обычный вдох и обычный выдох. Зажмите нос и коснитесь круга. Захотелось вдохнуть — коснитесь ещё раз. Терпеть не нужно.", "cp" + i); };
+        var q = function (n) { return P("Тихое дыхание, раунд " + n, 180, null, "quiet", "Переходим к тихому дыханию. Расслабьте плечи, грудь и живот. Вдыхайте чуть меньше обычного, носом. Лёгкий «воздушный голод» на 2–3 из 10, без напряжения. Если хочется вдохнуть глубоко, отпустите контроль на пару циклов."); };
         return ex ? [cp(1), q(1), cp(2)] : [cp(1), q(1), P("Свободный отдых", 60, null, "quiet", "Дышите свободно. Если нос заложен, сделайте две мягкие паузы по 4 секунды после выдоха."), q(2), cp(2)]; } },
     { id: "resist", ic: "🎈", title: "Простуда: выдох с сопротивлением", sub: "как надуваем шарик или задуваем свечу", min: [8.5, 4.5], pick: true, build: function (z, ex, v) { var b = z === "B";
         var how = v === "candle" ? "Выдыхайте ровно, как будто наклоняете пламя свечи, не задувая его." : v === "straw" ? "Выдыхайте через трубочку в стакан с водой (2–3 см)." : "Губы трубочкой, выдох медленный, как будто надуваете шарик.";
@@ -7149,31 +7174,31 @@ s(v >= 7 ? LN.n7 : v >= 4 ? LN.n4 : LN.n1, function () { goChips(["ground", "gui
         if (z === "A") { a.push(st(14, ex ? 90 : 240, "Ступень 2: 16 секунд")); if (!ex) a.push(st(18, 120, "Ступень 3: 20 секунд, только если легко")); }
         a.push(P("Выход", ex ? 60 : 90, [4, 0, 6, 0], "circle", "Без сопротивления, носом. Заметьте тёплые ладони и стопы.")); return a; } },
     { id: "panic", ic: "🛟", title: "Паническая атака: 4–8", sub: "глаза открыты, стопы на полу", min: [4], soft: true, build: function (z, ex, v, o) { var e = o && o.easy ? 6 : 8;
-        return [P("Заземление", 30, null, "quiet", "Вы здесь. Стопы на полу, спина на опоре. Глаза открыты. Найдите взглядом три предмета."),
-          P("Выдох длиннее вдоха", 180, [4, 0, e, 0], "circle", "Мягкий вдох носом, долгий выдох через губы, как в соломинку. Это пройдёт."),
-          P("Возвращение", 30, null, "quiet", "Дышите как дышится. Почувствуйте опору. Вы справились.")]; } },
+        return [P("Заземление", 30, null, "quiet", "Я рядом. Сначала вернём опору. Поставьте стопы на пол, прислонитесь спиной. Глаза открыты. Найдите взглядом три предмета."),
+          P("Выдох длиннее вдоха", 180, [4, 0, e, 0], "circle", "Теперь удлиним выдох. Мягкий вдох носом, затем долгий выдох через губы, как в соломинку. Это пройдёт."),
+          P("Возвращение", 30, null, "quiet", "Теперь дышите как дышится. Почувствуйте опору под собой. Вы справились.")]; } },
     { id: "stress", ic: "🌬", title: "Острый стресс: сброс", sub: "двойной вдох и длинный выдох", min: [3], soft: true, build: function () {
-        return [P("Расслабляем плечи", 45, null, "quiet", "Три обычных цикла. Опустите плечи, разожмите челюсть."),
-          P("Двойной вдох — длинный выдох", 90, [3, 1, 6, 1], "sigh", "Вдох носом, затем короткий добор. Долгий выдох ртом: «ха-а-а»."),
-          P("Возвращение", 45, null, "quiet", "Дышите свободно. Заметьте, что изменилось в теле.")]; } },
+        return [P("Расслабляем плечи", 45, null, "quiet", "Начнём с тела. Сделайте три обычных вдоха и выдоха, опустите плечи и разожмите челюсть."),
+          P("Двойной вдох — длинный выдох", 90, [3, 1, 6, 1], "sigh", "Теперь сбросим напряжение. Вдохните носом и сразу добавьте ещё один короткий вдох. Затем долгий выдох ртом: «ха-а-а»."),
+          P("Возвращение", 45, null, "quiet", "Практика подходит к концу. Дышите свободно и заметьте, что изменилось в теле.")]; } },
     { id: "head", ic: "🧠", title: "Головная боль напряжения", sub: "шея, челюсть, долгий выдох", min: [7], build: function () {
-        return [P("Тепло и массаж", 60, null, "quiet", "Мягко помассируйте круговыми движениями основание черепа. Четыре спокойных вдоха."),
-          P("Долгий выдох", 180, [4, 0, 8, 0], "circle", "На выдохе отпускайте шею, затылок, виски и челюсть."),
-          P("Тихое дыхание", 120, null, "quiet", "Едва заметное дыхание носом, без усилия."),
-          P("Возвращение", 60, null, "circle", "Ровное дыхание. Заметьте, стало ли легче.")]; } },
+        return [P("Тепло и массаж", 60, null, "quiet", "Начнём с шеи и затылка: там часто собирается напряжение. Мягко помассируйте круговыми движениями место, где шея переходит в затылок. Затем сделайте четыре спокойных вдоха."),
+          P("Долгий выдох", 180, [4, 0, 8, 0], "circle", "Теперь подключим дыхание. Вдох спокойный, выдох вдвое длиннее. С каждым выдохом отпускайте шею, затылок, виски и челюсть."),
+          P("Тихое дыхание", 120, null, "quiet", "Теперь отпустите счёт. Дышите носом едва заметно, без усилия."),
+          P("Возвращение", 60, null, "circle", "Завершаем. Вернитесь к ровному дыханию и заметьте, стало ли легче.")]; } },
     { id: "cough", ic: "🤧", title: "Кашель: сухой или влажный", sub: "выберите свой", min: [6, 8], pick2: true, build: function (z, ex, v) {
-        if (v === "wet") return [P("Подготовка", 90, [4, 0, 6, 0], "circle", "Несколько глотков тёплой воды. Сядьте, чуть наклонившись, предплечья на бёдрах."),
-          P("Выдох с сопротивлением", 150, [4, 0, z === "B" ? 6 : 8, 0], "balloon", "Выдох через губы трубочкой, ровный, без напряжения."),
-          P("Мягкий «хаф-хаф»", 150, [3, 0, 2, 3], "huff", "Два коротких мягких выдоха открытым ртом, как будто запотевает стекло. Без надрыва. Между сериями тихое дыхание."),
-          P("Отдых", 90, [4, 0, 6, 0], "circle", "Тихое носовое дыхание.")];
-        return [P("Увлажнение", 60, null, "quiet", "Два-три маленьких глотка тёплой воды. Губы сомкнуты, кончик языка на нёбе."),
-          P("Тихое торможение кашля", 180, [3, 0, 6, 2], "circle", "Вдох почти неслышный, только носом. Долгий тихий выдох и маленькая пауза."),
-          P("Покой", 120, null, "quiet", "Свободное редкое дыхание носом. Ощущение тепла в горле.")]; } },
+        if (v === "wet") return [P("Подготовка", 90, [4, 0, 6, 0], "circle", "Сейчас мягко поможем мокроте отойти, без надрывного кашля. Перед началом рекомендую сделать несколько глотков тёплой воды. Затем сядьте, чуть наклонитесь вперёд и положите предплечья на бёдра."),
+          P("Выдох с сопротивлением", 150, [4, 0, z === "B" ? 6 : 8, 0], "balloon", "Начнём с выдоха с лёгким сопротивлением. Вдохните носом, затем выдыхайте через губы, сложенные трубочкой, ровно и без напряжения."),
+          P("Мягкий «хаф-хаф»", 150, [3, 0, 2, 3], "huff", "Теперь мягкое откашливание. Сделайте два коротких выдоха открытым ртом, как будто хотите, чтобы запотело стекло. Без надрыва. Между сериями дышите тихо."),
+          P("Отдых", 90, [4, 0, 6, 0], "circle", "Завершаем. Дышите тихо носом и дайте телу отдохнуть.")];
+        return [P("Увлажнение", 60, null, "quiet", "Сейчас мягко успокоим сухой кашель. Перед началом рекомендую сделать два-три маленьких глотка тёплой воды, чтобы смягчить горло. Затем сомкните губы и положите кончик языка на нёбо."),
+          P("Тихое торможение кашля", 180, [3, 0, 6, 2], "circle", "Теперь будем дышать тише. Вдох почти неслышный, только носом. Затем долгий тихий выдох и маленькая пауза. Если нужно откашляться, откашляйтесь и вернитесь к тихому дыханию."),
+          P("Покой", 120, null, "quiet", "Основная часть позади. Теперь отдохните: дышите носом свободно, как хочется. Заметьте, появилось ли тепло в горле.")]; } },
     { id: "rehab", ic: "🎵", title: "После вируса: дыхание с гудением", sub: "«м-м-м» на выдохе", min: [11, 5.5], build: function (z, ex) { var b = z === "B", e = b ? 6 : 8;
-        var a = [P("Калибровка", 60, [3, 0, 5, 0], "circle", "Сидя с опорой спины. Челюсть расслаблена.")];
-        a.push(P("Выдох с сопротивлением", ex ? 90 : 180, [4, 0, e, 0], "balloon", "Губы трубочкой, мягко. " + (b ? "Сопротивление совсем лёгкое." : "")));
-        a.push(P("Гудение «м-м-м»", ex ? 120 : 240, [3, 0, b ? 5 : 8, 1], "hum", "Выдыхайте, тихо гудя «м-м-м», без напряжения горла. Если горло болит или охрипли, дышите без звука."));
-        a.push(P("Отдых", ex ? 60 : 180, null, "quiet", "Тихое дыхание носом. Если нужно, мягко откашляйтесь.")); return a; } }
+        var a = [P("Калибровка", 60, [3, 0, 5, 0], "circle", "Сейчас мягко потренируем дыхание после болезни. Сядьте, прислонитесь спиной к опоре и расслабьте челюсть. Сделайте несколько спокойных вдохов и выдохов.")];
+        a.push(P("Выдох с сопротивлением", ex ? 90 : 180, [4, 0, e, 0], "balloon", "Начнём с лёгкого сопротивления. Вдохните носом, затем медленно выдыхайте через губы, сложенные трубочкой." + (b ? " Совсем мягко, вполсилы." : "")));
+        a.push(P("Гудение «м-м-м»", ex ? 120 : 240, [3, 0, b ? 5 : 8, 1], "hum", "Теперь добавим звук. На выдохе тихо гудите «м-м-м», не напрягая горло. Если горло болит или вы охрипли, дышите без звука."));
+        a.push(P("Отдых", ex ? 60 : 180, null, "quiet", "Завершаем. Дышите тихо носом. Если нужно, мягко откашляйтесь.")); return a; } }
   ];
 
   var QT = "Дышите тихо носом.";
@@ -7207,7 +7232,7 @@ s(v >= 7 ? LN.n7 : v >= 4 ? LN.n4 : LN.n1, function () { goChips(["ground", "gui
     "#xAp .ck{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:14px;background:#fffefa;border:1px solid #cdbf8e;margin-bottom:7px;font-size:14.5px}#xAp .ck input{width:20px;height:20px;accent-color:#56704a;flex:none}" +
     "#xAp .go{display:block;width:100%;border:0;border-radius:20px;padding:15px;margin-top:10px;font-weight:700;font-size:16.5px;color:#fff;background:linear-gradient(180deg,#6f9160,#4d6a42);box-shadow:0 8px 18px rgba(60,90,50,.4)}#xAp .go.gh{background:linear-gradient(180deg,#fffefa,#faf6ea);color:#34492b;border:1px solid #cdbf8e;box-shadow:0 6px 16px rgba(60,80,40,.2),inset 0 1px 0 #fff}#xAp .spd{display:flex;justify-content:center;gap:8px;margin:2px 0 6px}#xAp .spd button{border:1px solid #cdbf8e;background:#fffdf7;color:#4c6140;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}#aptor{width:290px;height:290px;display:block}#xAp #apm{transition:transform .1s linear}" +
     "#xAp .stage{display:flex;justify-content:center;margin:6px 0}#xAp .stage svg{width:250px;height:250px}#xAp .ph{text-align:center;font:700 17px Georgia,serif;margin:4px 0}#xAp .cue{text-align:center;font:700 26px Georgia,serif;color:#3f5636;min-height:34px}#xAp .txt{text-align:center;font-size:14.5px;line-height:1.5;color:#44543a;background:#fffdf6;border-radius:16px;padding:12px;margin:8px 0;min-height:66px}#xAp .bar{height:7px;border-radius:9px;background:#e3dcc0;overflow:hidden}#xAp .bar i{display:block;height:100%;width:0;background:#6f9160}" +
-    "#apdn{position:fixed;right:14px;bottom:18px;width:52px;height:52px;border:0;border-radius:50%;background:#56704a;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.3);z-index:5;animation:apb 1.6s ease-in-out infinite}@keyframes apb{50%{transform:translateY(6px)}}#xAp .how{margin-top:8px;border-radius:16px;background:#fff6d8;border:1px solid #e2cd8a;padding:8px;text-align:center;font-size:14px}#xAp .how button{border:0;border-radius:999px;padding:7px 14px;margin:6px 4px 0;border:1px solid #cdbf8e;background:#fffefa;color:#3f5636;font-weight:600}#xAp .vc{display:flex;gap:11px;align-items:flex-start;background:linear-gradient(180deg,#fffefa,#faf6ea);border:1px solid #cdbf8e;border-radius:20px;padding:10px 12px;margin:8px 0;box-shadow:0 6px 16px rgba(60,80,40,.16)}#xAp .vb{position:relative;flex:none;width:60px;height:60px;border:0;background:none;padding:0}#xAp .vtor{position:absolute;inset:0;animation:vr 26s linear infinite}#xAp .vb>i{position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:linear-gradient(180deg,#6f9160,#4d6a42);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(40,60,30,.4)}#xAp .vc[data-k=on] .vb{animation:vbr 5s ease-in-out infinite}@keyframes vr{to{transform:rotate(360deg)}}@keyframes vbr{50%{transform:scale(1.13)}}#xAp .vx{flex:1;min-width:0}#xAp .vn{display:flex;align-items:center;gap:8px;font-size:13px;color:#4c6140}#xAp .eq{display:flex;gap:2.5px;align-items:center;height:16px;flex:1}#xAp .eq i{width:3px;height:4px;border-radius:2px;background:#b8933f}#xAp .vc[data-k=on] .eq i{animation:eq .9s ease-in-out infinite alternate}#xAp .eq i:nth-child(2n){animation-delay:-.35s!important}#xAp .eq i:nth-child(3n){animation-delay:-.6s!important}@keyframes eq{to{height:15px}}#xAp .vm{border:1px solid #d8cca0;background:#fffefa;border-radius:999px;padding:4px 9px;font-size:12px;color:#4c6140;white-space:nowrap}#xAp .vt{font-size:15px;line-height:1.45;color:#34452c;margin-top:5px;min-height:43px}#xAp .vc[data-k=off] .vtor,#xAp .vc[data-k=off] .eq{opacity:.35}#xAp .cpb{position:relative;display:block;width:290px;height:290px;padding:0;border:0;background:none;border-radius:50%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}#xAp .cpb:active{transform:scale(.98)}#xAp .cpb svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}#xAp .cpd{position:absolute;left:50%;top:50%;width:158px;height:158px;margin:-79px 0 0 -79px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fffefa,#f6efd9);box-shadow:0 6px 20px rgba(60,80,40,.3),inset 0 0 0 2px #cdbf8e;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#34492b;padding:12px}#xAp .cpd b{font:700 19px/1.2 Georgia,serif}#xAp .cpd b.n{font-size:58px;line-height:1}#xAp .cpd small{font-size:12.5px;line-height:1.25;color:#62714f;margin-top:4px}#xAp .cpb[data-s='0'] .cpd{animation:cpp 2.2s ease-in-out infinite}@keyframes cpp{50%{box-shadow:0 6px 20px rgba(60,80,40,.3),inset 0 0 0 2px #cdbf8e,0 0 0 12px rgba(196,154,62,.2)}}#xAp .cps{display:flex;justify-content:center;gap:6px;margin:2px 0 4px}#xAp .cps span{font-size:12.5px;padding:6px 10px;border-radius:999px;background:rgba(255,254,250,.6);color:#7a8268}#xAp .cps .on{background:#56704a;color:#fff;font-weight:700}#xAp .cmp{margin:10px 0}#xAp .cmp div{display:flex;align-items:center;gap:8px;font-size:14px;margin:5px 0}#xAp .cmp i{height:14px;border-radius:7px;background:#6f9160}#xAp .ctl{display:flex;justify-content:center;gap:18px;margin-top:14px}#xAp .ctl button{width:56px;height:56px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}#xAp .note{font-size:13px;color:#7d7a58;text-align:center;line-height:1.45;margin-top:12px}";
+    "#apdn{position:fixed;right:14px;bottom:18px;width:52px;height:52px;border:0;border-radius:50%;background:#56704a;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.3);z-index:5;animation:apb 1.6s ease-in-out infinite}@keyframes apb{50%{transform:translateY(6px)}}#xAp .how{margin-top:8px;border-radius:16px;background:#fff6d8;border:1px solid #e2cd8a;padding:8px;text-align:center;font-size:14px}#xAp .how button{border:0;border-radius:999px;padding:7px 14px;margin:6px 4px 0;border:1px solid #cdbf8e;background:#fffefa;color:#3f5636;font-weight:600}#xAp .vc{margin:8px 0}#xAp .vr{display:flex;align-items:center;gap:8px}#xAp .vs{position:relative;flex:none;width:104px;height:104px}#xAp .vfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#xAp .vf{position:absolute;inset:22%;border-radius:50%;padding:0;border:3px solid #fffdf6;overflow:hidden;background:#dfe8d6;box-shadow:0 0 0 2px #6f9a5c,0 6px 14px rgba(47,61,44,.3)}#xAp .vf img{width:100%;height:100%;object-fit:cover;display:block}#xAp .vmi{position:absolute;left:50%;bottom:14%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:linear-gradient(180deg,#8cab76,#4f6c3d);display:flex;align-items:center;justify-content:center;pointer-events:none}#xAp .vmi svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#xAp .va{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:7px 12px 7px 7px;border-radius:18px;background:linear-gradient(180deg,#fdfbf4 0%,#f3eedf 50%,#e6dec8 100%);border:1px solid #cdc4a9;box-shadow:inset 0 1.5px 0 #fff,0 4px 0 #c3b99c,0 11px 18px rgba(70,72,40,.2)}#xAp .vb{--p:1;position:relative;flex:none;width:62px;height:62px;border-radius:50%;border:0;padding:0;background:linear-gradient(160deg,#fdfbf6,#ece6d8);box-shadow:inset 0 2px 1px #fff,0 3px 0 rgba(185,172,145,.9),0 8px 14px -4px rgba(95,80,55,.5)}#xAp .vb::before{content:'';position:absolute;inset:6px;border-radius:50%;background:conic-gradient(from 0deg,#34492b 0deg,#76961f calc(var(--p)*300deg),#a9c65a calc(var(--p)*360deg),#cfc9bb calc(var(--p)*360deg),#bdb6a6 360deg);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%)}#xAp .vb::after{content:'';position:absolute;inset:13px;border-radius:50%;background:radial-gradient(circle at 45% 30%,#fff,#f6f2e9 45%,#e4ddcd);box-shadow:0 3px 5px rgba(95,80,55,.35)}#xAp .vb i{position:relative;z-index:2;font-style:normal;font-size:15px;color:#5d7455}#xAp .vl{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}#xAp .vl b{font-size:14px;color:#2f3d2c;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}#xAp .vl em{font-style:normal;font-size:12px;color:#7d7a58;margin-top:2px}#xAp .vtm{font:700 13px ui-monospace,Menlo,monospace;color:#4f7040}#xAp .vx{margin-top:8px;text-align:left}#xAp .vt{font-size:16px;line-height:1.5;color:#2f4128;padding:0 4px}#xAp .vm{display:block;margin:7px auto 0;border:1px solid #cdbf8e;background:#fffdf7;color:#4c6140;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600}#xAp .pr .vs{width:76px;height:76px}#xAp .pr .vmi{width:20px;height:20px;margin-left:-10px;bottom:8%}#xAp .pr .vmi svg{width:12px;height:12px}#xAp .pr .vt{min-height:48px}#xAp .cpb{position:relative;display:block;width:290px;height:290px;padding:0;border:0;background:none;border-radius:50%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}#xAp .cpb:active{transform:scale(.98)}#xAp .cpb svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}#xAp .cpd{position:absolute;left:50%;top:50%;width:158px;height:158px;margin:-79px 0 0 -79px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fffefa,#f6efd9);box-shadow:0 6px 20px rgba(60,80,40,.3),inset 0 0 0 2px #cdbf8e;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#34492b;padding:12px}#xAp .cpd b{font:700 19px/1.2 Georgia,serif}#xAp .cpd b.n{font-size:58px;line-height:1}#xAp .cpd small{font-size:12.5px;line-height:1.25;color:#62714f;margin-top:4px}#xAp .cpb[data-s='0'] .cpd{animation:cpp 2.2s ease-in-out infinite}@keyframes cpp{50%{box-shadow:0 6px 20px rgba(60,80,40,.3),inset 0 0 0 2px #cdbf8e,0 0 0 12px rgba(196,154,62,.2)}}#xAp .cps{display:flex;justify-content:center;gap:6px;margin:2px 0 4px}#xAp .cps span{font-size:12.5px;padding:6px 10px;border-radius:999px;background:rgba(255,254,250,.6);color:#7a8268}#xAp .cps .on{background:#56704a;color:#fff;font-weight:700}#xAp .cmp{margin:10px 0}#xAp .cmp div{display:flex;align-items:center;gap:8px;font-size:14px;margin:5px 0}#xAp .cmp i{height:14px;border-radius:7px;background:#6f9160}#xAp .ctl{display:flex;justify-content:center;gap:18px;margin-top:14px}#xAp .ctl button{width:56px;height:56px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}#xAp .note{font-size:13px;color:#7d7a58;text-align:center;line-height:1.45;margin-top:12px}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   var O = null, TM = null, AC = null, VA = null, BACK_HOOK = null;
@@ -7218,25 +7243,35 @@ s(v >= 7 ? LN.n7 : v >= 4 ? LN.n4 : LN.n1, function () { goChips(["ground", "gui
   function spk(t, then) { LASTS = t; if (OFF) { hush(); return; } if (!VA) VA = new Audio(); var k = ++TK, end = function () { if (k !== TK) return; VB = false; if (then) then(); }; VB = true; VA.onended = end; VA.onerror = end; VA.src = "v/" + vid(t) + ".mp3"; var r = VA.play(); if (r) r.catch(function () { if (k === TK && VA.paused && !PAU) VB = false; }); }
   function hush() { TK++; VB = false; PAU = false; clearTimeout(RT); if (VA) try { VA.pause(); } catch (e) {} }
   /* дорожка: дышащий тор с кнопкой, имя, эквалайзер и «без голоса»; текст всегда можно прочитать */
-  var MINI = (function () { var h = ""; for (var n = 0; n < 14; n++) h += '<ellipse cx="62" cy="50" rx="25" ry="25" fill="none" stroke="' + (n % 2 ? "#6f9160" : "#b8933f") + '" stroke-width="1.6" transform="rotate(' + (n * 360 / 14).toFixed(1) + ' 50 50)"/>'; return '<svg class="vtor" viewBox="0 0 100 100">' + h + "</svg>"; })();
-  var VI = { p: '<svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/></svg>', y: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.2v13.6L19 12z" fill="#fff"/></svg>' };
-  function vcard(t, id) { return '<div class="vc"><button type="button" class="vb" aria-label="Голос: пауза или слушать">' + MINI + '<i></i></button><div class="vx"><div class="vn"><b>Сергий Логос</b><span class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="vm"></button></div><div class="vt"' + (id ? ' id="' + id + '"' : "") + ">" + t + "</div></div></div>"; }
+  /* плеер как во всех разделах книги: фото в торе, кнопка со шкалой, название, обратный счёт; ниже текст */
+  var SPI = '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
+  function vcard(t, id) { var F = window.__bkFx; return '<div class="vc' + (id ? " pr" : "") + '"><div class="vr"><div class="vs"><canvas class="vfx"></canvas><button type="button" class="vf" data-vb aria-label="Голос: пауза или слушать"><img src="' + (F ? F.photo() : "") + '" alt="Сергий Логос"></button><span class="vmi">' + SPI + '</span></div><div class="va"><button type="button" class="vb" data-vb aria-label="Голос: пауза или слушать"><i></i></button><span class="vl"><b></b><em>голос Сергия</em></span><span class="vtm">0:00</span></div></div><div class="vx"><div class="vt"' + (id ? ' id="' + id + '"' : "") + ">" + t + '</div><button type="button" class="vm"></button></div></div>'; }
+  /* шкала, счёт и тор вокруг фото: кадр за кадром, пока раздел открыт */
+  var FN = 0;
+  (function vloop(now) {
+    if (!window.requestAnimationFrame) return; requestAnimationFrame(vloop); var c = O && O.querySelector(".vc"), F = window.__bkFx; if (!c || !F) return;
+    var on = VB && VA && !VA.paused && !OFF, mid = !OFF && VA && VA.duration && VA.currentTime > 0 && !VA.ended && VA.src.indexOf(vid(LASTS)) > 0, pr = mid ? VA.currentTime / VA.duration : 0;
+    c.querySelector(".vb").style.setProperty("--p", mid ? Math.max(.004, pr).toFixed(3) : 1);
+    var tm = mid ? "−" + F.fmt(VA.duration - VA.currentTime) : "0:00", e = c.querySelector(".vtm"); if (e.textContent !== tm) e.textContent = tm;
+    if (++FN % (on ? 2 : 4)) return; F.draw(c.querySelector(".vfx"), now || 0, pr, !!on);
+  })(0);
   function vplay() { if (VA && VA.src && VA.paused && !VA.ended && VA.currentTime > 0 && VA.src.indexOf(vid(LASTS)) > 0) { VB = true; PAU = false; VA.play().catch(function () { VB = false; }); } else if (LASTS) spk(LASTS); }
   function vstate() {
     var c = O && O.querySelector(".vc"); if (!c) return; var on = VB && VA && !VA.paused, k = OFF ? "off" : on ? "on" : "idle"; if (c.dataset.k === k) return; c.dataset.k = k;
-    c.querySelector(".vb > i").innerHTML = on ? VI.p : VI.y; c.querySelector(".vm").textContent = OFF ? "🔇 без голоса" : "🔊 голос";
+    c.querySelector(".vb > i").textContent = on ? "❚❚" : "▶"; c.querySelector(".vm").textContent = OFF ? "🔇 Голос выключен. Включить" : "🔊 Выключить голос";
   }
   setInterval(vstate, 150);
   function vbind() {
     var c = O.querySelector(".vc"); if (!c) return;
-    c.querySelector(".vb").onclick = function () { if (OFF) { OFF = false; try { localStorage.removeItem("azb.ap.mute"); } catch (e) {} vplay(); } else if (VB && VA && !VA.paused) { VB = false; VA.pause(); } else vplay(); vstate(); };
+    var h = O.querySelector(".ph") || O.querySelector("h1"); c.querySelector(".vl b").textContent = h ? h.textContent : "Аптека дыхания";
+    c.querySelectorAll("[data-vb]")[0].onclick = c.querySelectorAll("[data-vb]")[1].onclick = function () { if (OFF) { OFF = false; try { localStorage.removeItem("azb.ap.mute"); } catch (e) {} vplay(); } else if (VB && VA && !VA.paused) { VB = false; VA.pause(); } else vplay(); vstate(); };
     c.querySelector(".vm").onclick = function () { OFF = !OFF; try { OFF ? localStorage.setItem("azb.ap.mute", "1") : localStorage.removeItem("azb.ap.mute"); } catch (e) {} if (OFF) hush(); else vplay(); vstate(); };
     vstate();
   }
   /* реплики экранов */
   var SAY = {
     home: "Выберите, что сейчас беспокоит.",
-    setup: "Есть ли сейчас что-то из этого? Если есть — отметьте. Если нет — переходите дальше.",
+    setup: "Есть ли сейчас что-то из этого списка? Если есть — отметьте. Если нет — переходите дальше.",
     yellow: "Делаем мягче: без долгих выдохов и без усилия. Если станет хуже — остановитесь.",
     stop: "Вы прервали практику. Ничего страшного: остановиться — тоже забота о себе. Как вы сейчас? Ответ поможет собрать вашу статистику в «Моём дневнике». Он хранится только на вашем устройстве.",
     how: "Как вы сейчас?",
@@ -7266,7 +7301,7 @@ s(v >= 7 ? LN.n7 : v >= 4 ? LN.n4 : LN.n1, function () { goChips(["ground", "gui
   var GR = [["nose", "Простуда и заложенный нос", "как дышать при заложенном носе, гимнастика при простуде", ["buteyko", "resist"]], ["cough", "Кашель и мокрота", "гимнастика от кашля, отхождение мокроты", ["cough", "resist"]], ["rehab", "Восстановление после болезни", "восстановление дыхания после вируса", ["rehab", "frolov"]], ["sos", "Стресс, паника, головная боль", "как успокоить дыхание, головная боль напряжения", ["panic", "stress", "head"]]];
   var CUR = "";
   function home(gid) {
-    CUR = typeof gid === "string" ? gid : CUR; hush();
+    CUR = typeof gid === "string" ? gid : CUR; hush(); LASTS = SAY.home;
     var list = GR.filter(function (g) { return !CUR || g[0] === CUR; });
     var S = ld(), last = S.log[S.log.length - 1];
     frame('<h1>' + (CUR ? list[0][1] : "Аптека дыхания") + '</h1><p class="sub">' + (CUR ? list[0][2] : "поддержка дыханием") + "</p>" + vcard(SAY.home) +
@@ -7486,7 +7521,7 @@ if (!VB && !cpOn && ptr < ev.length && ev[ptr][0] <= done + t) speak();
   }
   /* список всех реплик для озвучки */
   window.__apLines = function () { var o = {}; LIST.forEach(function (p) { ["A", "B"].forEach(function (z) { [false, true].forEach(function (ex) { if (ex && (!p.min[1] || p.pick2)) return; (p.pick ? ["balloon", "candle", "straw"] : p.pick2 ? ["dry", "wet"] : p.pick3 ? ["lips", "tdi"] : [""]).forEach(function (v) { var ph = phases(p, z, ex, v, {}), sc = script(p.id, z, ex, v), tot = ph.reduce(function (a, x) { return a + x.d; }, 0); events(ph, sc).forEach(function (e, n, A) { o[vid(e[1])] = o[vid(e[1])] || { t: e[1], gap: 999, w: p.id + z + ex + v }; var g = (A[n + 1] ? A[n + 1][0] : tot) - e[0]; if (g < o[vid(e[1])].gap) { o[vid(e[1])].gap = g; } }); }); }); }); }); (window.__apRed || []).forEach(function (t) { o[vid(t)] = { t: t, gap: 999, w: "red" }; }); Object.keys(SAY).forEach(function (k) { o[vid(SAY[k])] = { t: SAY[k], gap: 999, w: "ui" + k }; }); return o; };
-  window.__xOpenAp = function (id) { close(); O = document.createElement("div"); O.id = "xAp"; document.body.appendChild(O); var p = LIST.filter(function (x) { return x.id === id; })[0]; if (p) { CUR = ""; return setup(p); } CUR = GR.some(function (g) { return g[0] === id; }) ? id : ""; home(); spk(SAY.home); };
+  window.__xOpenAp = function (id) { close(); try { if (window.__bkFx) window.__bkFx.stop(); if (window.__sgStop) window.__sgStop(); } catch (e) {} O = document.createElement("div"); O.id = "xAp"; document.body.appendChild(O); var p = LIST.filter(function (x) { return x.id === id; })[0]; if (p) { CUR = ""; return setup(p); } CUR = GR.some(function (g) { return g[0] === id; }) ? id : ""; home(); spk(SAY.home); };
 
   /* отдельный блок «Аптека дыхания» в Содержании: между Мастерской и Библиотекой */
   setInterval(function () {
