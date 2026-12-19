@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 3.9</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 4.0</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.67";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.68";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6093,9 +6093,10 @@ window.SG_DIARY = (function () {
   function libAdd(q, a) { var L2 = libGet(); if (!L2.some(function (x) { return x.a === a; })) { L2.push({ q: q, a: a, t: new Date().toISOString() }); localStorage.setItem("azb.sg.lib", JSON.stringify(L2)); } libCount(); }
   function libCount() { var b = EL && EL.querySelector("[data-lib]"); if (b) b.querySelector("i").textContent = libGet().length; }
   function libExport() { var L2 = libGet(); if (!L2.length) return s("Одобренных ответов пока нет. Нажимайте «👍 в библиотеку» под удачными ответами.");
-    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(L2, null, 1)], { type: "application/json" }));
-    a.download = "biblioteka_odobrennye_" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove();
-    s("Выгрузил одобренные ответы: " + L2.length + ". Файл — в «Загрузках»."); }
+    var nm = "biblioteka_odobrennye_" + new Date().toISOString().slice(0, 10) + ".txt", bl = new Blob([JSON.stringify(L2, null, 1)], { type: "text/plain" });
+    var save = function () { var a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); s("Выгрузил одобренные ответы: " + L2.length + ". Файл — в «Загрузках»."); };
+    try { var f = new File([bl], nm, { type: "text/plain" }); if (navigator.canShare && navigator.canShare({ files: [f] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { navigator.share({ files: [f], title: "Одобренные ответы" }).then(function () { s("Готово, ответов в файле: " + L2.length + "."); }, function (e) { if (!e || e.name !== "AbortError") save(); }); return; } } catch (e) {}
+    save(); }
   function approve(q, a, d) { if (!TEST || !d) return; var b = document.createElement("button"); b.type = "button"; b.className = "sg-pl sg-ok"; b.textContent = "👍 в библиотеку";
     if (libGet().some(function (x) { return x.a === a; })) { b.textContent = "✓ в библиотеке"; b.disabled = true; }
     b.onclick = function () { libAdd(q, a); b.textContent = "✓ в библиотеке"; b.disabled = true; if (speakable() && !d.classList.contains("talk")) speak(a, d); }; d.appendChild(b); }
@@ -6438,11 +6439,15 @@ window.SG_DIARY = (function () {
       if (PM_CX !== cx) return; var src = cx.createBufferSource(), g = cx.createGain(); src.buffer = buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(cx.destination);
       src.start(); g.gain.linearRampToValueAtTime(vol, cx.currentTime + 3); PM_MU = src; PM_G = g; }).catch(function () {}); } catch (e) {} }
   function pmrControls(a, stopIt) {
-    var w = document.createElement("div"); w.id = "pmrCtl"; w.style.cssText = "position:absolute;right:12px;top:84px;z-index:60;display:flex;flex-direction:column;gap:10px";
-    var IC = { p: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/></svg>', y: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.2v13.6L19 12z" fill="#fff"/></svg>', s: '<svg viewBox="0 0 24 24" width="24" height="24"><rect x="5" y="5" width="14" height="14" rx="2.4" fill="#fff"/></svg>' };
-    function b(ic, bg, fn) { var x = document.createElement("button"); x.type = "button"; x.innerHTML = IC[ic]; x.style.cssText = "width:46px;height:46px;padding:0;border:0;border-radius:50%;background:" + bg + ";display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.28);opacity:.94"; x.onclick = fn; w.appendChild(x); return x; }
-    PM_PB = b("p", "#5f7d52", function () { if (a.paused) { a.play(); if (PM_CX) PM_CX.resume(); PM_PB.innerHTML = IC.p; } else { a.pause(); if (PM_CX) PM_CX.suspend(); PM_PB.innerHTML = IC.y; } });
-    b("s", "#b5473a", stopIt); (EL || document.body).appendChild(w); }
+    var w = document.createElement("div"); w.id = "pmrCtl"; w.style.cssText = "flex:none;display:flex;align-items:center;gap:12px;margin:6px 12px;padding:7px 10px;border-radius:20px;border:1px solid #cdbf8e;background:linear-gradient(180deg,#fffefa,#f6f0de);box-shadow:0 5px 14px rgba(60,80,40,.2)";
+    var IC = { p: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/></svg>', y: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.2v13.6L19 12z" fill="#fff"/></svg>', s: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="5" width="14" height="14" rx="2.4" fill="#fff"/></svg>' };
+    function b(ic, bg, lb, fn) { var x = document.createElement("button"); x.type = "button"; x.innerHTML = IC[ic]; x.setAttribute("aria-label", lb); x.style.cssText = "flex:none;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:" + bg + ";display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.25)"; x.onclick = fn; return x; }
+    PM_PB = b("p", "#5f7d52", "Пауза или продолжить", function () { if (a.paused) { a.play(); if (PM_CX) PM_CX.resume(); PM_PB.innerHTML = IC.p; } else { a.pause(); if (PM_CX) PM_CX.suspend(); PM_PB.innerHTML = IC.y; } });
+    var m = document.createElement("div"); m.style.cssText = "flex:1;min-width:0;font-size:13.5px;color:#34492b"; m.innerHTML = "<div style=\"display:flex;justify-content:space-between\"><b>" + (PM_NM === "med6f" ? "Шестифазная медитация" : "По Джекобсону") + '</b><span data-t>0:00</span></div><div style="height:6px;border-radius:6px;background:#e3d9b6;margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:0;background:#6f9160"></i></div>';
+    a.addEventListener("timeupdate", function () { var t = Math.floor(a.currentTime), d = a.duration || 0; m.querySelector("[data-t]").textContent = Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2) + (d ? " / " + Math.floor(d / 60) + ":" + ("0" + Math.floor(d % 60)).slice(-2) : ""); if (d) m.querySelector("i").style.width = t / d * 100 + "%"; });
+    var sb = b("s", "#b5473a", "Остановить", stopIt); w.appendChild(PM_PB); w.appendChild(m); w.appendChild(sb);
+    w._end = function () { PM_PB.style.display = "none"; m.querySelector("[data-t]").textContent = "музыка"; sb.onclick = function () { pmrEnd(); }; };
+    var at = EL.querySelector("#xrow") || EL.querySelector(".sg-in"); at.parentNode.insertBefore(w, at); FEED.scrollTop = FEED.scrollHeight; }
   function pmrAudio(tok, fallback, music) {
     stopTalk();
     fetch(PM_NM + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (J) {
@@ -6452,7 +6457,7 @@ window.SG_DIARY = (function () {
       a.onended = function () { if (PM !== tok) return; done = true; PM = null; if (PM_TM) { clearInterval(PM_TM); PM_TM = null; } PM_AU = null;
         try { DI.rec({ mood: "расслабление", step: PM_NM === "med6f" ? "Шестифазная медитация" : "ПМР Джекобсона" }); } catch (e) {}
         /* слова закончились: музыка играет ещё минуту и мягко затухает (6 с) */
-        var ctl = document.getElementById("pmrCtl"); if (ctl) { if (ctl.children[0]) ctl.children[0].remove(); if (ctl.children[0]) ctl.children[0].onclick = function () { pmrEnd(); }; }
+        var ctl = document.getElementById("pmrCtl"); if (ctl && ctl._end) ctl._end();
         PM_FT = setTimeout(function () { if (PM_G && PM_CX) { try { PM_G.gain.setValueAtTime(PM_G.gain.value, PM_CX.currentTime); PM_G.gain.linearRampToValueAtTime(0, PM_CX.currentTime + 6); } catch (e) {} } PM_FT = setTimeout(pmrEnd, 6500); }, 60000);
         msgQuiet("Практика завершена. Побудьте ещё немного в этом состоянии. Как вы сейчас?"); chips([["Ещё раз", function () { pmrEnd(); (PM_NM === "med6f" ? med6 : pmr)(); }], ["Другая медитация", function () { pmrEnd(); medMenu(); }], ["Разобраться в состоянии", function () { pmrEnd(); guided(); }], ["Связаться с психологом", psyOpen], ["Готово", function () { pmrEnd(); menu(); }]]); };
       var stopIt = function () { pmrEnd(); pmrStop(); };
@@ -7029,7 +7034,7 @@ window.SG_DIARY = (function () {
   /* фаза: [название, секунды, ритм [вдох, пауза, выдох, пауза] | null, картинка, подсказка, действие] */
   function P(n, d, r, v, t, a) { return { n: n, d: d, r: r, v: v, t: t, a: a }; }
   var LIST = [
-    { id: "buteyko", ic: "👃", title: "Заложен нос: метод Бутейко", sub: "тихое дыхание и замер паузы", min: [10, 5], build: function (z, ex) { var cp = function (i) { return P("Контрольная пауза " + i, ex ? 60 : 90, null, "cp", "Обычный вдох и обычный выдох. Зажмите нос и нажмите «Старт». При первом лёгком желании вдохнуть нажмите «Стоп».", "cp" + i); };
+    { id: "buteyko", ic: "👃", title: "Заложен нос: метод Бутейко", sub: "тихое дыхание и замер паузы", min: [10, 5], build: function (z, ex) { var cp = function (i) { return P("Контрольная пауза " + i, ex ? 60 : 90, null, "cp", "Сделайте обычный вдох и обычный выдох. Зажмите нос и коснитесь круга. Захотелось вдохнуть — коснитесь ещё раз. Терпеть не нужно.", "cp" + i); };
         var q = function (n) { return P("Тихое дыхание, раунд " + n, 180, null, "quiet", "Расслабьте плечи, грудь и живот. Вдыхайте чуть меньше обычного, носом. Лёгкий «воздушный голод» на 2–3 из 10, без напряжения. Если хочется вдохнуть глубоко, отпустите контроль на пару циклов."); };
         return ex ? [cp(1), q(1), cp(2)] : [cp(1), q(1), P("Свободный отдых", 60, null, "quiet", "Дышите свободно. Если нос заложен, сделайте две мягкие паузы по 4 секунды после выдоха."), q(2), cp(2)]; } },
     { id: "resist", ic: "🎈", title: "Простуда: выдох с сопротивлением", sub: "как надуваем шарик или задуваем свечу", min: [8.5, 4.5], pick: true, build: function (z, ex, v) { var b = z === "B";
@@ -7103,16 +7108,32 @@ window.SG_DIARY = (function () {
     "#xAp .ck{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:14px;background:#fffefa;border:1px solid #cdbf8e;margin-bottom:7px;font-size:14.5px}#xAp .ck input{width:20px;height:20px;accent-color:#56704a;flex:none}" +
     "#xAp .go{display:block;width:100%;border:0;border-radius:20px;padding:15px;margin-top:10px;font-weight:700;font-size:16.5px;color:#fff;background:linear-gradient(180deg,#6f9160,#4d6a42);box-shadow:0 8px 18px rgba(60,90,50,.4)}#xAp .go.gh{background:linear-gradient(180deg,#fffefa,#faf6ea);color:#34492b;border:1px solid #cdbf8e;box-shadow:0 6px 16px rgba(60,80,40,.2),inset 0 1px 0 #fff}#xAp .spd{display:flex;justify-content:center;gap:8px;margin:2px 0 6px}#xAp .spd button{border:1px solid #cdbf8e;background:#fffdf7;color:#4c6140;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}#aptor{width:290px;height:290px;display:block}#xAp #apm{transition:transform .1s linear}" +
     "#xAp .stage{display:flex;justify-content:center;margin:6px 0}#xAp .stage svg{width:250px;height:250px}#xAp .ph{text-align:center;font:700 17px Georgia,serif;margin:4px 0}#xAp .cue{text-align:center;font:700 26px Georgia,serif;color:#3f5636;min-height:34px}#xAp .txt{text-align:center;font-size:14.5px;line-height:1.5;color:#44543a;background:#fffdf6;border-radius:16px;padding:12px;margin:8px 0;min-height:66px}#xAp .bar{height:7px;border-radius:9px;background:#e3dcc0;overflow:hidden}#xAp .bar i{display:block;height:100%;width:0;background:#6f9160}" +
-    "#apdn{position:fixed;right:14px;bottom:18px;width:52px;height:52px;border:0;border-radius:50%;background:#56704a;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.3);z-index:5;animation:apb 1.6s ease-in-out infinite}@keyframes apb{50%{transform:translateY(6px)}}#xAp .how{margin-top:8px;border-radius:16px;background:#fff6d8;border:1px solid #e2cd8a;padding:8px;text-align:center;font-size:14px}#xAp .how button{border:0;border-radius:999px;padding:7px 14px;margin:6px 4px 0;border:1px solid #cdbf8e;background:#fffefa;color:#3f5636;font-weight:600}#xAp .ctl{display:flex;justify-content:center;gap:18px;margin-top:14px}#xAp .ctl button{width:56px;height:56px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}#xAp .note{font-size:13px;color:#7d7a58;text-align:center;line-height:1.45;margin-top:12px}";
+    "#apdn{position:fixed;right:14px;bottom:18px;width:52px;height:52px;border:0;border-radius:50%;background:#56704a;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.3);z-index:5;animation:apb 1.6s ease-in-out infinite}@keyframes apb{50%{transform:translateY(6px)}}#xAp .how{margin-top:8px;border-radius:16px;background:#fff6d8;border:1px solid #e2cd8a;padding:8px;text-align:center;font-size:14px}#xAp .how button{border:0;border-radius:999px;padding:7px 14px;margin:6px 4px 0;border:1px solid #cdbf8e;background:#fffefa;color:#3f5636;font-weight:600}#xAp .vc{display:flex;gap:11px;align-items:flex-start;background:linear-gradient(180deg,#fffefa,#faf6ea);border:1px solid #cdbf8e;border-radius:20px;padding:10px 12px;margin:8px 0;box-shadow:0 6px 16px rgba(60,80,40,.16)}#xAp .vb{position:relative;flex:none;width:60px;height:60px;border:0;background:none;padding:0}#xAp .vtor{position:absolute;inset:0;animation:vr 26s linear infinite}#xAp .vb>i{position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:linear-gradient(180deg,#6f9160,#4d6a42);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(40,60,30,.4)}#xAp .vc[data-k=on] .vb{animation:vbr 5s ease-in-out infinite}@keyframes vr{to{transform:rotate(360deg)}}@keyframes vbr{50%{transform:scale(1.13)}}#xAp .vx{flex:1;min-width:0}#xAp .vn{display:flex;align-items:center;gap:8px;font-size:13px;color:#4c6140}#xAp .eq{display:flex;gap:2.5px;align-items:center;height:16px;flex:1}#xAp .eq i{width:3px;height:4px;border-radius:2px;background:#b8933f}#xAp .vc[data-k=on] .eq i{animation:eq .9s ease-in-out infinite alternate}#xAp .eq i:nth-child(2n){animation-delay:-.35s!important}#xAp .eq i:nth-child(3n){animation-delay:-.6s!important}@keyframes eq{to{height:15px}}#xAp .vm{border:1px solid #d8cca0;background:#fffefa;border-radius:999px;padding:4px 9px;font-size:12px;color:#4c6140;white-space:nowrap}#xAp .vt{font-size:15px;line-height:1.45;color:#34452c;margin-top:5px;min-height:43px}#xAp .vc[data-k=off] .vtor,#xAp .vc[data-k=off] .eq{opacity:.35}#xAp .cpb{position:relative;display:block;width:290px;height:290px;padding:0;border:0;background:none;border-radius:50%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}#xAp .cpb:active{transform:scale(.98)}#xAp .cpb svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}#xAp .cpd{position:absolute;left:50%;top:50%;width:158px;height:158px;margin:-79px 0 0 -79px;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fffefa,#f6efd9);box-shadow:0 6px 20px rgba(60,80,40,.3),inset 0 0 0 2px #cdbf8e;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#34492b;padding:12px}#xAp .cpd b{font:700 19px/1.2 Georgia,serif}#xAp .cpd b.n{font-size:58px;line-height:1}#xAp .cpd small{font-size:12.5px;line-height:1.25;color:#62714f;margin-top:4px}#xAp .cpb[data-s='0'] .cpd{animation:cpp 2.2s ease-in-out infinite}@keyframes cpp{50%{box-shadow:0 6px 20px rgba(60,80,40,.3),inset 0 0 0 2px #cdbf8e,0 0 0 12px rgba(196,154,62,.2)}}#xAp .cps{display:flex;justify-content:center;gap:6px;margin:2px 0 4px}#xAp .cps span{font-size:12.5px;padding:6px 10px;border-radius:999px;background:rgba(255,254,250,.6);color:#7a8268}#xAp .cps .on{background:#56704a;color:#fff;font-weight:700}#xAp .cmp{margin:10px 0}#xAp .cmp div{display:flex;align-items:center;gap:8px;font-size:14px;margin:5px 0}#xAp .cmp i{height:14px;border-radius:7px;background:#6f9160}#xAp .ctl{display:flex;justify-content:center;gap:18px;margin-top:14px}#xAp .ctl button{width:56px;height:56px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}#xAp .note{font-size:13px;color:#7d7a58;text-align:center;line-height:1.45;margin-top:12px}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   var O = null, TM = null, AC = null, VA = null, BACK_HOOK = null;
   /* голос: каждая реплика — отдельный файл v/<хэш текста>.mp3; нет файла — практика идёт молча */
   var VB = false, WL = null, RT = null, AF = 0;
   function vid(t) { var h = 5381; for (var n = 0; n < t.length; n++) h = (Math.imul(h, 33) ^ t.charCodeAt(n)) >>> 0; return h.toString(36); }
-  var TK = 0;
-  function spk(t, then) { if (!VA) VA = new Audio(); var k = ++TK, end = function () { if (k !== TK) return; VB = false; if (then) then(); }; VB = true; VA.onended = end; VA.onerror = end; VA.src = "v/" + vid(t) + ".mp3"; var r = VA.play(); if (r) r.catch(function () { if (k === TK && VA.paused && !PAU) VB = false; }); }
+  var TK = 0, LASTS = "", OFF = false; try { OFF = localStorage.getItem("azb.ap.mute") === "1"; } catch (e) {}
+  function spk(t, then) { LASTS = t; if (OFF) { hush(); return; } if (!VA) VA = new Audio(); var k = ++TK, end = function () { if (k !== TK) return; VB = false; if (then) then(); }; VB = true; VA.onended = end; VA.onerror = end; VA.src = "v/" + vid(t) + ".mp3"; var r = VA.play(); if (r) r.catch(function () { if (k === TK && VA.paused && !PAU) VB = false; }); }
   function hush() { TK++; VB = false; PAU = false; clearTimeout(RT); if (VA) try { VA.pause(); } catch (e) {} }
+  /* дорожка: дышащий тор с кнопкой, имя, эквалайзер и «без голоса»; текст всегда можно прочитать */
+  var MINI = (function () { var h = ""; for (var n = 0; n < 14; n++) h += '<ellipse cx="62" cy="50" rx="25" ry="25" fill="none" stroke="' + (n % 2 ? "#6f9160" : "#b8933f") + '" stroke-width="1.6" transform="rotate(' + (n * 360 / 14).toFixed(1) + ' 50 50)"/>'; return '<svg class="vtor" viewBox="0 0 100 100">' + h + "</svg>"; })();
+  var VI = { p: '<svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/></svg>', y: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.2v13.6L19 12z" fill="#fff"/></svg>' };
+  function vcard(t, id) { return '<div class="vc"><button type="button" class="vb" aria-label="Голос: пауза или слушать">' + MINI + '<i></i></button><div class="vx"><div class="vn"><b>Сергий Логос</b><span class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="vm"></button></div><div class="vt"' + (id ? ' id="' + id + '"' : "") + ">" + t + "</div></div></div>"; }
+  function vplay() { if (VA && VA.src && VA.paused && !VA.ended && VA.currentTime > 0 && VA.src.indexOf(vid(LASTS)) > 0) { VB = true; PAU = false; VA.play().catch(function () { VB = false; }); } else if (LASTS) spk(LASTS); }
+  function vstate() {
+    var c = O && O.querySelector(".vc"); if (!c) return; var on = VB && VA && !VA.paused, k = OFF ? "off" : on ? "on" : "idle"; if (c.dataset.k === k) return; c.dataset.k = k;
+    c.querySelector(".vb > i").innerHTML = on ? VI.p : VI.y; c.querySelector(".vm").textContent = OFF ? "🔇 без голоса" : "🔊 голос";
+  }
+  setInterval(vstate, 150);
+  function vbind() {
+    var c = O.querySelector(".vc"); if (!c) return;
+    c.querySelector(".vb").onclick = function () { if (OFF) { OFF = false; try { localStorage.removeItem("azb.ap.mute"); } catch (e) {} vplay(); } else if (VB && VA && !VA.paused) { VB = false; VA.pause(); } else vplay(); vstate(); };
+    c.querySelector(".vm").onclick = function () { OFF = !OFF; try { OFF ? localStorage.setItem("azb.ap.mute", "1") : localStorage.removeItem("azb.ap.mute"); } catch (e) {} if (OFF) hush(); else vplay(); vstate(); };
+    vstate();
+  }
   /* реплики экранов */
   var SAY = {
     home: "Выберите, что сейчас беспокоит.",
@@ -7127,6 +7148,8 @@ window.SG_DIARY = (function () {
     saved: "Записано в «Мой дневник» на этом устройстве.",
     off: "Дневник пока выключен. Его можно включить одной кнопкой.",
     easy: "Хорошо, сделаем легче. Выдох теперь короче.",
+    cp1: "Это ваша точка отсчёта. В конце практики сравним.",
+    cp2: "Замер готов. Больше или меньше, чем в начале, — и то и другое нормально.",
     free: "Теперь вдохните так, как хочется. Дыхание постепенно успокоится само."
   };
   var PAU = false;
@@ -7135,7 +7158,7 @@ window.SG_DIARY = (function () {
   function events(ph, sc) { var ev = [], at = 0; ph.forEach(function (F) { if (!sc || F.v === "cp") ev.push([at, F.t]); at += F.d; }); if (sc) ev = ev.concat(sc); return ev.sort(function (x, y) { return x[0] - y[0]; }); }
   function stop() { BACK_HOOK = null; hush(); if (AF) { cancelAnimationFrame(AF); AF = 0; } if (WL) { try { WL.release(); } catch (e) {} WL = null; } if (TM) { clearInterval(TM); TM = null; } if (AC) { try { AC.close(); } catch (e) {} AC = null; } }
   function close() { stop(); if (O) O.remove(); O = null; }
-  function frame(html, back) { O.innerHTML = '<button class="bk" type="button">‹ Назад</button>' + html; O.scrollTop = 0; O.querySelector(".bk").onclick = function () { if (BACK_HOOK) return BACK_HOOK(); stop(); back ? back() : close(); }; arrow(); }
+  function frame(html, back) { O.innerHTML = '<button class="bk" type="button">‹ Назад</button>' + html; O.scrollTop = 0; O.querySelector(".bk").onclick = function () { if (BACK_HOOK) return BACK_HOOK(); stop(); back ? back() : close(); }; vbind(); arrow(); }
   function arrow() { var b = document.createElement("button"); b.type = "button"; b.id = "apdn"; b.setAttribute("aria-label", "Вниз"); b.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 9l7 7 7-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'; O.appendChild(b);
     var upd = function () { if (O) b.style.display = O.scrollHeight - O.scrollTop - O.clientHeight > 30 ? "flex" : "none"; }; b.onclick = function () { O.scrollBy({ top: O.clientHeight * .7, behavior: "smooth" }); }; O.onscroll = upd; upd(); setTimeout(upd, 250); }
   function q(s) { return O.querySelector(s); }
@@ -7147,7 +7170,7 @@ window.SG_DIARY = (function () {
     CUR = typeof gid === "string" ? gid : CUR; hush();
     var list = GR.filter(function (g) { return !CUR || g[0] === CUR; });
     var S = ld(), last = S.log[S.log.length - 1];
-    frame('<h1>' + (CUR ? list[0][1] : "Аптека дыхания") + '</h1><p class="sub">' + (CUR ? list[0][2] : "Выберите, что сейчас беспокоит") + "</p>" +
+    frame('<h1>' + (CUR ? list[0][1] : "Аптека дыхания") + '</h1><p class="sub">' + (CUR ? list[0][2] : "поддержка дыханием") + "</p>" + vcard(SAY.home) +
       list.map(function (g) {
         return (CUR ? "" : '<h3 style="font:700 15px Georgia,serif;margin:16px 0 2px">' + g[1] + '</h3><div style="font-size:12px;color:#8a8a6a;margin-bottom:8px">' + g[2] + "</div>") + g[3].map(function (id) { var p = LIST.filter(function (x) { return x.id === id; })[0]; return '<button class="it" data-p="' + p.id + '"><i>' + p.ic + "</i><span><b>" + p.title + "</b><span>" + p.sub + " · " + String(p.min[0]).replace(".", ",") + " мин</span></span></button>"; }).join(""); }).join("") +
       (last ? '<p class="note">В прошлый раз: ' + last.title + (last.cp1 ? ", пауза " + last.cp1 + " → " + (last.cp2 || "—") + " с" : "") + (last.after ? ", стало: " + last.after : "") + "</p>" : ""));
@@ -7161,7 +7184,7 @@ window.SG_DIARY = (function () {
     var yel = p.soft ? [] : YEL;
     var box = function (a, c) { return a.map(function (t) { return '<label class="ck"><input type="checkbox" data-z="' + c + '"><span>' + t + "</span></label>"; }).join(""); };
     var pick = function (items) { return '<div style="display:flex;gap:8px;margin:8px 0">' + items.map(function (i) { return '<button type="button" class="go' + (opt.v === i[0] ? "" : " gh") + '" data-v="' + i[0] + '" style="margin:0;padding:11px 6px;font-size:14px">' + i[1] + "</button>"; }).join("") + "</div>"; };
-    frame("<h1>" + p.title + '</h1><p class="sub">Есть ли сейчас что-то из этого?</p>' + box(red, "C") + box(yel, "B") +
+    frame("<h1>" + p.title + '</h1>' + vcard(SAY.setup) + box(red, "C") + box(yel, "B") +
       (p.pick ? pick([["balloon", "🎈 Шарик"], ["candle", "🕯 Свеча"], ["straw", "🥤 Трубочка"]]) : "") + (p.pick2 ? pick([["dry", "Сухой"], ["wet", "Влажный"]]) : "") + (p.pick3 ? pick([["lips", "👄 Губы"], ["tdi", "Тренажёр ТДИ-01"]]) : "") +
       (p.min[1] && !p.pick2 ? '<label class="ck"><input type="checkbox" id="apx"><span>Короткий вариант, ' + String(p.min[1]).replace(".", ",") + " мин</span></label>" : "") +
       '<button class="go" id="apgo">Ничего этого нет — дальше</button>', home);
@@ -7178,12 +7201,12 @@ window.SG_DIARY = (function () {
     };
   }
   function redScreen(p) {
-    frame('<h1>Сейчас без практики</h1>' + (window.__apRed || []).map(function (t) { return '<div class="txt" style="min-height:0">' + t + "</div>"; }).join("") + '<button class="go gh" id="apb">К списку</button>', home);
+    frame('<h1>Сейчас без практики</h1>' + vcard((window.__apRed || []).join("<br><br>")) + '<button class="go gh" id="apb">К списку</button>', home);
     q("#apb").onclick = function () { stop(); home(); };
     var R = window.__apRed || [], n = 0; (function say() { if (n < R.length) spk(R[n++], function () { RT = setTimeout(say, 2500); }); })();
   }
   function yellow(p, opt) {
-    frame('<h1>Щадящий режим</h1><div class="txt">' + SAY.yellow + '</div><button class="go" id="apy">Начать щадящий вариант</button>', function () { setup(p); });
+    frame('<h1>Щадящий режим</h1>' + vcard(SAY.yellow) + '<button class="go" id="apy">Начать щадящий вариант</button>', function () { setup(p); });
     spk(SAY.yellow);
     q("#apy").onclick = function () { play(p, "B", opt); };
   }
@@ -7225,42 +7248,57 @@ window.SG_DIARY = (function () {
     else return torus();
     return s + "</svg>";
   }
-  function tone(f) { if (!AC || VB) return; try { var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.frequency.value = f; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + .7); o.start(t); o.stop(t + .75); } catch (e) {} }
+  function tone(f) { if (!AC || VB || OFF) return; try { var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.frequency.value = f; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + .7); o.start(t); o.stop(t + .75); } catch (e) {} }
 
   var IC = { p: '<svg viewBox="0 0 24 24" width="24" height="24"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/></svg>', y: '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.2v13.6L19 12z" fill="#fff"/></svg>', s: '<svg viewBox="0 0 24 24" width="24" height="24"><rect x="5" y="5" width="14" height="14" rx="2.4" fill="#fff"/></svg>', n: '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M5 5.5v13l9-6.5z M15.5 5.5h3.5v13h-3.5z" fill="#fff"/></svg>' };
 
   var SPD = 1; /* темп под себя: меняет человек, держится до закрытия раздела */
   function play(p, z, opt) {
     stop();
-    var ph = phases(p, z, opt.ex, opt.v, opt), sc = script(p.id, z, opt.ex, opt.v), i = 0, t = 0, paused = false, last = Date.now(), seg = -1, rec = { title: p.title, t: Date.now() }, cpOn = 0;
+    var ph = phases(p, z, opt.ex, opt.v, opt), sc = script(p.id, z, opt.ex, opt.v), i = 0, t = 0, paused = false, last = Date.now(), seg = -1, rec = { title: p.title, t: Date.now() }, cpOn = 0, cpS = 0, lineAt = 0;
     var howOff = 0, hb = 0, hs = false, pt = 0, qt = 0, relT = -1, held = false, sp = SPD, cutLine = "", total = ph.reduce(function (a, x) { return a + x.d; }, 0), done = 0;
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
     var ev = events(ph, sc), ptr = 0, line = "";
-    function speak() { if (ptr < ev.length) { line = ev[ptr++][1]; spk(line); } }
+    function speak() { if (ptr < ev.length) { line = ev[ptr++][1]; lineAt = done + t; spk(line); } }
     speak(); ev.slice(1).forEach(function (e) { try { fetch("v/" + vid(e[1]) + ".mp3").catch(function () {}); } catch (x) {} });
     try { navigator.wakeLock.request("screen").then(function (w) { if (TM) WL = w; else w.release(); }).catch(function () {}); } catch (e) {}
     function show() {
       var F = ph[i]; seg = -1; pt = 0;
-      frame('<div class="ph">' + F.n + '</div><div class="stage">' + art(F.v === "cp" || F.v === "quiet" || F.v === "sigh" || F.v === "huff" ? "circle" : F.v) + '</div><div class="cue" id="apc"></div><div class="spd"><button type="button" data-sp="-1">− медленнее</button><button type="button" data-sp="1">быстрее +</button></div><div class="txt" id="apx2">' + (line || F.t) + "</div>" +
-        (F.v === "cp" ? '<button class="go" id="apcp">Старт задержки</button>' : "") + (p.id === "panic" && F.r && !opt.easy ? '<button class="go gh" id="apez">Мне тяжело — сделать легче</button>' : "") +
+      frame('<div class="ph">' + F.n + '</div><div class="stage">' + (F.v === "cp" ? '<button type="button" id="apcp" class="cpb">' + torus() + '<svg viewBox="0 0 290 290"><circle cx="145" cy="145" r="92" fill="none" stroke="#e3d9b6" stroke-width="9"/><circle id="cpr" cx="145" cy="145" r="92" fill="none" stroke="#6f9160" stroke-width="9" stroke-linecap="round" stroke-dasharray="578" stroke-dashoffset="578"/></svg><span class="cpd"></span></button>' : art(F.v === "cp" || F.v === "quiet" || F.v === "sigh" || F.v === "huff" ? "circle" : F.v)) + '</div><div class="cue" id="apc"></div>' + (F.v === "cp" ? '<div class="cps"><span>1. Вдох и выдох</span><span>2. Нос зажат</span><span>3. Вдох</span></div>' : '<div class="spd"><button type="button" data-sp="-1">− медленнее</button><button type="button" data-sp="1">быстрее +</button></div>') + '' + vcard(line || F.t, "apx2") +
+        (F.v === "cp" ? '<div id="cpx"></div>' : "") + (p.id === "panic" && F.r && !opt.easy ? '<button class="go gh" id="apez">Мне тяжело — сделать легче</button>' : "") +
         '<div class="bar"><i id="apl"></i></div><div class="ctl"><button id="app" style="background:#5f7d52">' + IC.p + '</button><button id="apn" style="background:#c49a3e" title="Следующий этап">' + IC.n + '</button><button id="aps" style="background:#b5473a">' + IC.s + "</button></div>", function () { setup(p); });
       q("#app").onclick = function () { paused = !paused; this.innerHTML = paused ? IC.y : IC.p; vhold(paused); };
       q("#apn").onclick = function () { if (VA) VA.pause(); VB = false; next(); if (TM) { ptr = 0; while (ptr < ev.length && ev[ptr][0] < done - 1) ptr++; line = ph[i].t; q("#apx2").textContent = line; } };
       each("[data-sp]", function (b) { b.onclick = function () { SPD = sp = Math.max(.75, Math.min(1.3, sp + .1 * +b.dataset.sp)); b.animate && b.animate([{ opacity: .4 }, { opacity: 1 }], 300); }; });
       q("#aps").onclick = interrupt; BACK_HOOK = interrupt;
-      if (i > 0) { hb = t; hs = true; var h = document.createElement("div"); h.className = "how"; h.innerHTML = 'Как вы сейчас?<br><button type="button">Хорошо, продолжаю</button><button type="button">Не очень</button>'; q(".ctl").insertAdjacentElement("beforebegin", h);
+      if (i > 0 && F.v !== "cp") { hb = t; hs = true; var h = document.createElement("div"); h.className = "how"; h.innerHTML = 'Как вы сейчас?<br><button type="button">Хорошо, продолжаю</button><button type="button">Не очень</button>'; q(".ctl").insertAdjacentElement("beforebegin", h);
         var bs = h.querySelectorAll("button"); bs[0].onclick = function () { hs = false; h.remove(); arrow(); }; bs[1].onclick = interrupt; clearTimeout(howOff); howOff = setTimeout(function () { hs = false; h.remove(); }, 28000); arrow(); }
       if (q("#apez")) q("#apez").onclick = function () { opt.easy = true; line = SAY.easy; spk(line); var k = p.build(z, opt.ex, opt.v, opt); ph[i] = k[i]; show(); };
-      if (q("#apcp")) q("#apcp").onclick = function () {
-        if (!cpOn) { cpOn = Date.now(); hush(); this.textContent = "Стоп — хочу вдохнуть"; }
-        else { var sec = Math.round((Date.now() - cpOn) / 1000); cpOn = 0; rec[F.a] = sec; this.textContent = "Ваша пауза: " + sec + " с. Дышите спокойно"; this.disabled = true; relT = 0; line = SAY.free; spk(line); t = Math.max(t, F.d - 30); }
-      };
+      if (q("#apcp")) { if (cpS === 1) { cpS = 0; cpOn = 0; } q("#apcp").onclick = cpTap; cpDraw(); }
     }
+    /* контрольная пауза: один большой круг. 0 — готовимся, 1 — нос зажат, 2 — результат */
+    function cpTap() {
+      if (cpS === 2 || paused) return; var F = ph[i]; try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
+      if (cpS === 0) { cpS = 1; cpOn = Date.now(); hush(); }
+      else { if (Date.now() - cpOn < 600) return; rec[F.a] = Math.round((Date.now() - cpOn) / 1000); cpOn = 0; cpS = 2; relT = 0; t = Math.max(0, F.d - 40); line = SAY.free; spk(line, function () { if (ph[i] === F && cpS === 2) { line = F.a === "cp2" ? SAY.cp2 : SAY.cp1; spk(line); } }); if (OFF) line = (F.a === "cp2" ? SAY.cp2 : SAY.cp1) + " " + SAY.free; }
+      cpDraw();
+    }
+    function cpDraw() {
+      var F = ph[i], b = q("#apcp"), d = q(".cpd"), x = q("#cpx"); if (!b) return; b.dataset.s = cpS;
+      each(".cps span", function (e, n) { e.className = n === cpS ? "on" : ""; });
+      if (cpS === 0) d.innerHTML = "<b>Коснитесь</b><small>после выдоха, когда зажали нос</small>";
+      if (cpS === 1) d.innerHTML = '<b class="n" id="cpn">0</b><small>захотелось вдохнуть — коснитесь</small>';
+      if (cpS === 2) { var v = rec[F.a], was = F.a === "cp2" ? rec.cp1 : (ld().log.filter(function (l) { return l.cp1; }).pop() || {}).cp1, df = v - was;
+        d.innerHTML = '<b class="n">' + v + "</b><small>" + (was ? (F.a === "cp2" ? "в начале было " : "в прошлый раз ") + was + " с" + (df > 0 ? ", +" + df : "") : v % 10 === 1 && v % 100 !== 11 ? "секунда" : v % 10 > 1 && v % 10 < 5 && (v % 100 < 12 || v % 100 > 14) ? "секунды" : "секунд") + "</small>"; q("#cpr").style.strokeDashoffset = 578 * (1 - Math.min(1, v / 60));
+        x.innerHTML = '<div style="display:flex;gap:8px"><button class="go gh" id="cpa">Измерить ещё раз</button><button class="go" id="cpz">Дальше</button></div>';
+        q("#cpa").onclick = function () { cpS = 0; relT = -1; hush(); x.innerHTML = ""; q("#cpr").style.strokeDashoffset = 578; line = F.t; cpDraw(); arrow1(); }; q("#cpz").onclick = function () { q("#apn").onclick(); }; arrow1(); }
+    }
+    function arrow1() { if (O && O.onscroll) O.onscroll(); }
     function hold(on) { paused = on; vhold(on); }
     function interrupt() {
       cutLine = VB ? line : ""; hold(true); BACK_HOOK = null; clearTimeout(howOff); hs = false; hush();
       var at = ph[i].n;
-      frame('<h1>Вы прервали практику</h1><div class="txt">' + SAY.stop.replace("Вы прервали практику. ", "") + '</div>' +
+      frame('<h1>Вы прервали практику</h1>' + vcard(SAY.stop.replace("Вы прервали практику. ", "")) +
         ["Спокойнее", "Так же", "Напряжённее", "Неприятные ощущения: кашель, головокружение"].map(function (a, n) { return '<button class="go gh" data-st="' + n + '">' + a + "</button>"; }).join("") +
         '<button class="go" id="apcont">Продолжить практику</button>', resume);
       spk(SAY.stop); q("#apcont").onclick = resume;
@@ -7280,24 +7318,24 @@ window.SG_DIARY = (function () {
       else it.push(["list", "🌿 Другие мягкие практики"]);
       it.push(["diary", "📖 Открыть «Мой дневник»"]);
       stop();
-      frame("<h1>Спасибо</h1><div class=\"txt\">" + msg + "</div>" + (saved ? "" : '<button class="go gh" id="apon">Включить дневник и записать (только на этом устройстве)</button>') + dl +
+      frame("<h1>Спасибо</h1>" + vcard(msg) + (saved ? "" : '<button class="go gh" id="apon">Включить дневник и записать (только на этом устройстве)</button>') + dl +
         it.map(function (x) { return '<button class="it" data-go="' + x[0] + '"><span><b>' + x[1] + "</b></span></button>"; }).join(""), home);
       spk(msg, function () { spk(saved ? SAY.saved : SAY.off); });
       if (q("#apon")) q("#apon").onclick = function () { var D = window.SG_DIARY; if (D) { D.d.consent = true; diary(after, where); } this.textContent = "Записано"; this.disabled = true; var nt = q(".note"); if (nt) nt.textContent = SAY.saved; spk(SAY.saved); };
       each("[data-go]", function (b) { b.onclick = function () { goTo(b.dataset.go); }; });
     }
-    function next() { done += ph[i].d; i++; t = 0; cpOn = 0; if (i >= ph.length) return finish(); tone(660); show(); }
+    function next() { done += ph[i].d; i++; t = 0; cpOn = 0; cpS = 0; if (i >= ph.length) return finish(); tone(660); show(); }
     function finish() {
       stop();
-      frame('<h1>Практика завершена</h1><p class="sub">' + SAY.end + '</p>' + (rec.cp1 ? '<div class="txt">Контрольная пауза: до ' + rec.cp1 + " с, после " + (rec.cp2 || "—") + " с</div>" : "") +
+      frame('<h1>Практика завершена</h1>' + vcard(SAY.end) + (rec.cp1 ? '<div class="cmp">' + [["до", rec.cp1], ["после", rec.cp2]].map(function (r) { return r[1] ? "<div><span style=\"width:48px\">" + r[0] + '</span><i style="width:' + Math.max(4, Math.min(60, r[1])) + '%"></i><b>' + r[1] + " с</b></div>" : ""; }).join("") + "</div>" : "") +
         ["Легче", "Так же", "Хуже"].map(function (a) { return '<button class="go' + (a === "Легче" ? "" : " gh") + '" data-a="' + a + '">' + a + "</button>"; }).join(""), home);
       spk(SAY.end); each("[data-a]", function (b) { b.onclick = function () { var a = b.dataset.a.toLowerCase(); offer(a, a === "хуже", "до конца"); }; });
     }
     function tick() {
-      var now = Date.now(), dt = (now - last) / 1000; last = now; if (paused) return; t += dt; pt += dt * sp; qt += dt * sp; if (relT >= 0) relT += dt; var F = ph[i];
+      var now = Date.now(), dt = (now - last) / 1000; last = now; if (paused) return; t += dt; pt += dt * sp; qt += dt * sp; if (relT >= 0) relT += dt; var F = ph[i]; if (F.v === "cp" && cpS < 2) t = 0; if (cpOn && now - cpOn >= 60000) cpTap();
       /* задержка по голосу («пять секунд без воздуха»): тор замирает, потом даёт глубоко вдохнуть */
-      var hv = VB && VA && /без воздуха: раз|лёгкий кивок/.test(line) && VA.duration && VA.currentTime / VA.duration > .42; if (held && !hv) relT = 0; held = hv;
-      if (cpOn) { BT = .12; DIR = 0; q("#apc").textContent = Math.floor((now - cpOn) / 1000) + " с"; }
+      var lt = done + t - lineAt, hv = OFF ? /без воздуха: раз|лёгкий кивок/.test(line) && lt > 4 && lt < 9 : VB && VA && /без воздуха: раз|лёгкий кивок/.test(line) && VA.duration && VA.currentTime / VA.duration > .42; if (held && !hv) relT = 0; held = hv;
+      if (cpOn) { BT = .12; DIR = 0; q("#apc").textContent = "Нос зажат"; if (q("#cpn")) { q("#cpn").textContent = Math.floor((now - cpOn) / 1000); q("#cpr").style.strokeDashoffset = 578 * (1 - Math.min(1, (now - cpOn) / 60000)); } }
       else {
         var cue = "", k = .8, bub = false, idx = -1, frac = 0;
         if (F.r) {
@@ -7319,6 +7357,7 @@ window.SG_DIARY = (function () {
           var amp = /уменьшен|Тихое дыхание/i.test(F.n) ? .42 : .62, y = qt % 9.5, inh = y < 4, rs = relT >= 0 ? after(relT * sp) : null;
           BT = inh ? .1 + (amp - .1) * ease(y / 4) : .1 + (amp - .1) * (1 - ease(Math.pow((y - 4) / 5.5, .85))); DIR = inh ? 1 : -1; cue = F.v === "cp" ? "" : "Дышите тихо";
           if (held) { BT = .12; DIR = 0; cue = "Пауза"; } else if (rs) { BT = rs[0]; DIR = rs[1]; qt = 0; cue = DIR > 0 ? "Вдох, как хочется" : "Долгий спокойный выдох"; } else relT = -1;
+          if (F.v === "cp" && cpS === 0) cue = DIR > 0 ? "Обычный вдох" : "Обычный выдох";
         }
         q("#apc").textContent = cue;
         var m = q("#apm");

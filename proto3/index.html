@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.67";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.68";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -6093,9 +6093,10 @@ window.SG_DIARY = (function () {
   function libAdd(q, a) { var L2 = libGet(); if (!L2.some(function (x) { return x.a === a; })) { L2.push({ q: q, a: a, t: new Date().toISOString() }); localStorage.setItem("azb.sg.lib", JSON.stringify(L2)); } libCount(); }
   function libCount() { var b = EL && EL.querySelector("[data-lib]"); if (b) b.querySelector("i").textContent = libGet().length; }
   function libExport() { var L2 = libGet(); if (!L2.length) return s("Одобренных ответов пока нет. Нажимайте «👍 в библиотеку» под удачными ответами.");
-    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(L2, null, 1)], { type: "application/json" }));
-    a.download = "biblioteka_odobrennye_" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove();
-    s("Выгрузил одобренные ответы: " + L2.length + ". Файл — в «Загрузках»."); }
+    var nm = "biblioteka_odobrennye_" + new Date().toISOString().slice(0, 10) + ".txt", bl = new Blob([JSON.stringify(L2, null, 1)], { type: "text/plain" });
+    var save = function () { var a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = nm; document.body.appendChild(a); a.click(); a.remove(); s("Выгрузил одобренные ответы: " + L2.length + ". Файл — в «Загрузках»."); };
+    try { var f = new File([bl], nm, { type: "text/plain" }); if (navigator.canShare && navigator.canShare({ files: [f] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { navigator.share({ files: [f], title: "Одобренные ответы" }).then(function () { s("Готово, ответов в файле: " + L2.length + "."); }, function (e) { if (!e || e.name !== "AbortError") save(); }); return; } } catch (e) {}
+    save(); }
   function approve(q, a, d) { if (!TEST || !d) return; var b = document.createElement("button"); b.type = "button"; b.className = "sg-pl sg-ok"; b.textContent = "👍 в библиотеку";
     if (libGet().some(function (x) { return x.a === a; })) { b.textContent = "✓ в библиотеке"; b.disabled = true; }
     b.onclick = function () { libAdd(q, a); b.textContent = "✓ в библиотеке"; b.disabled = true; if (speakable() && !d.classList.contains("talk")) speak(a, d); }; d.appendChild(b); }
@@ -6438,11 +6439,15 @@ window.SG_DIARY = (function () {
       if (PM_CX !== cx) return; var src = cx.createBufferSource(), g = cx.createGain(); src.buffer = buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(cx.destination);
       src.start(); g.gain.linearRampToValueAtTime(vol, cx.currentTime + 3); PM_MU = src; PM_G = g; }).catch(function () {}); } catch (e) {} }
   function pmrControls(a, stopIt) {
-    var w = document.createElement("div"); w.id = "pmrCtl"; w.style.cssText = "position:absolute;right:12px;top:84px;z-index:60;display:flex;flex-direction:column;gap:10px";
-    var IC = { p: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/></svg>', y: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.2v13.6L19 12z" fill="#fff"/></svg>', s: '<svg viewBox="0 0 24 24" width="24" height="24"><rect x="5" y="5" width="14" height="14" rx="2.4" fill="#fff"/></svg>' };
-    function b(ic, bg, fn) { var x = document.createElement("button"); x.type = "button"; x.innerHTML = IC[ic]; x.style.cssText = "width:46px;height:46px;padding:0;border:0;border-radius:50%;background:" + bg + ";display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.28);opacity:.94"; x.onclick = fn; w.appendChild(x); return x; }
-    PM_PB = b("p", "#5f7d52", function () { if (a.paused) { a.play(); if (PM_CX) PM_CX.resume(); PM_PB.innerHTML = IC.p; } else { a.pause(); if (PM_CX) PM_CX.suspend(); PM_PB.innerHTML = IC.y; } });
-    b("s", "#b5473a", stopIt); (EL || document.body).appendChild(w); }
+    var w = document.createElement("div"); w.id = "pmrCtl"; w.style.cssText = "flex:none;display:flex;align-items:center;gap:12px;margin:6px 12px;padding:7px 10px;border-radius:20px;border:1px solid #cdbf8e;background:linear-gradient(180deg,#fffefa,#f6f0de);box-shadow:0 5px 14px rgba(60,80,40,.2)";
+    var IC = { p: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/></svg>', y: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.2v13.6L19 12z" fill="#fff"/></svg>', s: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="5" width="14" height="14" rx="2.4" fill="#fff"/></svg>' };
+    function b(ic, bg, lb, fn) { var x = document.createElement("button"); x.type = "button"; x.innerHTML = IC[ic]; x.setAttribute("aria-label", lb); x.style.cssText = "flex:none;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:" + bg + ";display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.25)"; x.onclick = fn; return x; }
+    PM_PB = b("p", "#5f7d52", "Пауза или продолжить", function () { if (a.paused) { a.play(); if (PM_CX) PM_CX.resume(); PM_PB.innerHTML = IC.p; } else { a.pause(); if (PM_CX) PM_CX.suspend(); PM_PB.innerHTML = IC.y; } });
+    var m = document.createElement("div"); m.style.cssText = "flex:1;min-width:0;font-size:13.5px;color:#34492b"; m.innerHTML = "<div style=\"display:flex;justify-content:space-between\"><b>" + (PM_NM === "med6f" ? "Шестифазная медитация" : "По Джекобсону") + '</b><span data-t>0:00</span></div><div style="height:6px;border-radius:6px;background:#e3d9b6;margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:0;background:#6f9160"></i></div>';
+    a.addEventListener("timeupdate", function () { var t = Math.floor(a.currentTime), d = a.duration || 0; m.querySelector("[data-t]").textContent = Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2) + (d ? " / " + Math.floor(d / 60) + ":" + ("0" + Math.floor(d % 60)).slice(-2) : ""); if (d) m.querySelector("i").style.width = t / d * 100 + "%"; });
+    var sb = b("s", "#b5473a", "Остановить", stopIt); w.appendChild(PM_PB); w.appendChild(m); w.appendChild(sb);
+    w._end = function () { PM_PB.style.display = "none"; m.querySelector("[data-t]").textContent = "музыка"; sb.onclick = function () { pmrEnd(); }; };
+    var at = EL.querySelector("#xrow") || EL.querySelector(".sg-in"); at.parentNode.insertBefore(w, at); FEED.scrollTop = FEED.scrollHeight; }
   function pmrAudio(tok, fallback, music) {
     stopTalk();
     fetch(PM_NM + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (J) {
@@ -6452,7 +6457,7 @@ window.SG_DIARY = (function () {
       a.onended = function () { if (PM !== tok) return; done = true; PM = null; if (PM_TM) { clearInterval(PM_TM); PM_TM = null; } PM_AU = null;
         try { DI.rec({ mood: "расслабление", step: PM_NM === "med6f" ? "Шестифазная медитация" : "ПМР Джекобсона" }); } catch (e) {}
         /* слова закончились: музыка играет ещё минуту и мягко затухает (6 с) */
-        var ctl = document.getElementById("pmrCtl"); if (ctl) { if (ctl.children[0]) ctl.children[0].remove(); if (ctl.children[0]) ctl.children[0].onclick = function () { pmrEnd(); }; }
+        var ctl = document.getElementById("pmrCtl"); if (ctl && ctl._end) ctl._end();
         PM_FT = setTimeout(function () { if (PM_G && PM_CX) { try { PM_G.gain.setValueAtTime(PM_G.gain.value, PM_CX.currentTime); PM_G.gain.linearRampToValueAtTime(0, PM_CX.currentTime + 6); } catch (e) {} } PM_FT = setTimeout(pmrEnd, 6500); }, 60000);
         msgQuiet("Практика завершена. Побудьте ещё немного в этом состоянии. Как вы сейчас?"); chips([["Ещё раз", function () { pmrEnd(); (PM_NM === "med6f" ? med6 : pmr)(); }], ["Другая медитация", function () { pmrEnd(); medMenu(); }], ["Разобраться в состоянии", function () { pmrEnd(); guided(); }], ["Связаться с психологом", psyOpen], ["Готово", function () { pmrEnd(); menu(); }]]); };
       var stopIt = function () { pmrEnd(); pmrStop(); };
