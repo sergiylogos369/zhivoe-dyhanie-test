@@ -4344,7 +4344,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function unmount() { qa(".fl-ov").forEach(function (o) { o.remove(); }); busy = false; mute = false; queue = 0; own = false; if (pf) { try { pf.destroy(); } catch (e) {} pf = null; } spread.innerHTML = ""; }
   function ui() {
     var two = pf && pf.getOrientation && pf.getOrientation() === "landscape";
-    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.66";
+    q(".bk-num", el).textContent = (cur + 1) + (two && cur + 1 < pages.length ? "–" + (cur + 2) : "") + " из " + pages.length + " · v1.67";
     q(".bk-prev", el).disabled = two ? cur === 0 : navTarget(cur, -1) === null;
     q(".bk-next", el).disabled = two ? cur + 2 >= pages.length : navTarget(cur, 1) === null;
     try { localStorage.setItem("azb3.page", String(cur)); } catch (e) {}
@@ -5879,7 +5879,7 @@ window.SG_DIARY = (function () {
   function chips(list) {
     clearChips(); var w = document.createElement("div"); w.className = "sg-ch";
     list.forEach(function (c) { if (!c) return; var b = document.createElement("button"); b.type = "button"; b.className = "sg-c" + (c[2] ? " pri" : ""); b.textContent = c[0];
-      b.onclick = function () { if (busy) return; clearChips(); msg(c[0], "u"); try { if (!/^(Пропустить|Да, ведите|Нет, без записей)/.test(c[0])) { DI.crumb("c:" + c[0].replace(/^▶ /, "").slice(0, 28)); DI.rec({ mood: CUR.mood, step: c[0].replace(/^▶ /, "").slice(0, 60) }); } } catch (e) {} c[1](); }; w.appendChild(b); });
+      b.onclick = function () { if (busy) return; if (WAIT && WAIT.med) WAIT = null; clearChips(); msg(c[0], "u"); try { if (!/^(Пропустить|Да, ведите|Нет, без записей)/.test(c[0])) { DI.crumb("c:" + c[0].replace(/^▶ /, "").slice(0, 28)); DI.rec({ mood: CUR.mood, step: c[0].replace(/^▶ /, "").slice(0, 60) }); } } catch (e) {} c[1](); }; w.appendChild(b); });
     FEED.appendChild(w); scroll();
   }
   function card(k) { var p = PR[k], d = document.createElement("div"); d.className = "sg-card";
@@ -6124,7 +6124,7 @@ window.SG_DIARY = (function () {
       var ch = ((res && res.practices) || []).slice(0, 3).map(function (p) { return ["▶ " + p.name, function () {
         var B = window.__azbBridge; hide(); try { if (B && B.startPractice) B.startPractice(Object.assign({ dur: [1, 3, 10] }, p)); } catch (e) {} }]; });
       [[/стрельник/i, "Гимнастика Стрельниковой", 20], [/бутейк/i, "Метод Бутейко", 21], [/вим\s*хоф/i, "Метод Вима Хофа", 22]].forEach(function (l) { if (l[0].test(a + " " + t)) ch.unshift(["Открыть: " + l[1], function () { toBook(l[2]); }, 1]); });
-      if (window.__xRole && window.__xRole.id === "support") ch.unshift(["Расслабление по Джекобсону, 2 мин", pmr, 1]);
+      if (window.__xRole && window.__xRole.id === "support") ch.unshift(["Медитации", medMenu, 1]);
     if (!more) ch.unshift(["Расскажи подробнее", function () { ask("Расскажи подробнее: " + t, true); }, 1]); ch.push(["Подобрать практику", function () { askMood("Как вы себя ощущаете сейчас?"); }]); ch.push(["Спросить ещё", function () { s("Слушаю вас.", function () { IN.focus(); }); }]);
       chips(ch);
     }).catch(function () { ty.remove(); busy = false; s("Простите, ответ не дошёл. Попробуйте ещё раз чуть позже.", menu); });
@@ -6157,11 +6157,24 @@ window.SG_DIARY = (function () {
     if (k === "wim") { card(k); chips([["Начать", function () { start(k); }, 1], ["Не сейчас", function () { s(say("decline"), menu); }]]); return true; }
     start(k); return true;
   }
+  /* 19.12: просьба о медитации по имени или вообще — раньше уходила в общий чат, и там всегда предлагался Джекобсон */
+  function medKey(t) { t = norm(t); return /(шест|6).{0,6}фаз|шестифаз/.test(t) ? med6 : /джек[оа]бс|мышечн.{0,6}(релакс|расслаб)/.test(t) ? pmr : null; }
+  function medAsk(t) {
+    var k = medKey(t), n = norm(t);
+    if (!k && !/медитац|помедитир/.test(n)) return false;
+    if (/(что такое|расскаж|объясн|почему|зачем|чем отлич|как (работает|влияет)|противопоказ|можно ли|вред|польз)/.test(n)) return false;
+    var no6 = /(^| )(не|кроме|без) (\S+ ){0,2}(шест|6)/.test(n), noJ = /(^| )(не|кроме|без) (\S+ ){0,2}джек/.test(n);
+    if (noJ && !no6) { WAIT = null; med6(); return true; }
+    if (no6 && !noJ) { WAIT = null; pmr(); return true; }
+    if (/не (хочу|надо|нужн)/.test(n)) return false;
+    WAIT = null; if (k) k(); else medMenu(); return true;
+  }
   function free(t) {
     stopTalk(); msg(t, "u"); clearChips();
     if (L.safety.crisis.test(t)) { DI.rec({ mood: "нужна поддержка" }); WAIT = null;
       return s(say("crisis", { help: L.help[D.region] || L.help.eu }), function () { chips([["Поговорить", talk], ["Записаться к Сергию", function () { toBook(1); }]]); }); }
     if (L.safety.medical.test(t)) return s(say("medical"), menu);
+    if (medAsk(t)) return;
     if (direct(t)) return;
     if (window.__xRole && window.__xRole.id === "support" && t.length < 90 && /тревож|страшно|паник|плохо|тяжело|не могу|напряж|злюсь|стресс|устал|одинок|накрыл/i.test(t)) {
       WAIT = null; DI.crumb("c:стресс"); return s("Слышу вас. Давайте сначала телу: две минуты, без лишних слов.", function () { chips([["Расслабление по Джекобсону, 2 минуты", pmr, 1], ["Успокоить тело, 2 минуты", function () { gGround(supportAfterGround); }], ["Рассказать подробнее", function () { s("Я слушаю. Что сейчас происходит?", function () { WAIT = null; IN.focus(); }); }]]); });
@@ -6437,11 +6450,11 @@ window.SG_DIARY = (function () {
       var a = new Audio(PM_NM + ".mp3"), i = 0, done = false; a.preload = "auto"; PM_AU = a;
       a.onerror = function () { if (!done && PM === tok) { pmrEnd(); fallback(); } };
       a.onended = function () { if (PM !== tok) return; done = true; PM = null; if (PM_TM) { clearInterval(PM_TM); PM_TM = null; } PM_AU = null;
-        try { DI.rec({ mood: "расслабление", step: "ПМР Джекобсона" }); } catch (e) {}
+        try { DI.rec({ mood: "расслабление", step: PM_NM === "med6f" ? "Шестифазная медитация" : "ПМР Джекобсона" }); } catch (e) {}
         /* слова закончились: музыка играет ещё минуту и мягко затухает (6 с) */
         var ctl = document.getElementById("pmrCtl"); if (ctl) { if (ctl.children[0]) ctl.children[0].remove(); if (ctl.children[0]) ctl.children[0].onclick = function () { pmrEnd(); }; }
         PM_FT = setTimeout(function () { if (PM_G && PM_CX) { try { PM_G.gain.setValueAtTime(PM_G.gain.value, PM_CX.currentTime); PM_G.gain.linearRampToValueAtTime(0, PM_CX.currentTime + 6); } catch (e) {} } PM_FT = setTimeout(pmrEnd, 6500); }, 60000);
-        msgQuiet("Практика завершена. Побудьте ещё немного в этом состоянии. Как вы сейчас?"); chips([["Ещё раз", function () { pmrEnd(); pmr(); }], ["Разобраться в состоянии", function () { pmrEnd(); guided(); }], ["Связаться с психологом", psyOpen], ["Готово", function () { pmrEnd(); menu(); }]]); };
+        msgQuiet("Практика завершена. Побудьте ещё немного в этом состоянии. Как вы сейчас?"); chips([["Ещё раз", function () { pmrEnd(); (PM_NM === "med6f" ? med6 : pmr)(); }], ["Другая медитация", function () { pmrEnd(); medMenu(); }], ["Разобраться в состоянии", function () { pmrEnd(); guided(); }], ["Связаться с психологом", psyOpen], ["Готово", function () { pmrEnd(); menu(); }]]); };
       var stopIt = function () { pmrEnd(); pmrStop(); };
       a.play().then(function () {
         if (music) pmrMusic(1);
@@ -6459,14 +6472,17 @@ window.SG_DIARY = (function () {
     PM_NM = "med6f"; PM_MF = "med6_music.mp3";
     var tok = PM = {}; DI.crumb("med6");
     s("Шестифазная медитация, 12 минут: расслабление, обращение к Высшей силе, благодарность, прощение, цель дня и мягкий выход. Сядьте удобно, лучше в наушниках. Дыхание ведёт ровный счёт: пять секунд вдох, пять выдох.", function () {
-      chips([["Начать с музыкой", function () { pmrAudio(tok, menu, true); }, 1], ["Без музыки", function () { pmrAudio(tok, menu, false); }], ["Не сейчас", function () { PM = null; medMenu(); }]]); });
+      chips([["Начать с музыкой", function () { pmrAudio(tok, menu, true); }, 1], ["Без музыки", function () { pmrAudio(tok, menu, false); }], ["Не сейчас", function () { PM = null; medMenu(); }]]); medStart(tok, menu); });
   }
-  function medMenu() { msg("Какую медитацию выберем?"); chips([["Расслабление по Джекобсону, 4 мин", pmr, 1], ["Шестифазная медитация, 12 мин", med6], ["Назад", menu]]); }
+  /* ответ голосом: «начинай», «без музыки» */
+  function medStart(tok, fb) { WAIT = function (t) { var n = norm(t); if (PM !== tok) return free(t); if (/без музык/.test(n)) return pmrAudio(tok, fb, false); if (/^(да|давай|начн|начин|начать|поехали|включ|запус|с музык|хорошо|ок|готов)/.test(n)) return pmrAudio(tok, fb, true); PM = null; free(t); }; WAIT.med = 1; }
+  function medMenu() { msg("Какую медитацию выберем?"); chips([["Расслабление по Джекобсону, 4 мин", pmr, 1], ["Шестифазная медитация, 12 мин", med6], ["Назад", menu]]);
+    WAIT = function (t) { var n = norm(t), k = medKey(t) || (/втор|двенадц|12|длинн/.test(n) ? med6 : /перв|четыре|коротк|расслаб/.test(n) ? pmr : null); if (k) return k(); free(t); }; WAIT.med = 1; }
   function pmr() {
     PM_NM = "pmr_dzhekobson"; PM_MF = "pmr_music.mp3";
     var tok = PM = {}; DI.crumb("pmr");
     s("Расслабление по Джекобсону, около трёх минут. Если неприятно задерживать дыхание, напрягайтесь на ровном дыхании. Если где-то боль, эту группу пропустите.", function () {
-      chips([["Начать с музыкой", function () { pmrAudio(tok, function () { run(0); }, true); }, 1], ["Без музыки", function () { pmrAudio(tok, function () { run(0); }, false); }], ["Не сейчас", function () { PM = null; menu(); }]]); });
+      chips([["Начать с музыкой", function () { pmrAudio(tok, function () { run(0); }, true); }, 1], ["Без музыки", function () { pmrAudio(tok, function () { run(0); }, false); }], ["Не сейчас", function () { PM = null; menu(); }]]); medStart(tok, function () { run(0); }); });
     function run(i) {
       if (PM !== tok) return;
       if (i >= PM_S.length) { PM = null; try { DI.rec({ mood: "расслабление", step: "ПМР Джекобсона" }); } catch (e) {}
