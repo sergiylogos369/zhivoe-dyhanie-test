@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 3.6</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 3.7</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -7086,14 +7086,16 @@ window.SG_DIARY = (function () {
     "#xAp .ck{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:14px;background:#fffdf6;border:1px solid #d0c59a;margin-bottom:7px;font-size:14.5px}#xAp .ck input{width:20px;height:20px;accent-color:#56704a;flex:none}" +
     "#xAp .go{display:block;width:100%;border:0;border-radius:20px;padding:15px;margin-top:10px;font-weight:700;font-size:16.5px;color:#fff;background:linear-gradient(180deg,#6f9160,#4d6a42);box-shadow:0 8px 18px rgba(60,90,50,.4)}#xAp .go.gh{background:#ece5cd;color:#3f5636;box-shadow:none}" +
     "#xAp .stage{display:flex;justify-content:center;margin:6px 0}#xAp .stage svg{width:250px;height:250px}#xAp .ph{text-align:center;font:700 17px Georgia,serif;margin:4px 0}#xAp .cue{text-align:center;font:700 26px Georgia,serif;color:#3f5636;min-height:34px}#xAp .txt{text-align:center;font-size:14.5px;line-height:1.5;color:#44543a;background:#fffdf6;border-radius:16px;padding:12px;margin:8px 0;min-height:66px}#xAp .bar{height:7px;border-radius:9px;background:#e3dcc0;overflow:hidden}#xAp .bar i{display:block;height:100%;width:0;background:#6f9160}" +
-    "#xAp .ctl{display:flex;justify-content:center;gap:18px;margin-top:14px}#xAp .ctl button{width:56px;height:56px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}#xAp .note{font-size:13px;color:#7d7a58;text-align:center;line-height:1.45;margin-top:12px}";
+    "#apdn{position:fixed;right:14px;bottom:18px;width:52px;height:52px;border:0;border-radius:50%;background:#56704a;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.3);z-index:5;animation:apb 1.6s ease-in-out infinite}@keyframes apb{50%{transform:translateY(6px)}}#xAp .how{margin-top:8px;border-radius:16px;background:#fff6d8;border:1px solid #e2cd8a;padding:8px;text-align:center;font-size:14px}#xAp .how button{border:0;border-radius:999px;padding:7px 14px;margin:6px 4px 0;background:#ece5cd;color:#3f5636;font-weight:600}#xAp .ctl{display:flex;justify-content:center;gap:18px;margin-top:14px}#xAp .ctl button{width:56px;height:56px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}#xAp .note{font-size:13px;color:#7d7a58;text-align:center;line-height:1.45;margin-top:12px}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
-  var O = null, TM = null, AC = null, VA = null;
+  var O = null, TM = null, AC = null, VA = null, BACK_HOOK = null;
   var VOICE = { resist_x: "ap_resist_x.mp3" };
-  function stop() { if (VA) { try { VA.pause(); } catch (e) {} VA = null; } if (TM) { clearInterval(TM); TM = null; } if (AC) { try { AC.close(); } catch (e) {} AC = null; } }
+  function stop() { BACK_HOOK = null; if (VA) { try { VA.pause(); } catch (e) {} VA = null; } if (TM) { clearInterval(TM); TM = null; } if (AC) { try { AC.close(); } catch (e) {} AC = null; } }
   function close() { stop(); if (O) O.remove(); O = null; }
-  function frame(html, back) { O.innerHTML = '<button class="bk" type="button">‹ Назад</button>' + html; O.scrollTop = 0; O.querySelector(".bk").onclick = function () { stop(); back ? back() : close(); }; }
+  function frame(html, back) { O.innerHTML = '<button class="bk" type="button">‹ Назад</button>' + html; O.scrollTop = 0; O.querySelector(".bk").onclick = function () { if (BACK_HOOK) return BACK_HOOK(); stop(); back ? back() : close(); }; arrow(); }
+  function arrow() { var b = document.createElement("button"); b.type = "button"; b.id = "apdn"; b.setAttribute("aria-label", "Вниз"); b.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 9l7 7 7-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'; O.appendChild(b);
+    var upd = function () { if (O) b.style.display = O.scrollHeight - O.scrollTop - O.clientHeight > 30 ? "flex" : "none"; }; b.onclick = function () { O.scrollBy({ top: O.clientHeight * .7, behavior: "smooth" }); }; O.onscroll = upd; upd(); setTimeout(upd, 250); }
   function q(s) { return O.querySelector(s); }
   function each(s, f) { [].forEach.call(O.querySelectorAll(s), f); }
 
@@ -7122,7 +7124,7 @@ window.SG_DIARY = (function () {
       (p.min[1] && !p.pick2 ? '<label class="ck"><input type="checkbox" id="apx"><span>Короткий вариант, ' + String(p.min[1]).replace(".", ",") + " мин</span></label>" : "") +
       '<button class="go" id="apgo">Ничего этого нет — дальше</button>', home);
     each("[data-v]", function (b) { b.onclick = function () { opt.v = b.dataset.v; each("[data-v]", function (x) { x.classList.toggle("gh", x !== b); }); }; });
-    each("input[data-z]", function (c) { c.onchange = function () { q("#apgo").textContent = O.querySelector("input[data-z]:checked") ? "Отметил(а) — дальше" : "Ничего этого нет — дальше"; }; });
+    each("input[data-z]", function (c) { c.onchange = function () { q("#apgo").textContent = O.querySelector("input[data-z]:checked") ? "Отмечено — дальше" : "Ничего этого нет — дальше"; }; });
     q("#apgo").onclick = function () {
       var z = O.querySelector('input[data-z="C"]:checked') ? "C" : O.querySelector('input[data-z="B"]:checked') ? "B" : "A";
       opt.ex = !!(q("#apx") && q("#apx").checked);
@@ -7142,6 +7144,21 @@ window.SG_DIARY = (function () {
   }
 
   /* картинки */
+  /* фирменный тор: дышит и касается трёх колец, частицы идут внутрь на вдохе и наружу на выдохе */
+  var RING = [46, 68, 90];
+  function torus() {
+    var s = '<defs><radialGradient id="apgl"><stop offset="0%" stop-color="#ffe9ad" stop-opacity=".95"/><stop offset="100%" stop-color="#ffe9ad" stop-opacity="0"/></radialGradient></defs>';
+    RING.forEach(function (r) { s += '<circle class="apr" data-r="' + r + '" cx="100" cy="100" r="' + r + '" fill="none" stroke="#c49a3e" stroke-width="1" opacity=".35"/>'; });
+    s += '<circle id="apcore" cx="100" cy="100" r="34" fill="url(#apgl)"/><g id="apm" style="transform-origin:100px 100px"><g id="aprot">';
+    for (var i = 0; i < 26; i++) s += '<ellipse cx="135" cy="100" rx="55" ry="55" fill="none" stroke="' + (i % 2 ? "#6f9160" : "#b8933f") + '" stroke-width=".8" opacity=".7" transform="rotate(' + (i * 360 / 26).toFixed(2) + ' 100 100)"/>';
+    s += '</g></g><g id="apdots">'; for (var j = 0; j < 16; j++) s += '<circle r="' + (1.6 + j % 3 * .6) + '" fill="#d9a93f" opacity="0"/>'; return s + "</g>";
+  }
+  function fx(t, k, dir) {
+    var rot = q("#aprot"); if (!rot) return; rot.setAttribute("transform", "rotate(" + (t * 7 % 360).toFixed(1) + " 100 100)");
+    var R = 90 * k; each(".apr", function (c) { var hit = Math.abs(R - +c.getAttribute("data-r")) < 7; c.setAttribute("opacity", hit ? "1" : ".3"); c.setAttribute("stroke-width", hit ? "3" : "1"); });
+    var core = q("#apcore"); if (core) core.setAttribute("r", (22 + 34 * k).toFixed(1));
+    each("#apdots circle", function (c, n) { var u = (t * .22 + n / 16) % 1, v = dir > 0 ? 1 - u : u, a = n * 2.39996 + t * .15, d = 16 + 80 * v; c.setAttribute("cx", (100 + d * Math.cos(a)).toFixed(1)); c.setAttribute("cy", (100 + d * Math.sin(a)).toFixed(1)); c.setAttribute("opacity", dir ? (Math.sin(u * Math.PI) * .9).toFixed(2) : "0"); });
+  }
   function art(v) {
     var G = '<defs><radialGradient id="apg" cx="40%" cy="35%"><stop offset="0%" stop-color="#cfe3bd"/><stop offset="100%" stop-color="#5c7c4c"/></radialGradient><radialGradient id="apa" cx="40%" cy="35%"><stop offset="0%" stop-color="#ffe6a8"/><stop offset="100%" stop-color="#d08a3a"/></radialGradient></defs>';
     var s = '<svg viewBox="0 0 200 200">' + G;
@@ -7149,7 +7166,7 @@ window.SG_DIARY = (function () {
     else if (v === "candle") s += '<rect x="82" y="112" width="36" height="78" rx="6" fill="#f3ead0" stroke="#d0b87a"/><path d="M100 112v-12" stroke="#4a3b20" stroke-width="3"/><g id="apm" style="transform-origin:100px 100px"><path d="M100 40 C122 68 120 98 100 100 C80 98 78 68 100 40z" fill="url(#apa)"/><path d="M100 66 C110 80 108 94 100 96 C92 94 90 80 100 66z" fill="#fff4c4"/></g>';
     else if (v === "straw" || v === "frolov") { s += '<path d="M55 60h90l-10 128a8 8 0 0 1-8 7H73a8 8 0 0 1-8-7z" fill="#ffffff" opacity=".7" stroke="#9bb08a" stroke-width="2"/><path d="M61 118h78l-6 68a6 6 0 0 1-6 5H73a6 6 0 0 1-6-5z" fill="#9fc3c0" opacity=".65"/><path d="M150 14 L104 172" stroke="#c49a3e" stroke-width="9" stroke-linecap="round"/><g id="apb">'; for (var i = 0; i < 7; i++) s += '<circle cx="' + (90 + (i % 3) * 12) + '" cy="172" r="' + (3 + i % 3) + '" fill="#fff" stroke="#6f9160" opacity="0"/>'; s += '</g><circle id="apm" cx="100" cy="36" r="17" fill="url(#apg)" style="transform-origin:100px 36px"/>'; }
     else if (v === "hum") { s += '<g id="apw" fill="none" stroke="#6f9160" stroke-width="3">'; [48, 66, 84].forEach(function (r) { s += '<circle cx="100" cy="100" r="' + r + '" opacity="0"/>'; }); s += '</g><g id="apm" style="transform-origin:100px 100px"><circle cx="100" cy="100" r="62" fill="url(#apg)"/></g><text x="100" y="110" text-anchor="middle" font-size="28" fill="#fff" font-family="Georgia">м-м-м</text>'; }
-    else s += '<circle cx="100" cy="100" r="94" fill="none" stroke="#c49a3e" stroke-width="1.5" stroke-dasharray="3 7"/><g id="apm" style="transform-origin:100px 100px"><circle cx="100" cy="100" r="80" fill="url(#apg)"/><circle cx="80" cy="76" r="20" fill="#fff" opacity=".25"/></g>';
+    else s += torus(); if (0) s += '<circle cx="100" cy="100" r="94" fill="none" stroke="#c49a3e" stroke-width="1.5" stroke-dasharray="3 7"/><g id="apm" style="transform-origin:100px 100px"><circle cx="100" cy="100" r="80" fill="url(#apg)"/><circle cx="80" cy="76" r="20" fill="#fff" opacity=".25"/></g>';
     return s + "</svg>";
   }
   function tone(f) { if (!AC || (VA && !VA.paused)) return; try { var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.frequency.value = f; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + .7); o.start(t); o.stop(t + .75); } catch (e) {} }
@@ -7159,7 +7176,7 @@ window.SG_DIARY = (function () {
   function play(p, z, opt) {
     stop();
     var ph = phases(p, z, opt.ex, opt.v, opt), sc = script(p.id, z, opt.ex, opt.v), i = 0, t = 0, paused = false, last = Date.now(), seg = -1, rec = { title: p.title, t: Date.now() }, cpOn = 0;
-    var total = ph.reduce(function (a, x) { return a + x.d; }, 0), done = 0;
+    var howOff = 0, total = ph.reduce(function (a, x) { return a + x.d; }, 0), done = 0;
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
     var vk = null; if (window.__apT) Object.keys(VOICE).forEach(function (k) { if (window.__apT[k] === sc) vk = k; });
     if (vk) { VA = new Audio(VOICE[vk]); VA.play().catch(function () {}); }
@@ -7170,20 +7187,50 @@ window.SG_DIARY = (function () {
         '<div class="bar"><i id="apl"></i></div><div class="ctl"><button id="app" style="background:#5f7d52">' + IC.p + '</button><button id="apn" style="background:#c49a3e" title="Следующий этап">' + IC.n + '</button><button id="aps" style="background:#b5473a">' + IC.s + "</button></div>", function () { setup(p); });
       q("#app").onclick = function () { paused = !paused; this.innerHTML = paused ? IC.y : IC.p; if (VA) { if (paused) VA.pause(); else VA.play().catch(function () {}); } };
       q("#apn").onclick = function () { next(); if (VA && TM) try { VA.currentTime = done; } catch (e) {} };
-      q("#aps").onclick = function () { stop(); home(); };
+      q("#aps").onclick = interrupt; BACK_HOOK = interrupt;
+      if (i > 0) { var h = document.createElement("div"); h.className = "how"; h.innerHTML = 'Как вы сейчас?<br><button type="button">Хорошо, продолжаю</button><button type="button">Не очень</button>'; q(".ctl").insertAdjacentElement("beforebegin", h);
+        var bs = h.querySelectorAll("button"); bs[0].onclick = function () { h.remove(); arrow(); }; bs[1].onclick = interrupt; clearTimeout(howOff); howOff = setTimeout(function () { h.remove(); }, 15000); arrow(); }
       if (q("#apez")) q("#apez").onclick = function () { opt.easy = true; var k = p.build(z, opt.ex, opt.v, opt); ph[i] = k[i]; show(); };
       if (q("#apcp")) q("#apcp").onclick = function () {
         if (!cpOn) { cpOn = Date.now(); this.textContent = "Стоп — хочу вдохнуть"; }
         else { var sec = Math.round((Date.now() - cpOn) / 1000); cpOn = 0; rec[F.a] = sec; this.textContent = "Ваша пауза: " + sec + " с. Дышите спокойно"; this.disabled = true; t = Math.max(t, F.d - 12); }
       };
     }
+    function hold(on) { paused = on; if (VA) { if (on) VA.pause(); else VA.play().catch(function () {}); } }
+    function interrupt() {
+      hold(true); BACK_HOOK = null;
+      var at = ph[i].n;
+      frame('<h1>Вы прервали практику</h1><div class="txt">Ничего страшного: остановиться — тоже забота о себе. Как вы сейчас? Ответ поможет собрать вашу статистику в «Моём дневнике». Он хранится только на вашем устройстве.</div>' +
+        ["Спокойнее", "Так же", "Напряжённее", "Неприятные ощущения: кашель, головокружение"].map(function (a, n) { return '<button class="go gh" data-st="' + n + '">' + a + "</button>"; }).join("") +
+        '<button class="go" id="apcont">Продолжить практику</button>', resume);
+      q("#apcont").onclick = resume;
+      each("[data-st]", function (b) { b.onclick = function () { var n = +b.dataset.st; offer(["спокойнее", "так же", "напряжённее", "неприятные ощущения"][n], n >= 2, at, resume); }; });
+    }
+    function resume() { if (!TM) return home(); show(); hold(false); }
+    function diary(after, where) {
+      var D = window.SG_DIARY; if (!D || D.d.consent !== true) return false;
+      D.rec({ mood: "итог", practice: p.title, after: after, step: where }); return true;
+    }
+    function offer(after, bad, where, back) {
+      rec.after = after; var S = ld(); S.log.push(rec); S.log = S.log.slice(-30); sv(S);
+      var saved = diary(after, where), dl = '<div class="note">' + (saved ? "Записано в «Мой дневник» на этом устройстве." : "Дневник пока выключен.") + "</div>";
+      var msg = bad ? (after === "неприятные ощущения" ? "Остановитесь и дышите как дышится. Сделайте глоток тёплой воды. Если не проходит, болит грудь или трудно дышать — обратитесь к врачу." : "Не нужно себя заставлять. Давайте выберем что-то совсем мягкое: можно просто слушать.") : "Хорошо, что вы прислушались к себе. Вот что можно попробовать дальше.";
+      var it = [["med", "🎧 Просто послушать медитацию"]];
+      if (!bad) { it.push(["but", "👃 Бутейко: тихое дыхание"]); if (z === "A") it.push(["strel", "💨 Гимнастика Стрельниковой"]); }
+      else it.push(["list", "🌿 Другие мягкие практики"]);
+      it.push(["diary", "📖 Открыть «Мой дневник»"]);
+      stop();
+      frame("<h1>Спасибо</h1><div class=\"txt\">" + msg + "</div>" + (saved ? "" : '<button class="go gh" id="apon">Включить дневник и записать (только на этом устройстве)</button>') + dl +
+        it.map(function (x) { return '<button class="it" data-go="' + x[0] + '"><span><b>' + x[1] + "</b></span></button>"; }).join(""), home);
+      if (q("#apon")) q("#apon").onclick = function () { var D = window.SG_DIARY; if (D) { D.d.consent = true; diary(after, where); } this.textContent = "Записано"; this.disabled = true; };
+      each("[data-go]", function (b) { b.onclick = function () { goTo(b.dataset.go); }; });
+    }
     function next() { done += ph[i].d; i++; t = 0; cpOn = 0; if (i >= ph.length) return finish(); tone(660); show(); }
     function finish() {
       stop();
       frame('<h1>Практика завершена</h1><p class="sub">Как вы сейчас по сравнению с началом?</p>' + (rec.cp1 ? '<div class="txt">Контрольная пауза: до ' + rec.cp1 + " с, после " + (rec.cp2 || "—") + " с</div>" : "") +
         ["Легче", "Так же", "Хуже"].map(function (a) { return '<button class="go' + (a === "Легче" ? "" : " gh") + '" data-a="' + a + '">' + a + "</button>"; }).join(""), home);
-      each("[data-a]", function (b) { b.onclick = function () { rec.after = b.dataset.a.toLowerCase(); var S = ld(); S.log.push(rec); S.log = S.log.slice(-30); sv(S);
-        if (rec.after === "хуже") { frame('<h1>Остановимся</h1><div class="txt">Отдохните и понаблюдайте за собой. Если не проходит или становится хуже — обратитесь к врачу.</div><button class="go" id="apb">К списку</button>', home); q("#apb").onclick = home; } else home(); }; });
+      each("[data-a]", function (b) { b.onclick = function () { var a = b.dataset.a.toLowerCase(); offer(a, a === "хуже", "до конца"); }; });
     }
     function tick() {
       var now = Date.now(), dt = (now - last) / 1000; last = now; if (paused) return; t += dt; var F = ph[i];
@@ -7207,6 +7254,7 @@ window.SG_DIARY = (function () {
         q("#apc").textContent = cue;
         var m = q("#apm");
         if (m) m.style.transform = F.v === "candle" ? (idx === 2 ? "rotate(" + (24 + 3 * Math.sin(t * 9)) + "deg) scale(.85)" : "rotate(" + (2 * Math.sin(t * 5)) + "deg)") : "scale(" + k.toFixed(3) + ")";
+        fx(t, k, F.r ? (idx === 0 ? 1 : idx === 2 ? -1 : 0) : 0);
         each("#apb circle", function (c, n) { var u = (t * .6 + n / 7) % 1; c.setAttribute("cy", (172 - 52 * u).toFixed(1)); c.setAttribute("opacity", bub ? (1 - u * .5).toFixed(2) : 0); });
         each("#apw circle", function (c, n) { c.setAttribute("opacity", bub ? (.25 + .25 * Math.sin(t * 8 - n * 1.4)).toFixed(2) : 0); });
       }
@@ -7217,6 +7265,15 @@ window.SG_DIARY = (function () {
     show(); TM = setInterval(tick, 80);
   }
 
+  /* мягкий переход дальше, не выходя из приложения */
+  function goTo(k) {
+    if (k === "but") return setup(LIST[0]);
+    if (k === "list") return home("sos");
+    var sel = k === "strel" ? '[data-act="go_strel"]' : k === "diary" ? '.bk-toc [data-act="diary"], [data-act="diary"]' : null;
+    var el = sel ? document.querySelector(sel) : [].filter.call(document.querySelectorAll('.bk-line[data-act="go_c6"]'), function (x) { return /Медитации/.test(x.textContent); })[0];
+    if (!el) return home();
+    close(); el.click();
+  }
   window.__xOpenAp = function (id) { close(); O = document.createElement("div"); O.id = "xAp"; document.body.appendChild(O); var p = LIST.filter(function (x) { return x.id === id; })[0]; if (p) { CUR = ""; return setup(p); } CUR = GR.some(function (g) { return g[0] === id; }) ? id : ""; home(); };
 
   /* отдельный блок «Аптека дыхания» в Содержании: между Мастерской и Библиотекой */
@@ -7240,18 +7297,18 @@ window.SG_DIARY = (function () {
 
 /* 19.12: сценарии озвучивания (Gemini, PROPOSED) — показываются на экране по времени: [секунда, реплика] */
 window.__apT = {
- resist: [[0,"Открываем раздел Аптека. Протокол: респираторный тренинг сопротивлением для поддержки при простуде."],[8,"Убедись, что нет высокой температуры и резкой боли в груди. Сядь удобно с прямой спиной."],[17,"Положи ладони на нижние рёбра. Сделаем шесть мягких настроек: четыре секунды вдох, шесть — выдох."],[90,"Переходим к первой ступени — выдох с мягким сопротивлением для раскрытия дыхательных путей."],[98,"Спокойный вдох носом — четыре секунды…"],[104,"Сложи губы узкой трубочкой. Ровный, тёплый выдох через сопротивление — восемь секунд."],[114,"Щёки расслаблены, работают только рёбра и диафрагма. Вдох четыре… выдох с сопротивлением восемь."],[270,"Вторая ступень — мягкое двухфазное сопротивление на вдохе и выдохе."],[278,"Тонкий, контролируемый вдох с лёгким сопротивлением — четыре секунды… микропауза…"],[285,"И плавный выдох через сопротивление губ — семь секунд."],[420,"Отпусти сопротивление. Перейди на тихое, свободное дыхание носом без счёта."],[460,"Почувствуй тепло в грудной клетке и свободу в дыхательных путях. Организм включает режим восстановления."],[500,"Практика завершена. Сохрани тепло и покой."]],
- resist_x: [[0,"Открываем экспресс-модуль Аптеки. Мягкий дренаж и согревание."],[6,"Проверь, что нет высокой температуры. Сядь удобно, плечи расслаблены."],[14,"Ладони на нижние рёбра. Сделаем три спокойных вдоха для настройки."],[30,"Начинаем мягкий выдох с сопротивлением. Вдох носом на четыре секунды."],[36,"Губы узкой трубочкой. Ровный выдох через сопротивление — восемь секунд."],[46,"Щёки расслаблены. Работает только живот и нижние рёбра."],[52,"Повторяем ровный ритм. Вдох четыре… выдох восемь."],[195,"Если хочется откашляться, остановись и мягко сделай это."],[202,"Отпусти сопротивление губ. Перейди на тихое дыхание носом."],[240,"Почувствуй тепло в груди. Дыхание стало шире и спокойнее."],[263,"Экспресс-практика завершена. Береги тепло."]],
- resist_w: [[0,"Раздел Аптека. Сопротивление на выдохе с водой."],[7,"Опусти трубочку в воду на два–три сантиметра. Не глубже."],[15,"Вдох спокойный через нос. Выдох ровный в трубочку."],[22,"Следи за пузырьками. Они должны идти ровно и мелко."],[28,"Без толчков и напряжения щёк. Вдох четыре… выдох восемь."],[215,"Поставь стакан. Сделай два свободных носовых вдоха."],[240,"Продолжаем мягкий дренаж. Спокойно, без усилия."],[425,"Отложи трубочку. Понаблюдай за свободным потоком воздуха."],[495,"Дыхательные пути мягко раскрыты. Практика завершена."]],
- resist_b: [[0,"Включаем бережный режим. Работаем вполсилы, без нагрузки."],[8,"Сопротивление совсем лёгкое. Только мягкий выдох через полуоткрытые губы."],[16,"Вдох на три секунды. Выдох на пять–шесть. Без пауз."],[140,"Если нос полностью заложен, вдыхай мягко через рот."],[148,"Главная задача сейчас — не уставать. Просто согревать дыхание."],[215,"Отпусти любой счёт. Отдыхай в своём естественном ритме."],[250,"Бережная сессия завершена. Выпей тёплой воды."]],
- frolov: [[0,"Переходим к протоколу раздела Аптека — эндогенное дыхание по методу Фролова."],[8,"Сядь ровно. Грудная клетка неподвижна, дыхание ведёт только живот. Если используешь тренажёр — возьми мундштук; без тренажёра работаем через узкую щель губ."],[20,"Калибровка: мягкий вдох животом на две секунды, плавный выдох на шесть."],[90,"Первая ступень — цикл двенадцать секунд. Короткий вдох животом на две секунды…"],[95,"И ровный, непрерывный выдох через сопротивление — десять секунд."],[107,"Вдох животом — два… выдох тонкой струйкой — десять. Тепло начинает расходиться по сосудам."],[270,"Вторая ступень — цикл шестнадцать секунд. Вдох животом — два… выдох через сопротивление — четырнадцать."],[510,"Третья ступень — двадцать секунд. Если комфортно, вдох два, сверхплавный выдох восемнадцать. Никакой борьбы за воздух."],[630,"Отложи тренажёр или отпусти сопротивление губ. Переходим на свободное носовое дыхание четыре на шесть."],[680,"Почувствуй тёплые ладони и стопы."],[712,"Практика завершена."]],
- frolov_x: [[0,"Адаптационный модуль метода Фролова. Шесть минут спокойной настройки."],[8,"Сядь ровно. Грудная клетка неподвижна. Дышит только живот."],[17,"Первая минута — знакомство с животом. Вдох два… выдох шесть."],[80,"Переходим на цикл десять секунд. Короткий вдох животом — две секунды."],[86,"Плавный выдох через сопротивление — восемь секунд."],[96,"Следующий вдох должен оставаться тихим. Никакой жадности к воздуху."],[280,"Отпусти сопротивление. Свободное дыхание носом четыре на шесть."],[335,"Замечай тепло в ладонях."],[355,"Вводная практика завершена."]],
- frolov_t: [[0,"Эндогенное дыхание на тренажёре Фролова."],[7,"Убедись, что воды двенадцать–двадцать миллилитров. Обхвати мундштук."],[16,"Короткий вдох животом на две секунды. Грудная клетка спокойна."],[22,"Плавный выдох в аппарат. Мелкое, ровное бульканье воды."],[35,"Первая ступень — цикл двенадцать секунд. Вдох два… выдох десять."],[220,"Вторая ступень — четырнадцать секунд. Если тяжело — останься на десяти."],[465,"Снова проверь правило комфорта. После выдоха вдох остаётся тихим."],[650,"Отложи тренажёр. Переходим на свободное дыхание носом."],[710,"Практика завершена."]],
- frolov_b: [[0,"Эндогенное дыхание в щадящем режиме. Работаем не выше двенадцати секунд."],[9,"Вдох животом — две секунды. Выдох через сопротивление — восемь или десять."],[17,"Пиковую ступень сегодня пропускаем. Бережём ресурс сердца и дыхания."],[265,"Отпусти сопротивление. Спокойное дыхание без счёта."],[320,"Сессия завершена. Тёплого отдыха."]],
- buteyko: [[90,"Начинаем первый раунд. Не задерживай воздух силой — просто расслабь грудь и диафрагму так, чтобы каждый вдох стал на двадцать процентов меньше и тише."],[112,"Появилось лёгкое, комфортное ощущение нехватки воздуха. Удерживай это мягкое состояние без напряжения."],[205,"Челюсть свободна, дыхание почти неслышное."],[270,"Перерыв на одну минуту. Отпусти контроль и подыши свободно. Если нос заложен — сделай две мягкие пятисекундные паузы после выдоха."],[330,"Второй раунд тихого дыхания. Снова мягко расслабь диафрагму, уменьшая глубину вдоха."],[430,"Ладони теплеют, дыхание становится лёгким, экономным и спокойным."]],
- buteyko_x: [[0,"Экспресс-модуль Бутейко. Мягкая разблокировка носа."],[7,"Сядь прямо. Рот закрыт, язык спокойно на нёбе."],[15,"Обычный спокойный вдох… обычный спокойный выдох…"],[22,"Зажми нос пальцами. Слегка кивни головой. Пять секунд без воздуха: раз… два… три… четыре… пять."],[31,"Отпусти нос. Сделай тихий, маленький вдох только через нос."],[55,"Второй повтор. Спокойный выдох… мягкая пауза… лёгкий кивок. Раз… два… три… четыре… пять."],[65,"Отпусти. Дыши тихо и незаметно. Расслабь плечи."],[100,"Переходим на уменьшение глубины дыхания. На пятнадцать процентов меньше."],[255,"Ощущение тепла в носоглотке и руках."],[293,"Практика завершена. Сохраняй тихое носовое дыхание."]]
+ resist: [[0,"Открываем раздел Аптека. Протокол: респираторный тренинг сопротивлением для поддержки при простуде."],[8,"Убедитесь, что нет высокой температуры и резкой боли в груди. Сядьте удобно с прямой спиной."],[17,"Положите ладони на нижние рёбра. Сделаем шесть мягких настроек: четыре секунды вдох, шесть — выдох."],[90,"Переходим к первой ступени — выдох с мягким сопротивлением для раскрытия дыхательных путей."],[98,"Спокойный вдох носом — четыре секунды…"],[104,"Сложите губы узкой трубочкой. Ровный, тёплый выдох через сопротивление — восемь секунд."],[114,"Щёки расслаблены, работают только рёбра и диафрагма. Вдох четыре… выдох с сопротивлением восемь."],[270,"Вторая ступень — мягкое двухфазное сопротивление на вдохе и выдохе."],[278,"Тонкий, контролируемый вдох с лёгким сопротивлением — четыре секунды… микропауза…"],[285,"И плавный выдох через сопротивление губ — семь секунд."],[420,"Отпустите сопротивление. Перейдите на тихое, свободное дыхание носом без счёта."],[460,"Почувствуйте тепло в грудной клетке и свободу в дыхательных путях. Организм включает режим восстановления."],[500,"Практика завершена. Сохраните тепло и покой."]],
+ resist_x: [[0,"Открываем экспресс-модуль Аптеки. Мягкий дренаж и согревание."],[6,"Проверьте, что нет высокой температуры. Сядьте удобно, плечи расслаблены."],[14,"Ладони на нижние рёбра. Сделаем три спокойных вдоха для настройки."],[30,"Начинаем мягкий выдох с сопротивлением. Вдох носом на четыре секунды."],[36,"Губы узкой трубочкой. Ровный выдох через сопротивление — восемь секунд."],[46,"Щёки расслаблены. Работает только живот и нижние рёбра."],[52,"Повторяем ровный ритм. Вдох четыре… выдох восемь."],[195,"Если хочется откашляться, остановитесь и мягко сделайте это."],[202,"Отпустите сопротивление губ. Перейдите на тихое дыхание носом."],[240,"Почувствуйте тепло в груди. Дыхание стало шире и спокойнее."],[263,"Экспресс-практика завершена. Берегите тепло."]],
+ resist_w: [[0,"Раздел Аптека. Сопротивление на выдохе с водой."],[7,"Опустите трубочку в воду на два–три сантиметра. Не глубже."],[15,"Вдох спокойный через нос. Выдох ровный в трубочку."],[22,"Следите за пузырьками. Они должны идти ровно и мелко."],[28,"Без толчков и напряжения щёк. Вдох четыре… выдох восемь."],[215,"Поставьте стакан. Сделайте два свободных носовых вдоха."],[240,"Продолжаем мягкий дренаж. Спокойно, без усилия."],[425,"Отложите трубочку. Понаблюдайте за свободным потоком воздуха."],[495,"Дыхательные пути мягко раскрыты. Практика завершена."]],
+ resist_b: [[0,"Включаем бережный режим. Работаем вполсилы, без нагрузки."],[8,"Сопротивление совсем лёгкое. Только мягкий выдох через полуоткрытые губы."],[16,"Вдох на три секунды. Выдох на пять–шесть. Без пауз."],[140,"Если нос полностью заложен, вдыхайте мягко через рот."],[148,"Главная задача сейчас — не уставать. Просто согревать дыхание."],[215,"Отпустите любой счёт. Отдыхайте в своём естественном ритме."],[250,"Бережная сессия завершена. Выпейте тёплой воды."]],
+ frolov: [[0,"Переходим к протоколу раздела Аптека — эндогенное дыхание по методу Фролова."],[8,"Сядьте ровно. Грудная клетка неподвижна, дыхание ведёт только живот. Если используете тренажёр — возьмите мундштук; без тренажёра работаем через узкую щель губ."],[20,"Калибровка: мягкий вдох животом на две секунды, плавный выдох на шесть."],[90,"Первая ступень — цикл двенадцать секунд. Короткий вдох животом на две секунды…"],[95,"И ровный, непрерывный выдох через сопротивление — десять секунд."],[107,"Вдох животом — два… выдох тонкой струйкой — десять. Тепло начинает расходиться по сосудам."],[270,"Вторая ступень — цикл шестнадцать секунд. Вдох животом — два… выдох через сопротивление — четырнадцать."],[510,"Третья ступень — двадцать секунд. Если комфортно, вдох два, сверхплавный выдох восемнадцать. Никакой борьбы за воздух."],[630,"Отложите тренажёр или отпустите сопротивление губ. Переходим на свободное носовое дыхание четыре на шесть."],[680,"Почувствуйте тёплые ладони и стопы."],[712,"Практика завершена."]],
+ frolov_x: [[0,"Адаптационный модуль метода Фролова. Шесть минут спокойной настройки."],[8,"Сядьте ровно. Грудная клетка неподвижна. Дышит только живот."],[17,"Первая минута — знакомство с животом. Вдох два… выдох шесть."],[80,"Переходим на цикл десять секунд. Короткий вдох животом — две секунды."],[86,"Плавный выдох через сопротивление — восемь секунд."],[96,"Следующий вдох должен оставаться тихим. Никакой жадности к воздуху."],[280,"Отпустите сопротивление. Свободное дыхание носом четыре на шесть."],[335,"Замечайте тепло в ладонях."],[355,"Вводная практика завершена."]],
+ frolov_t: [[0,"Эндогенное дыхание на тренажёре Фролова."],[7,"Убедитесь, что воды двенадцать–двадцать миллилитров. Обхватите мундштук."],[16,"Короткий вдох животом на две секунды. Грудная клетка спокойна."],[22,"Плавный выдох в аппарат. Мелкое, ровное бульканье воды."],[35,"Первая ступень — цикл двенадцать секунд. Вдох два… выдох десять."],[220,"Вторая ступень — четырнадцать секунд. Если тяжело — останьтесь на десяти."],[465,"Снова проверьте правило комфорта. После выдоха вдох остаётся тихим."],[650,"Отложите тренажёр. Переходим на свободное дыхание носом."],[710,"Практика завершена."]],
+ frolov_b: [[0,"Эндогенное дыхание в щадящем режиме. Работаем не выше двенадцати секунд."],[9,"Вдох животом — две секунды. Выдох через сопротивление — восемь или десять."],[17,"Пиковую ступень сегодня пропускаем. Бережём ресурс сердца и дыхания."],[265,"Отпустите сопротивление. Спокойное дыхание без счёта."],[320,"Сессия завершена. Тёплого отдыха."]],
+ buteyko: [[90,"Начинаем первый раунд. Не задерживайте воздух силой — просто расслабьте грудь и диафрагму так, чтобы каждый вдох стал на двадцать процентов меньше и тише."],[112,"Появилось лёгкое, комфортное ощущение нехватки воздуха. Удерживайте это мягкое состояние без напряжения."],[205,"Челюсть свободна, дыхание почти неслышное."],[270,"Перерыв на одну минуту. Отпустите контроль и подышите свободно. Если нос заложен — сделайте две мягкие пятисекундные паузы после выдоха."],[330,"Второй раунд тихого дыхания. Снова мягко расслабьте диафрагму, уменьшая глубину вдоха."],[430,"Ладони теплеют, дыхание становится лёгким, экономным и спокойным."]],
+ buteyko_x: [[0,"Экспресс-модуль Бутейко. Мягкая разблокировка носа."],[7,"Сядьте прямо. Рот закрыт, язык спокойно на нёбе."],[15,"Обычный спокойный вдох… обычный спокойный выдох…"],[22,"Зажмите нос пальцами. Слегка кивните головой. Пять секунд без воздуха: раз… два… три… четыре… пять."],[31,"Отпустите нос. Сделайте тихий, маленький вдох только через нос."],[55,"Второй повтор. Спокойный выдох… мягкая пауза… лёгкий кивок. Раз… два… три… четыре… пять."],[65,"Отпустите. Дышите тихо и незаметно. Расслабьте плечи."],[100,"Переходим на уменьшение глубины дыхания. На пятнадцать процентов меньше."],[255,"Ощущение тепла в носоглотке и руках."],[293,"Практика завершена. Сохраняйте тихое носовое дыхание."]]
 };
-window.__apRed = ["Сейчас активные дыхательные упражнения заблокированы для твоей безопасности.","Глаза остаются открытыми. Ляг или удобно откинься на спинку.","Ничего не меняй в дыхании. Не считай и не задерживай воздух.","Просто наблюдай, как тело само вдыхает и выдыхает.","Поставь рядом тёплую воду. Сделай пару маленьких глотков.","При высокой температуре или боли в груди обязательно обратись к врачу. Если трудно дышать или есть кровь — вызывай скорую.","Я рядом. Отдыхай спокойно."];
+window.__apRed = ["Сейчас активные дыхательные упражнения заблокированы для вашей безопасности.","Глаза остаются открытыми. Лягте или удобно откиньтесь на спинку.","Ничего не меняйте в дыхании. Не считайте и не задерживайте воздух.","Просто наблюдайте, как тело само вдыхает и выдыхает.","Поставьте рядом тёплую воду. Сделайте пару маленьких глотков.","При высокой температуре или боли в груди обязательно обратитесь к врачу. Если трудно дышать или есть кровь — вызывайте скорую.","Я рядом. Отдыхайте спокойно."];
 
 </script>
 </body></html>
