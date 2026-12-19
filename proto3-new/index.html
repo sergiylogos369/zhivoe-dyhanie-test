@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 3.5</title>
+<!doctype html><html lang="ru"><head><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content"></head><body><title>Азбука · новый макет 3.6</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
@@ -7089,18 +7089,23 @@ window.SG_DIARY = (function () {
     "#xAp .ctl{display:flex;justify-content:center;gap:18px;margin-top:14px}#xAp .ctl button{width:56px;height:56px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}#xAp .note{font-size:13px;color:#7d7a58;text-align:center;line-height:1.45;margin-top:12px}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
-  var O = null, TM = null, AC = null;
-  function stop() { if (TM) { clearInterval(TM); TM = null; } if (AC) { try { AC.close(); } catch (e) {} AC = null; } }
+  var O = null, TM = null, AC = null, VA = null;
+  var VOICE = { resist_x: "ap_resist_x.mp3" };
+  function stop() { if (VA) { try { VA.pause(); } catch (e) {} VA = null; } if (TM) { clearInterval(TM); TM = null; } if (AC) { try { AC.close(); } catch (e) {} AC = null; } }
   function close() { stop(); if (O) O.remove(); O = null; }
   function frame(html, back) { O.innerHTML = '<button class="bk" type="button">‹ Назад</button>' + html; O.scrollTop = 0; O.querySelector(".bk").onclick = function () { stop(); back ? back() : close(); }; }
   function q(s) { return O.querySelector(s); }
   function each(s, f) { [].forEach.call(O.querySelectorAll(s), f); }
 
-  function home() {
+  var GR = [["nose", "Простуда и заложенный нос", "как дышать при заложенном носе, гимнастика при простуде", ["buteyko", "resist"]], ["cough", "Кашель и мокрота", "гимнастика от кашля, отхождение мокроты", ["cough", "resist"]], ["rehab", "Восстановление после болезни", "восстановление дыхания после вируса", ["rehab", "frolov"]], ["sos", "Стресс, паника, головная боль", "как успокоить дыхание, головная боль напряжения", ["panic", "stress", "head"]]];
+  var CUR = "";
+  function home(gid) {
+    CUR = typeof gid === "string" ? gid : CUR;
+    var list = GR.filter(function (g) { return !CUR || g[0] === CUR; });
     var S = ld(), last = S.log[S.log.length - 1];
-    frame('<h1>Аптека дыхания</h1><p class="sub">Выберите, что сейчас беспокоит</p>' +
-      [["Восстановление после вируса и простуды", "заложенный нос, кашель, дыхание после болезни", ["buteyko", "resist", "cough", "rehab"]], ["Экстренная помощь", "паника, острый стресс, головная боль напряжения", ["panic", "stress", "head"]], ["Тренировка и адаптация", "замер паузы и эндогенное дыхание", ["frolov", "buteyko"]]].map(function (g) {
-        return '<h3 style="font:700 15px Georgia,serif;margin:16px 0 2px">' + g[0] + '</h3><div style="font-size:12px;color:#8a8a6a;margin-bottom:8px">' + g[1] + "</div>" + g[2].map(function (id) { var p = LIST.filter(function (x) { return x.id === id; })[0]; return '<button class="it" data-p="' + p.id + '"><i>' + p.ic + "</i><span><b>" + p.title + "</b><span>" + p.sub + " · " + String(p.min[0]).replace(".", ",") + " мин</span></span></button>"; }).join(""); }).join("") +
+    frame('<h1>' + (CUR ? list[0][1] : "Аптека дыхания") + '</h1><p class="sub">' + (CUR ? list[0][2] : "Выберите, что сейчас беспокоит") + "</p>" +
+      list.map(function (g) {
+        return (CUR ? "" : '<h3 style="font:700 15px Georgia,serif;margin:16px 0 2px">' + g[1] + '</h3><div style="font-size:12px;color:#8a8a6a;margin-bottom:8px">' + g[2] + "</div>") + g[3].map(function (id) { var p = LIST.filter(function (x) { return x.id === id; })[0]; return '<button class="it" data-p="' + p.id + '"><i>' + p.ic + "</i><span><b>" + p.title + "</b><span>" + p.sub + " · " + String(p.min[0]).replace(".", ",") + " мин</span></span></button>"; }).join(""); }).join("") +
       (last ? '<p class="note">В прошлый раз: ' + last.title + (last.cp1 ? ", пауза " + last.cp1 + " → " + (last.cp2 || "—") + " с" : "") + (last.after ? ", стало: " + last.after : "") + "</p>" : ""));
     each(".it", function (b) { b.onclick = function () { setup(LIST.filter(function (p) { return p.id === b.dataset.p; })[0]); }; });
   }
@@ -7147,7 +7152,7 @@ window.SG_DIARY = (function () {
     else s += '<circle cx="100" cy="100" r="94" fill="none" stroke="#c49a3e" stroke-width="1.5" stroke-dasharray="3 7"/><g id="apm" style="transform-origin:100px 100px"><circle cx="100" cy="100" r="80" fill="url(#apg)"/><circle cx="80" cy="76" r="20" fill="#fff" opacity=".25"/></g>';
     return s + "</svg>";
   }
-  function tone(f) { if (!AC) return; try { var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.frequency.value = f; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + .7); o.start(t); o.stop(t + .75); } catch (e) {} }
+  function tone(f) { if (!AC || (VA && !VA.paused)) return; try { var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.frequency.value = f; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + .7); o.start(t); o.stop(t + .75); } catch (e) {} }
 
   var IC = { p: '<svg viewBox="0 0 24 24" width="24" height="24"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="#fff"/></svg>', y: '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.2v13.6L19 12z" fill="#fff"/></svg>', s: '<svg viewBox="0 0 24 24" width="24" height="24"><rect x="5" y="5" width="14" height="14" rx="2.4" fill="#fff"/></svg>', n: '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M5 5.5v13l9-6.5z M15.5 5.5h3.5v13h-3.5z" fill="#fff"/></svg>' };
 
@@ -7156,13 +7161,15 @@ window.SG_DIARY = (function () {
     var ph = phases(p, z, opt.ex, opt.v, opt), sc = script(p.id, z, opt.ex, opt.v), i = 0, t = 0, paused = false, last = Date.now(), seg = -1, rec = { title: p.title, t: Date.now() }, cpOn = 0;
     var total = ph.reduce(function (a, x) { return a + x.d; }, 0), done = 0;
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    var vk = null; if (window.__apT) Object.keys(VOICE).forEach(function (k) { if (window.__apT[k] === sc) vk = k; });
+    if (vk) { VA = new Audio(VOICE[vk]); VA.play().catch(function () {}); }
     function show() {
       var F = ph[i]; seg = -1;
       frame('<div class="ph">' + F.n + '</div><div class="stage">' + art(F.v === "cp" || F.v === "quiet" || F.v === "sigh" || F.v === "huff" ? "circle" : F.v) + '</div><div class="cue" id="apc"></div><div class="txt" id="apx2">' + F.t + "</div>" +
         (F.v === "cp" ? '<button class="go" id="apcp">Старт задержки</button>' : "") + (p.id === "panic" && F.r && !opt.easy ? '<button class="go gh" id="apez">Мне тяжело — сделать легче</button>' : "") +
         '<div class="bar"><i id="apl"></i></div><div class="ctl"><button id="app" style="background:#5f7d52">' + IC.p + '</button><button id="apn" style="background:#c49a3e" title="Следующий этап">' + IC.n + '</button><button id="aps" style="background:#b5473a">' + IC.s + "</button></div>", function () { setup(p); });
-      q("#app").onclick = function () { paused = !paused; this.innerHTML = paused ? IC.y : IC.p; };
-      q("#apn").onclick = next;
+      q("#app").onclick = function () { paused = !paused; this.innerHTML = paused ? IC.y : IC.p; if (VA) { if (paused) VA.pause(); else VA.play().catch(function () {}); } };
+      q("#apn").onclick = function () { next(); if (VA && TM) try { VA.currentTime = done; } catch (e) {} };
       q("#aps").onclick = function () { stop(); home(); };
       if (q("#apez")) q("#apez").onclick = function () { opt.easy = true; var k = p.build(z, opt.ex, opt.v, opt); ph[i] = k[i]; show(); };
       if (q("#apcp")) q("#apcp").onclick = function () {
@@ -7210,18 +7217,25 @@ window.SG_DIARY = (function () {
     show(); TM = setInterval(tick, 80);
   }
 
-  window.__xOpenAp = function (id) { close(); O = document.createElement("div"); O.id = "xAp"; document.body.appendChild(O); var p = LIST.filter(function (x) { return x.id === id; })[0]; p ? setup(p) : home(); };
+  window.__xOpenAp = function (id) { close(); O = document.createElement("div"); O.id = "xAp"; document.body.appendChild(O); var p = LIST.filter(function (x) { return x.id === id; })[0]; if (p) { CUR = ""; return setup(p); } CUR = GR.some(function (g) { return g[0] === id; }) ? id : ""; home(); };
 
-  /* строка в Содержании внутри «Библиотеки дыхательных практик» */
+  /* отдельный блок «Аптека дыхания» в Содержании: между Мастерской и Библиотекой */
   setInterval(function () {
-    if (document.querySelector('.bk-toc [data-act="apteka"]')) return;
-    var ch = [].filter.call(document.querySelectorAll(".bk-toc .bk-ch"), function (b) { return /Библиотека дыхательных/i.test(b.textContent); })[0];
-    var src = document.querySelector('.bk-toc .bk-line[data-act="psychat"]') || document.querySelector(".bk-toc .bk-line");
-    if (!ch || !src) return;
-    var c = src.cloneNode(true); c.setAttribute("data-act", "apteka"); var sp = c.querySelector("span"); if (sp) sp.textContent = "Аптека дыхания";
-    (ch.closest("section") || ch.parentNode).appendChild(c);
+    if (document.querySelector('.bk-toc [data-ap-sec]')) return;
+    var heads = [].slice.call(document.querySelectorAll(".bk-toc .bk-ch"));
+    var lib = heads.filter(function (b) { return /Библиотека дыхательных/i.test(b.textContent); })[0];
+    var line = document.querySelector('.bk-toc .bk-line[data-act="psychat"]') || document.querySelector(".bk-toc .bk-line");
+    if (!lib || !line) return;
+    var lsec = lib.closest("section"); if (!lsec || lsec.querySelectorAll(".bk-ch").length > 1) lsec = lib;
+    var sec = document.createElement(lsec === lib ? "div" : "section"); if (lsec !== lib) sec.className = lsec.className; sec.setAttribute("data-ap-sec", "1");
+    var h = lib.cloneNode(true); [].slice.call(h.attributes).forEach(function (at) { if (at.name !== "class" && at.name !== "type") h.removeAttribute(at.name); }); h.setAttribute("data-act", "apteka");
+    var w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), nd, nodes = []; while ((nd = w.nextNode())) if (nd.nodeValue.trim()) nodes.push(nd);
+    nodes.forEach(function (n) { var t = n.nodeValue.trim(); n.nodeValue = /Библиотека/.test(t) ? "Аптека дыхания" : /^[IVX]+$/.test(t) ? "✚" : /^\d+$/.test(t) ? "" : n.nodeValue; });
+    sec.appendChild(h);
+    GR.forEach(function (g) { var c = line.cloneNode(true); c.setAttribute("data-act", "apteka"); c.setAttribute("data-g", g[0]); var sp = c.querySelector("span"); if (sp) sp.textContent = g[1]; sec.appendChild(c); });
+    lsec.parentNode.insertBefore(sec, lsec);
   }, 700);
-  document.addEventListener("click", function (e) { var ln = e.target.closest && e.target.closest('[data-act="apteka"]'); if (!ln) return; e.preventDefault(); e.stopPropagation(); window.__xOpenAp(); }, true);
+  document.addEventListener("click", function (e) { var ln = e.target.closest && e.target.closest('[data-act="apteka"]'); if (!ln) return; e.preventDefault(); e.stopPropagation(); window.__xOpenAp(ln.getAttribute("data-g") || ""); }, true);
 })();
 
 /* 19.12: сценарии озвучивания (Gemini, PROPOSED) — показываются на экране по времени: [секунда, реплика] */
