@@ -66,10 +66,11 @@ case'SAFETY_CHECK':return`${steps(1)}<div class="card"><h2>Проверка бе
 <button onclick="zone('B')">Усталость, тревога, простуда, температура 37,3–37,8, SpO₂ 94–95%</button>
 <button onclick="zone('A')">Спокойно, чувствую себя хорошо</button></div></div>${proto()}`;
 case'PRACTICE_PREVIEW':return`${steps(1)}<div class="card"><h2>${NODE.title}</h2><p class="badge">${r.inhale} сек вдох · ${r.exhale} сек выдох · без задержек</p>
-<div class="row">${NODE.durationsMin.map(d=>`<button class="${d===min?'go':''}" onclick="min=${d};render()">${d} мин</button>`).join('')}</div>
+${sm.zone==='A'?'<p>Видео-практика с голосом Сергия, около 7 минут.</p>':`<p>Мягкий режим без видео.</p><div class="row">${NODE.durationsMin.map(d=>`<button class="${d===min?'go':''}" onclick="min=${d};render()">${d} мин</button>`).join('')}</div>`}
 <p>Сядьте удобно. Дышите носом, без усилия.</p><div class="row"><button class="go" onclick="sm.send('START')">Начать</button></div></div>
 <details class="card"><summary>Паспорт метода</summary><p><b>Научный механизм:</b> ${NODE.attribution.SCIENTIFIC_MECHANISM.join(', ')}.</p><p><b>Авторская сборка:</b> ${NODE.attribution.AUTHOR_SYNTHESIS_SERGIY.join(', ')}.</p></details>${proto()}`;
-case'PRACTICE_ACTIVE':return`${steps(2)}<div class="card"><div id="orb">Вдох</div><p id="clock" style="text-align:center"></p><p id="say" style="text-align:center">Мягкий вдох носом. Затем ровный выдох.</p>
+case'PRACTICE_ACTIVE':if(sm.zone==='A')return`${steps(2)}<div class="card"><video controls autoplay playsinline poster="https://pub-8c9ae45f37bb44858b8d465075d965b4.r2.dev/coh66.jpg" src="https://pub-8c9ae45f37bb44858b8d465075d965b4.r2.dev/coh66.m3u8" onended="sm.send('FINISH')" style="width:100%;max-height:68vh;border-radius:14px;background:#000"></video>
+<div class="row"><button onclick="sm.send('FINISH')">Выполнено</button><button class="go" onclick="sm.send('STOP')">Стоп</button><button onclick="sm.send('RED')">Мне плохо</button></div></div>`;return`${steps(2)}<div class="card"><div id="orb">Вдох</div><p id="clock" style="text-align:center"></p><p id="say" style="text-align:center">Мягкий вдох носом. Затем ровный выдох.</p>
 <div class="row"><button class="go" onclick="sm.send('STOP')">Стоп</button><button onclick="sm.send('RED')">Мне плохо</button></div></div>`;
 case'CHECKLIST_COMPLETE':return`${steps(3)}<div class="card"><h2>Точка Выхода</h2>${range('after',after,'Напряжение теперь (1–10)')}<label>Ясность (по желанию, 1–10): <input type="number" min="1" max="10" style="width:70px;font:inherit" onchange="clarity=+this.value||null"></label>
 <div class="row"><button class="go" onclick="save()">Записать в дневник</button></div><p id="res"></p></div>${proto()}`;
@@ -85,7 +86,7 @@ case'SOS_GROUNDING':return`<div class="card red"><h2>Сейчас практик
 <ol><li>Назовите 5 предметов, которые видите.</li><li>Отметьте 4 ощущения опоры.</li><li>Услышьте 3 звука.</li><li>Заметьте 2 запаха.</li><li>Сделайте 1 глоток воды.</li></ol><div class="row"><button onclick="sm.send('RESET')">В начало</button></div></div>`}}
 function render(){stopTimers();el('app').innerHTML=`<p class="crumbs">${NODE.route.join(' → ')}</p>`+view();if(sm.state==='PRACTICE_ACTIVE')run()}
 function zone(z){sm.zone=z;sm.send(z==='C'?'RED':'PASS')}
-function run(){const r=NODE.rhythm[sm.zone];left=min*60;let inh=true,n=0;
+function run(){if(sm.zone==='A'){min=7;return}const r=NODE.rhythm[sm.zone];left=min*60;let inh=true,n=0;
 const clock=()=>el('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
 (function breath(){const o=el('orb'),s=inh?r.inhale:r.exhale;o.textContent=inh?'Вдох':'Выдох';o.style.transitionDuration=s+'s';o.style.transform=inh?'scale(1)':'scale(.6)';
 if(inh&&n&&n%6===0)el('say').textContent=NODE.prompts[(n/6-1)%NODE.prompts.length];if(inh)n++;inh=!inh;timer=setTimeout(breath,s*1000)})();
