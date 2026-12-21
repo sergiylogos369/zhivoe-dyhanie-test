@@ -3996,8 +3996,8 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   var c2 = chapter("II", "Как вы себя чувствуете?", "Выберите состояние, и книга подберёт практику");
   var cats2 = qa("#acc .ac").map(function (ac) { return { name: txt(q(".ach", ac)), btns: qa("[data-st]", ac).filter(function (b) { return b.getAttribute("data-st") !== "support"; }) }; }).filter(function (c) { return c.btns.length; });
   /* v3.55: «Как устроена книга» — первая страница после «Начала пути»; строки ведут в главы */
-  var CHL = [["I", "Начало пути", "прежде чем дышать"], ["II", "Как вы себя чувствуете?", "практика по состоянию"], ["III", "Мастерская дыхания", "конструктор практик"], ["IV", "Библиотека дыхательных практик", "практики по уровням"], ["V", "Дыхательные методы", "видео и обоснование"], ["VI", "Психологическая поддержка", "чат и связь с психологом"], ["VII", "Ваш дневник", "отметки после практик"]];
-  var structSec = text(c1, "Как устроена книга", '<p class="bk-p">В книге семь глав. Нажмите на главу, чтобы перейти к ней.</p>' + CHL.map(function (x, i) { STACTS["go_ch" + i] = function () { var c = [c1, c2, c3, c4, c5, c6, c7][i]; go2(i === 0 ? c1.sections[0].page : c.page); }; return actRow("go_ch" + i, x[0] + " · " + x[1], ""); }).join(""));
+  var CHL = [["I", "Начало пути", "прежде чем дышать"], ["II", "Как вы себя чувствуете?", "практика по состоянию"], ["III", "Мастерская дыхания", "конструктор практик"], ["IV", "Библиотека дыхательных практик", "практики по уровням"], ["V", "Психологическая поддержка", "чат и связь с психологом"], ["VI", "Ваш дневник", "отметки после практик"]];
+  var structSec = text(c1, "Как устроена книга", '<p class="bk-p">В книге шесть глав. Нажмите на главу, чтобы перейти к ней.</p>' + CHL.map(function (x, i) { STACTS["go_ch" + i] = function () { var c = [c1, c2, c3, c4, c6, c7][i]; go2(i === 0 ? c1.sections[0].page : c.page); }; return actRow("go_ch" + i, x[0] + " · " + x[1], ""); }).join(""));
   structSec.sub = true; STACTS.go_struct = function () { go2(structSec.page); };
   var startSec = text(c1, "С чего начать", START_H); STACTS.go_start = function () { go2(startSec.page); }; var C1L = ["Как проходят практики", "Знакомство с дыханием", "Противопоказания и важное"];
   /* v3.63: три пункта «Начала пути» — отдельные страницы (видео/описание из прототипа 1), а не раскрывашки на общей странице */
@@ -4006,7 +4006,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   function tl(act, n) { return '<button class="bk-line" data-act="' + act + '"><span>' + n + '</span><i></i><em>›</em></button>'; }
   startSec.tocAcc = tl("go_struct", "Как устроена книга") + tl("go_start", "С чего начать") + tl("test", "Пройти тест дыхания") + C1L.map(function (n, i) { return tl("go_c1_" + i, n); }).join("");
   var resSec = text(c1, "Результаты теста", '<div class="bk-tres" id="bkTestRes"></div>' + actRow("go_c1hub", "Вернуться назад", "к началу пути")); resSec.sub = true; window.__bkResSec = resSec; STACTS.go_c1hub = function () { go2(c1.sections[0].page); };
-  var dirSec = text(c2, "Выберите направление", ""), dirS = [];
+  var dirSec = text(c2, "Выберите состояние", ""), dirS = [];
   cats2.forEach(function (c, ci) {
     dirS[ci] = text(c2, c.name, vp(c.name, "st" + (ci + 1)) + c.btns.map(function (b) {
       var k = b.getAttribute("data-st"), d = (D.stt || {})[k], sv = q("svg", b);
@@ -4016,6 +4016,24 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   });
   STACTS.psy = function () { go2(c6.page); };
   dirSec.html = cats2.map(function (c, ci) { STACTS["go_dir" + ci] = function () { go2(dirS[ci].page); }; return actRow("go_dir" + ci, c.name, ""); }).join("");
+  function method(title, root, names) {
+    return text(c2, title, names.map(function (n, i) { return acc(n[0], detailsText(root, i), "-", n[1]); }).join(""));
+  }
+  var mStr = method("Гимнастика Стрельниковой", menuAc("Дыхательная гимнастика"), [["О практике", "видео · 2 мин"], ["Практика: 12 упражнений", "видео · 13 мин"], ["История и наука", ""], ["Противопоказания", ""]]);
+  var mBut = method("Метод Бутейко", $("butBlock"), [["О практике", "видео · 2 мин"], ["Поверхностное дыхание", "видео · 9 мин"], ["История и наука", ""], ["Противопоказания", ""]]);
+  var wimRoot = document.createElement("div"); wimRoot.innerHTML = "<details><summary>-</summary><video aria-label=\"Сергий о методе Вима Хофа\" controls playsinline preload=\"none\" poster=\"video/wim_preview.jpg\" src=\"https://pub-8c9ae45f37bb44858b8d465075d965b4.r2.dev/wim_preview.m3u8\"></video></details><details><summary>-</summary><video aria-label=\"Практика по методу Вима Хофа\" controls playsinline preload=\"none\" poster=\"video/wim_practice.jpg\" src=\"https://pub-8c9ae45f37bb44858b8d465075d965b4.r2.dev/wim_practice.m3u8\"></video></details><details><summary>-</summary><p><b>Дыхание. Сила. Контроль. Присутствие.</b></p><h4>История метода</h4><p>Вим Хоф, известный всему миру как «Ледяной человек», — нидерландский экстремал, который посвятил свою жизнь изучению возможностей человеческого организма.</p><p>Его история началась с личного поиска. Пережив тяжёлый период в жизни, он обнаружил, что дыхание, холод и концентрация внимания способны менять его физическое и эмоциональное состояние.</p><p>Постепенно Вим разработал собственную систему, объединившую три направления: специальные дыхательные упражнения, воздействие холода и тренировку силы сознания.</p><p>Метод получил название Wim Hof Method и привлёк внимание исследователей. Его стали изучать в научных лабораториях, исследуя влияние дыхательных техник и холодового воздействия на физиологические процессы организма.</p><h4>Суть практики</h4><p>В основе дыхательной практики лежит циклическое глубокое дыхание с последующей задержкой на выдохе и восстановительным вдохом.</p><p>Практика помогает лучше почувствовать своё тело, исследовать связь дыхания и нервной системы, развивать концентрацию и осознанность.</p><p>Это возможность выйти за пределы привычного дыхательного ритма, познакомиться с реакциями собственного организма и научиться внимательнее относиться к его сигналам.</p><p>Главный принцип метода — не соревнование с собой, а осознанное управление вниманием и бережное отношение к собственным возможностям.</p><p><i>Почувствуй дыхание. Отпусти напряжение. Оставайся в контакте с собой.</i></p></details><details><summary>-</summary><h4>Противопоказания и безопасность</h4><p>Интенсивную дыхательную практику Вима Хофа не рекомендуется выполнять:</p><ul><li>Во время беременности.</li><li>При эпилепсии.</li><li>При серьёзных сердечно-сосудистых заболеваниях.</li><li>При неконтролируемом повышенном артериальном давлении.</li><li>При серьёзных нарушениях функции почек.</li></ul><p>При наличии хронических заболеваний, серьёзных проблем со здоровьем или сомнений в безопасности практики предварительно проконсультируйся с врачом.</p><h4>Важные правила</h4><ul><li>Выполняй дыхательную практику только сидя или лёжа, в безопасном месте.</li><li>Никогда не практикуй в воде, ванной, бассейне, во время вождения автомобиля или стоя.</li><li>Не пытайся максимально продлить задержку дыхания.</li><li>При выраженном головокружении, боли или сильном дискомфорте прекрати упражнение и вернись к обычному дыханию.</li></ul><p><b>Помни:</b> цель практики — осознанность и контакт с телом, а не преодоление его пределов.</p></details>"; var mWim = method("Метод Вима Хофа", wimRoot, [["О практике", "видео · 2 мин"], ["Практика", "видео · 15 мин"], ["История и наука", ""], ["Противопоказания", ""]]); mStr.tag = mBut.tag = mWim.tag = "Видео"; STACTS.go_wim = function () { go2(mWim.page); }; STACTS.go_strel = function () { go2(mStr.page); }; STACTS.go_but = function () { go2(mBut.page); };
+  STACTS.st_coh = function () { location.href = "coherent/"; };
+  var dirRows = dirSec.html, moreSec = text(c2, "Практики по направлениям", "");
+  moreSec.html = dirRows;
+  STACTS.go_more = function () { go2(moreSec.page); };
+  function soonRow(t, d) { return '<button class="bk-row off" disabled><span class="bk-t">' + esc(t) + '</span><span class="bk-d">' + esc(d) + ' · скоро</span></button>'; }
+  dirSec.html = actRow("st_coh", "Перезагрузка, ровный ритм", "Когерентное 6/6") + actRow("go_but", "Тревога, частое дыхание", "Метод Бутейко") +
+    actRow("go_strel", "Сонливость, нужно взбодриться", "Стрельникова") + actRow("go_wim", "Нужен заряд энергии", "Вим Хоф") +
+    soonRow("Напряжение, нужен покой", "Гармония") + soonRow("Нужно собраться", "Квадратное 4×4") + soonRow("Трудно уснуть", "Мягкий сон") + soonRow("Выбит из колеи", "Баланс") +
+    actRow("go_more", "Другие практики", "по направлениям") +
+    '<p class="bk-p">Боль в груди или удушье: звоните в службу спасения своей страны. Бодрящие практики только при хорошем самочувствии.</p>';
+
+  
 
   var c3 = chapter("III", "Мастерская дыхания", "Конструктор практик");
   STACTS.m_sergiy = function () { start(null, "sergiy"); }; var GEO_V = ["Тор", "Капля", "Цветок жизни", "Звезда жизни", "Куб Метатрона"], SIM_V = ["Круг", "Форма практики"];
@@ -4024,6 +4042,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   STACTS.m_sergiy = function () { window.__bkWS = function () { openEngine(null, { ws: true, onClose: sergiyRoom }); }; sergiyRoom(); setTimeout(function () { var b = document.getElementById("rset"); if (b) { b.textContent = "Мастерская"; b.classList.add("bk-ws"); } }, 400); };
   STACTS.m_geo = function () { window.__bkWS = null; openEngine("drop-flower", { hide: SIM_V }); }; STACTS.m_simple = function () { window.__bkWS = null; openEngine("shape", { hide: GEO_V }); };
   STACTS.ws2 = function () { if (window.WS2) window.WS2.open(); }; STACTS.ws2_mine = function () { if (window.WS2) window.WS2.open("mine"); };
+  window.__bkPage = function (t) { var r = 0; [c1, c2, c3, c4, c6, c7].some(function (c) { return c && c.sections.some(function (s) { if (s.title === t) { r = s.page; return true; } }); }); return r; };
   window.__ws2Go = function (n) { [c1, c2, c3, c4, c5, c6].some(function (c) { return c && c.sections.some(function (s) { if (s.title && s.title.indexOf(n) >= 0) { go2(s.page); return true; } }); }); };
   function openEngine(viz, o) { o = o || {};
     var K = "azbuka:practice-settings:v1", s = null;
@@ -4069,21 +4088,8 @@ body:has(.bk-eng) #bk2fab{display:none!important}
     STACTS["go_lvl" + i] = function () { go2(lvS[i].page); };
     return actRow("go_lvl" + i, l[1], plural(D.cat.filter(function (c) { return c.l === l[0]; }).length));
   }).join("");
-  var c5 = chapter("V", "Дыхательные методы", "Видео, история и научное обоснование");
-  var mEntry = text(c5, "Дыхательные методы", "");
-  function method(title, root, names) {
-    return text(c5, title, names.map(function (n, i) { return acc(n[0], detailsText(root, i), "-", n[1]); }).join(""));
-  }
-  var mStr = method("Гимнастика Стрельниковой", menuAc("Дыхательная гимнастика"), [["О практике", "видео · 2 мин"], ["Практика: 12 упражнений", "видео · 13 мин"], ["История и наука", ""], ["Противопоказания", ""]]);
-  var mBut = method("Метод Бутейко", $("butBlock"), [["О практике", "видео · 2 мин"], ["Поверхностное дыхание", "видео · 9 мин"], ["История и наука", ""], ["Противопоказания", ""]]);
-  var wimRoot = document.createElement("div"); wimRoot.innerHTML = "<details><summary>-</summary><video aria-label=\"Сергий о методе Вима Хофа\" controls playsinline preload=\"none\" poster=\"video/wim_preview.jpg\" src=\"https://pub-8c9ae45f37bb44858b8d465075d965b4.r2.dev/wim_preview.m3u8\"></video></details><details><summary>-</summary><video aria-label=\"Практика по методу Вима Хофа\" controls playsinline preload=\"none\" poster=\"video/wim_practice.jpg\" src=\"https://pub-8c9ae45f37bb44858b8d465075d965b4.r2.dev/wim_practice.m3u8\"></video></details><details><summary>-</summary><p><b>Дыхание. Сила. Контроль. Присутствие.</b></p><h4>История метода</h4><p>Вим Хоф, известный всему миру как «Ледяной человек», — нидерландский экстремал, который посвятил свою жизнь изучению возможностей человеческого организма.</p><p>Его история началась с личного поиска. Пережив тяжёлый период в жизни, он обнаружил, что дыхание, холод и концентрация внимания способны менять его физическое и эмоциональное состояние.</p><p>Постепенно Вим разработал собственную систему, объединившую три направления: специальные дыхательные упражнения, воздействие холода и тренировку силы сознания.</p><p>Метод получил название Wim Hof Method и привлёк внимание исследователей. Его стали изучать в научных лабораториях, исследуя влияние дыхательных техник и холодового воздействия на физиологические процессы организма.</p><h4>Суть практики</h4><p>В основе дыхательной практики лежит циклическое глубокое дыхание с последующей задержкой на выдохе и восстановительным вдохом.</p><p>Практика помогает лучше почувствовать своё тело, исследовать связь дыхания и нервной системы, развивать концентрацию и осознанность.</p><p>Это возможность выйти за пределы привычного дыхательного ритма, познакомиться с реакциями собственного организма и научиться внимательнее относиться к его сигналам.</p><p>Главный принцип метода — не соревнование с собой, а осознанное управление вниманием и бережное отношение к собственным возможностям.</p><p><i>Почувствуй дыхание. Отпусти напряжение. Оставайся в контакте с собой.</i></p></details><details><summary>-</summary><h4>Противопоказания и безопасность</h4><p>Интенсивную дыхательную практику Вима Хофа не рекомендуется выполнять:</p><ul><li>Во время беременности.</li><li>При эпилепсии.</li><li>При серьёзных сердечно-сосудистых заболеваниях.</li><li>При неконтролируемом повышенном артериальном давлении.</li><li>При серьёзных нарушениях функции почек.</li></ul><p>При наличии хронических заболеваний, серьёзных проблем со здоровьем или сомнений в безопасности практики предварительно проконсультируйся с врачом.</p><h4>Важные правила</h4><ul><li>Выполняй дыхательную практику только сидя или лёжа, в безопасном месте.</li><li>Никогда не практикуй в воде, ванной, бассейне, во время вождения автомобиля или стоя.</li><li>Не пытайся максимально продлить задержку дыхания.</li><li>При выраженном головокружении, боли или сильном дискомфорте прекрати упражнение и вернись к обычному дыханию.</li></ul><p><b>Помни:</b> цель практики — осознанность и контакт с телом, а не преодоление его пределов.</p></details>"; var mWim = method("Метод Вима Хофа", wimRoot, [["О практике", "видео · 2 мин"], ["Практика", "видео · 15 мин"], ["История и наука", ""], ["Противопоказания", ""]]); mStr.tag = mBut.tag = mWim.tag = "Видео"; STACTS.go_wim = function () { go2(mWim.page); };
-  STACTS.go_strel = function () { go2(mStr.page); }; STACTS.go_but = function () { go2(mBut.page); };
-  mEntry.html = helper("Дыхательные методы", "methods") +
-    '<button class="bk-row bk-mrow" data-act="go_strel"><span class="bk-t">Гимнастика Стрельниковой</span><span class="bk-tag">Видео</span></button>' +
-    '<button class="bk-row bk-mrow" data-act="go_but"><span class="bk-t">Метод Бутейко</span><span class="bk-tag">Видео</span></button>' +
-    '<button class="bk-row bk-mrow bk-wim" data-act="go_wim"><span class="bk-t">Метод Вима Хофа</span><span class="bk-tag">Видео</span></button>';
-
-  var c6 = chapter("VI", "Психологическая поддержка", "Психологическая поддержка для взрослых и детей");
+  var c5 = null;
+  var c6 = chapter("V", "Психологическая поддержка", "Психологическая поддержка для взрослых и детей");
   function supportText(k) {
     var a = qa('.sheet[data-s="5"] .acc > .ac')[k], box = a && q(".acb", a); if (!box) return '<p class="bk-p">Раздел готовится.</p>';
     var c = box.cloneNode(true); qa("button,script,style,canvas,svg", c).forEach(function (n) { n.remove(); }); qa("[id]", c).forEach(function (n) { n.removeAttribute("id"); });
@@ -4101,7 +4107,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   STACTS.go_c6_psy = function () { go2(psySec.page); setTimeout(function () { var pg = document.querySelector('.bk-page[data-n="' + psySec.page + '"]'); var ac = pg && [].filter.call(pg.querySelectorAll(".bk-ac"), function (x) { return x.querySelector(".ach").textContent.indexOf("Связаться с психологом") >= 0; })[0]; if (ac && !ac.classList.contains("open")) { ac.querySelector(".ach").click(); setTimeout(function () { ac.scrollIntoView({ block: "start", behavior: "smooth" }); }, 200); } }, 950); };
   psySec.tocAcc = tl("psychat", "Чат поддержки") + ["Пройти опросник", "Разобраться в своём состоянии", "Получить психологическую практику", "Медитации", "Мои карточки"].map(function (n) { return tl("go_c6", n); }).join("") + tl("go_c6_psy", "Связаться с психологом");
 
-  var c7 = chapter("VII", "Ваш дневник", "Отметки после практик");
+  var c7 = chapter("VI", "Ваш дневник", "Отметки после практик");
   text(c7, "Ваш дневник", actRow("diary", "Ваш дневник", "отметки после практик"));
 
   /* ===== v3.57 «Поддержать проект» (задание 11.12). ЕДИНЫЙ ЦЕНТР ПОДДЕРЖКИ: одна конфигурация на всю экосистему.
@@ -4390,7 +4396,7 @@ body:has(.bk-eng) #bk2fab{display:none!important}
   }
   function render() { if (!pf) mount(); else ui(); }
   /* навигация стрелками и свайпом — только внутри текущей главы; в главах-развилках (II, IV, V) «назад» возвращает к их первой странице */
-  var HUB = { "Глава I": 1, "Глава II": 1, "Глава IV": 1, "Глава V": 1 };
+  var HUB = { "Глава I": 1, "Глава II": 1, "Глава IV": 1 };
   function chOf(i) { var h = (pages[i] || {}).head; return h ? h.split(" · ")[0] : "#" + i; }
   function firstOf(i) { var c = chOf(i); while (i > 0 && chOf(i - 1) === c) i--; return i; }
   function navTarget(p, d) {
@@ -6151,7 +6157,7 @@ window.SG_PRE = {"1pgp4wg":1,"8ia7jn":1,"tuum8z":1,"1m88um1":1,"3d7e4r":1,"1essa
     if (t) setTimeout(function () { var m = document.getElementById("obMsg"), b = document.getElementById("obSend"); if (m && b) { m.value = t; m.dispatchEvent(new Event("input", { bubbles: true })); b.click(); } }, 1200);
   }
   var UT = 0; document.addEventListener("pointerdown", function () { UT = Date.now(); }, true);
-  function toBook(pg) { if (Date.now() - UT > 1500 && talking()) { try { console.warn("sg: переход в книгу заблокирован (голос во время речи)"); } catch (e) {} return; } hide(); try { if (typeof window.__sgStop === "function") window.__sgStop(); if (window.__bk2) window.__bk2.open(pg); } catch (e) {} }
+  function toBook(pg) { var T = {0:"Вступление",2:"Начало пути",3:"Как устроена книга",4:"С чего начать",5:"Как проходят практики",6:"Знакомство с дыханием",7:"Противопоказания и важное",8:"Результаты теста",9:"Выберите состояние",10:"Хочу успокоиться",11:"Хочу восстановиться",12:"Хочу наполниться энергией",13:"Конструктор дыхания",14:"Библиотека дыхательных практик",15:"Новичок",16:"Ученик",18:"Мастер",19:"Выберите состояние",20:"Гимнастика Стрельниковой",21:"Метод Бутейко",22:"Метод Вима Хофа",23:"Психологическая поддержка",25:"Поддержать «Азбуку»",26:"Ваш вклад",27:"Друзья и сторонники"}; if (T[pg] && window.__bkPage) pg = window.__bkPage(T[pg]) || pg; if (Date.now() - UT > 1500 && talking()) { try { console.warn("sg: переход в книгу заблокирован (голос во время речи)"); } catch (e) {} return; } hide(); try { if (typeof window.__sgStop === "function") window.__sgStop(); if (window.__bk2) window.__bk2.open(pg); } catch (e) {} }
 
   /* ---------- свободный разговор: мозг цифрового Сергия прямо в окне ---------- */
   /* ---------- режим теста (только для Сергия): ?test=1 — кнопка «👍 в библиотеку» и выгрузка одобренных ---------- */
@@ -6207,7 +6213,7 @@ window.SG_PRE = {"1pgp4wg":1,"8ia7jn":1,"tuum8z":1,"1m88um1":1,"3d7e4r":1,"1essa
   /* ---------- навигация по книге голосом и текстом (15.12) ---------- */
   var NAV = [[0, "Вступление", ["вступл", "введен", "предисл"]], [2, "Начало пути", ["начало пути"]], [3, "Как устроена книга", ["устроен"]], [4, "С чего начать", ["начать", "начина"]],
     [5, "Как проходят практики", ["проходят"]], [6, "Знакомство с дыханием", ["знаком"]], [7, "Противопоказания и важное", ["противопоказ", "ограничен"]], [8, "Результаты теста", ["результат", "тест"]],
-    [9, "Выберите направление", ["направлен"]], [10, "Хочу успокоиться", ["успоко", "спокой"]], [11, "Хочу восстановиться", ["восстанов"]], [12, "Хочу наполниться энергией", ["энерг", "наполн"]],
+    [9, "Выберите состояние", ["направлен"]], [10, "Хочу успокоиться", ["успоко", "спокой"]], [11, "Хочу восстановиться", ["восстанов"]], [12, "Хочу наполниться энергией", ["энерг", "наполн"]],
     [13, "Конструктор дыхания", ["конструктор"]], [14, "Библиотека дыхательных практик", ["библиотек"]], [15, "Новичок", ["новичок", "новичк"]], [16, "Ученик", ["ученик"]], [18, "Мастер", ["мастер"]],
     [19, "Дыхательные методы", ["методы", "методик"]], [20, "Гимнастика Стрельниковой", ["стрельник"]], [21, "Метод Бутейко", ["бутейк"]], [22, "Метод Вима Хофа", ["хоф", "вим"]],
     [23, "Психологическая поддержка", ["психолог", "психическ"]], [25, "Поддержать «Азбуку»", ["поддержать", "донат", "пожертв"]], [26, "Ваш вклад", ["вклад"]], [27, "Друзья и сторонники", ["друзья", "сторонник"]]];
