@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Когерентное дыхание 5/5: резонанс сердца и дыхания</title>
-<meta name="description" content="Когерентное дыхание 5-5 без задержек: базовый восстановительный протокол, барорефлекс около 0,1 Гц, ВСР (HRV).">
+<title>Когерентное дыхание 6/6: резонанс сердца и дыхания</title>
+<meta name="description" content="Когерентное дыхание 6-6 без задержек: базовый восстановительный протокол, барорефлекс около 0,1 Гц, ВСР (HRV).">
 <style>
 :root{--bg:#eee8dc;--paper:#fbf8f1;--ink:#3c4a39;--mut:#6c7a66;--line:#cbd8c0;--olive:#6b7f4e;--warm:#b9853f;--blue:#4f7f8c}
 *{box-sizing:border-box}
@@ -16,7 +16,7 @@ button.go{background:var(--olive);color:#fff;border:0;font-weight:700}
 .badge{display:inline-block;background:#e6eed9;border-radius:10px;padding:4px 10px;font-size:14px}
 ol.steps{display:flex;gap:6px;list-style:none;padding:0;margin:0;font-size:12px;text-align:center}
 ol.steps li{flex:1;border-top:4px solid var(--line);padding-top:4px;color:var(--mut)}ol.steps li.on{border-color:var(--olive);color:var(--ink)}
-#orb{width:180px;height:180px;margin:14px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;background:radial-gradient(circle,#e6eed9,#9db58a);transform:scale(.6);transition:transform 5s ease-in-out}
+#orb{width:180px;height:180px;margin:14px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;background:radial-gradient(circle,#e6eed9,#9db58a);transform:scale(.6);transition:transform 6s ease-in-out}
 input[type=range]{width:100%}.red{border:2px solid #b5523f}
 footer{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:40px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
 svg{width:100%;height:auto;display:block;margin:6px 0}svg text{font:12px system-ui;fill:var(--ink)}figcaption{font-size:14px;color:var(--mut)}figure{margin:0 0 14px}
@@ -28,10 +28,10 @@ svg{width:100%;height:auto;display:block;margin:6px 0}svg text{font:12px system-
 <footer><button id="back" aria-label="Назад">&lt;</button><button id="next" aria-label="Дальше">&gt;</button></footer>
 <script>
 // ---- данные узла ----
-const NODE={id:'breath_coherent_01',title:'Когерентное дыхание 5/5',
-route:['II. Как вы себя чувствуете?','Хочу успокоиться','Когерентное (5/5)'],scenario:'Нужна перезагрузка и ровный ритм',
-seo:['когерентное дыхание 5-5','резонанс сердца и дыхания','базовый восстановительный протокол','барорефлекс ~0,1 Гц','ВСР/HRV'],
-durationsMin:[3,5,10],rhythm:{A:{inhale:5,exhale:5},B:{inhale:4.5,exhale:4.5},C:null},holds:false,chronoLock:false,
+const NODE={id:'breath_coherent_01',title:'Когерентное дыхание 6/6',
+route:['II. Как вы себя чувствуете?','Хочу успокоиться','Когерентное (6/6)'],scenario:'Нужна перезагрузка и ровный ритм',
+seo:['когерентное дыхание 6-6','резонанс сердца и дыхания','базовый восстановительный протокол','барорефлекс ~0,1 Гц','ВСР/HRV'],
+durationsMin:[3,5,10],rhythm:{A:{inhale:6,exhale:6},B:{inhale:5,exhale:5},C:null},holds:false,chronoLock:false,
 attribution:{SCIENTIFIC_MECHANISM:['барорефлекс ~0,1 Гц','дыхательная синусовая аритмия (RSA)','рост ВСР / RMSSD'],AUTHOR_SYNTHESIS_SERGIY:['режиссура узла','сборка узла']},
 prompts:['Плечи мягкие. Дышите носом без усилия.','Пусть выдох будет таким же ровным.','Почувствуйте опору. Торопиться никуда не нужно.','Если нехорошо, остановитесь и дышите обычно.']};
 // ---- конечный автомат ----
@@ -55,7 +55,7 @@ const el=id=>document.getElementById(id);
 const CALL='Позвоните в службу спасения или скорую помощь своей страны. <a href="https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers" target="_blank" rel="noopener">Номера по странам</a>';
 const stopTimers=()=>{clearTimeout(timer);clearInterval(tick);timer=tick=null};
 const sm=usePracticeStateMachine(()=>render());
-const steps=n=>`<ol class="steps">${['Точка Входа','Подготовка','Практика 5/5','Точка Выхода'].map((t,i)=>`<li class="${i<=n?'on':''}">${t}</li>`).join('')}</ol>`;
+const steps=n=>`<ol class="steps">${['Точка Входа','Подготовка','Практика','Точка Выхода'].map((t,i)=>`<li class="${i<=n?'on':''}">${t}</li>`).join('')}</ol>`;
 const range=(id,v,label)=>`<label>${label}: <b id="${id}v">${v}</b><input type="range" min="1" max="10" value="${v}" oninput="${id}=+this.value;el('${id}v').textContent=this.value"></label>`;
 const proto=()=>'<div class="row"><button onclick="sm.send(\'PROTOCOL\')">Протокол практики</button></div>';
 function view(){const r=sm.zone&&NODE.rhythm[sm.zone];switch(sm.state){
@@ -73,7 +73,7 @@ case'PRACTICE_ACTIVE':return`${steps(2)}<div class="card"><div id="orb">Вдох
 <div class="row"><button class="go" onclick="sm.send('STOP')">Стоп</button><button onclick="sm.send('RED')">Мне плохо</button></div></div>`;
 case'CHECKLIST_COMPLETE':return`${steps(3)}<div class="card"><h2>Точка Выхода</h2>${range('after',after,'Напряжение теперь (1–10)')}<label>Ясность (по желанию, 1–10): <input type="number" min="1" max="10" style="width:70px;font:inherit" onchange="clarity=+this.value||null"></label>
 <div class="row"><button class="go" onclick="save()">Записать в дневник</button></div><p id="res"></p></div>${proto()}`;
-case'PROTOCOL_DETAILS':return`<div class="card"><h2>Протокол практики</h2><p>Дыхание около 6 раз в минуту (~0,1 Гц) совпадает с ритмом барорефлекса. В этом темпе колебания пульса обычно становятся больше.</p>
+case'PROTOCOL_DETAILS':return`<div class="card"><h2>Протокол практики</h2><p>Медленное дыхание, около 5–6 раз в минуту, близко к ритму барорефлекса (~0,1 Гц). В этом темпе колебания пульса обычно становятся больше.</p>
 <p class="mut">Это самопомощь, не лечение. Схемы поясняют принцип и не являются вашими измерениями.</p>
 <ul><li>Сядьте с опорой для спины.</li><li>Вдох и выдох носом, поровну.</li><li>Без задержек и без усилия.</li><li>Закружилась голова — дышите обычно.</li></ul>${SVG.baroreflex()}${SVG.rsa()}${SVG.hrv()}
 <p>Источники: <a href="https://pubmed.ncbi.nlm.nih.gov/?term=slow+breathing+baroreflex+heart+rate+variability+resonance" target="_blank" rel="noopener">подборка в PubMed</a>.</p>
@@ -103,8 +103,8 @@ baroreflex:()=>fig('Петля барорефлекса: дуга аорты и 
  box(10,10,140,'Аорта, сонный синус')+box(170,10,140,'Ствол мозга')+box(170,106,140,'Блуждающий нерв')+box(10,106,140,'Пульс и сосуды')+'<path fill="none" stroke="#4f7f8c" stroke-width="2.5" d="M152 27H166l-6-5m6 5l-6 5M240 46V102l-5-6m5 6l5-6M168 123H154l6-5m-6 5l6 5M80 104V48l-5 6m5-6l5 6"/><text x="160" y="79" text-anchor="middle">около 0,1 Гц</text>'),
 rsa:()=>fig('Дыхательная синусовая аритмия: на вдохе пульс растёт, на выдохе снижается','Вдох ускоряет пульс, выдох его замедляет.',
  wave(75,70,'#6b7f4e')+'<text x="45" y="24">пульс выше</text><text x="115" y="140">пульс ниже</text><text x="60" y="80" text-anchor="middle">вдох</text><text x="135" y="80" text-anchor="middle">выдох</text>'),
-hrv:()=>fig('Схема интервалов R–R: неровный рисунок при напряжении и плавные волны при дыхании 5 на 5','Ровный ритм дыхания даёт плавные крупные волны.',
- '<text x="10" y="16">напряжение</text><polyline fill="none" stroke="#b9853f" stroke-width="2" points="10,42 30,36 45,45 60,38 80,44 95,33 110,41 130,39 145,46 165,37 180,43 200,35 220,44 240,40 260,45 280,37 310,42"/><text x="10" y="78">дыхание 5/5</text>'+wave(115,48,'#4f7f8c',3))};
+hrv:()=>fig('Схема интервалов R–R: неровный рисунок при напряжении и плавные волны при ровном медленном дыхании','Ровный ритм дыхания даёт плавные крупные волны.',
+ '<text x="10" y="16">напряжение</text><polyline fill="none" stroke="#b9853f" stroke-width="2" points="10,42 30,36 45,45 60,38 80,44 95,33 110,41 130,39 145,46 165,37 180,43 200,35 220,44 240,40 260,45 280,37 310,42"/><text x="10" y="78">ровное дыхание</text>'+wave(115,48,'#4f7f8c',3))};
 // ---- навигация ----
 el('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
 el('back').onclick=()=>{const s=sm.state;if(s==='PROTOCOL_DETAILS')sm.send('CLOSE');else if(s==='PRACTICE_ACTIVE')sm.send('STOP');else sm.send('RESET')};
