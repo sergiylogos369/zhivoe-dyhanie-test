@@ -29,9 +29,7 @@ a.btn.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;
 <script src="../flow.js"></script>
 <script>
 // пункты взяты из документа Сергия о чек-листах (22.12)
-const LISTS={morning:['Утро',['Сделать 3 спокойных выдоха','Замерить утреннюю КП (по желанию)','Выпить тёплой воды']],
- day:['День',['Почувствовать опору стоп в пол','Посмотреть на 3 предмета вокруг','Сделать выдох длиннее вдоха']],
- evening:['Вечер',['Приглушить яркий свет','Замерить вечернюю КП (по желанию)','Вовремя лечь спать']]};
+const LISTS=window.DSlists;
 const app=document.getElementById('app'), today=DSpath.day();
 const checks=()=>{try{return JSON.parse(localStorage.getItem('ds_check'))||{}}catch(e){return{}}};
 function mark(w,i,v){const a=checks();a[today]=a[today]||{};a[today][w+i]=a[today][w+i]===v?'':v;try{localStorage.setItem('ds_check',JSON.stringify(a))}catch(e){}view()}
@@ -41,10 +39,10 @@ function verdict(){const v=DSjournal.verdict();if(!v)return'';
  const t=v.ready?'Готов двигаться дальше':v.early?'Пока набираем записи':'Нужна доработка';
  const act=v.worse?'<p>Отдохните. Если не проходит, обратитесь к врачу.</p>':v.ready?'<a class="btn go" href="../put/?p='+DSjournal.all().slice(-1)[0].protocol+'">Перейти к следующему этапу</a>':v.early?'<a class="btn go" href="../gid/">К проводнику</a>':'<a class="btn go" href="../coherent/">Мягкая практика без задержек</a>';
  return `<div class="card now"><h2>${t}</h2><p class="mut">Потому что: ${v.why}.</p>${act}</div>`}
-function view(){const c=checks()[today]||{}, j=DSjournal.all().slice().reverse(), w0=now();
+function view(){const c=checks()[today]||{}, j=DSjournal.all().slice().reverse(), t=DStoday.get(), w0=t?t.list:now();
  const order=[w0].concat(Object.keys(LISTS).filter(k=>k!==w0));
  app.innerHTML=DSguide('Отмечайте коротко. Пропуск не провал: вернётесь, когда сможете. Чем выше цифра, тем лучше состояние.')+verdict()+
- order.map(w=>`<div class="card ${w===w0?'now':''}"><h2>${LISTS[w][0]}</h2>${LISTS[w][1].map((t,i)=>`<div class="it"><span>${t}</span><button class="${c[w+i]==='done'?'on':''}" onclick="mark('${w}',${i},'done')">Сделано</button><button class="${c[w+i]==='skipped'?'on':''}" onclick="mark('${w}',${i},'skipped')">Пропустил</button></div>`).join('')}</div>`).join('')+
+ order.map(w=>`<div class="card ${w===w0?'now':''}"><h2>${t&&w===w0?DStoday.title(t)+' · на сегодня':LISTS[w][0]}</h2>${DStoday.items(w).map(([text,i])=>`<div class="it"><span>${text}</span><button class="${c[w+i]==='done'?'on':''}" onclick="mark('${w}',${i},'done')">Сделано</button><button class="${c[w+i]==='skipped'?'on':''}" onclick="mark('${w}',${i},'skipped')">Пропустил</button></div>`).join('')}</div>`).join('')+
  `<div class="card"><h2>Записи после практик</h2>${j.length?j.map(e=>`<p><b>${e.title}</b><span class="small">${date(e.date)} · было ${e.before} → стало ${e.after} (${e.delta>0?'+':''}${e.delta})${e.marker?' · '+e.marker.toLowerCase():''}${e.ready?' · '+e.ready.toLowerCase():''}<br>Следующий шаг: ${e.next.toLowerCase()}</span></p>`).join(''):'<p class="mut">Пока записей нет.</p>'}</div>
  <div class="col" id="tools"><button onclick="save()">Выгрузить мои записи</button><button onclick="ask()">Удалить мои записи</button></div><p class="mut">Записи хранятся только на этом телефоне. Это не медицинская карта.</p>`}
 function save(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
@@ -52,6 +50,6 @@ function save(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
  Object.entries(checks()).forEach(([d,v])=>Object.entries(v).forEach(([k,s])=>{const w=k.replace(/\d+$/,''),i=+k.slice(w.length);if(s&&LISTS[w])rows.push([d,LISTS[w][0]+': '+LISTS[w][1][i],'','','',s==='done'?'сделано':'пропущено','',''])}));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}));a.download='moy-dnevnik.csv';document.body.appendChild(a);a.click();a.remove()}
 function ask(){document.getElementById('tools').innerHTML='<p><b>Удалить все записи, отметки чек-листов и прогресс 7 дней на этом телефоне? Вернуть их будет нельзя.</b></p><button onclick="wipe()">Да, удалить</button><button class="go" onclick="view()">Нет, оставить</button>'}
-function wipe(){['ds_journal','ds_check','ds_path','ds_diary','ds_marks','azb.diary'].forEach(k=>localStorage.removeItem(k));view()}
+function wipe(){['ds_today','ds_journal','ds_check','ds_path','ds_diary','ds_marks','azb.diary'].forEach(k=>localStorage.removeItem(k));view()}
 view();
 </script></body></html>

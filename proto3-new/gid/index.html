@@ -59,9 +59,17 @@ function offer(risk){let id=S.id,why='';const h=new Date().getHours();
  if(S.day&&id!==S.id)why+='День трека засчитается, когда пройдёте саму практику трека. ';
  S.id=id;S.calm=risk&&G.holds.includes(id);
  say(`${why}Ваша практика: <b>${G.names[id]}</b> (${G.about[id]}).${S.calm?' Задержки дыхания пропускайте.':''} После неё сравним, что изменилось.`);
+ todayCard(DStoday.set(S.before,risk));
  const passportBtn=['Сначала паспорт практики',()=>{location.href='../passport/?p='+id}];
  if(!gifted())return gift(passportBtn);
  ask([['Начать практику',start,'go'],passportBtn])}
+// чек-лист на сегодня по ответам анкеты: отметки сразу видны в дневнике
+function todayCard(v){say(`Ваш чек-лист на сегодня: «${DStoday.title(v)}». Отметьте, что сделаете: можно сейчас или позже в дневнике.`);
+ const c=document.createElement('div');c.className='card';const done=DStoday.checks()[DSpath.day()]||{};
+ DStoday.items(v.list).forEach(([t,i])=>{const b=document.createElement('button'),key=v.list+i;let on=done[key]==='done';
+  const draw=()=>{b.textContent=(on?'☑ ':'☐ ')+t};draw();b.style.cssText='display:block;width:100%;text-align:left;margin:6px 0;min-height:44px';
+  b.onclick=()=>{on=DStoday.toggle(key,'done')==='done';draw()};c.appendChild(b)});
+ log.appendChild(c)}
 // подарок при первом разговоре, затем сразу первый день
 const gifted=()=>{try{return !!localStorage.getItem('ds_gift')}catch(e){return true}};
 function gift(passportBtn){try{localStorage.setItem('ds_gift',new Date().toISOString())}catch(e){}

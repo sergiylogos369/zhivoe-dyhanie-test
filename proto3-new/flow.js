@@ -57,3 +57,17 @@ DSjournal.verdict=function(){const l=this.all().slice(-2);if(!l.length)return nu
  return{ready:true,why:'две практики подряд с улучшением или на высокой оценке'}};
 // отметки, сделанные по старой шкале 1–5, числами не переносим
 try{if(!localStorage.getItem('ds_scale10')){const a=DSpath.all();Object.values(a).forEach(p=>p.days.forEach(d=>{d.before=null;d.after=null}));DSpath.save(a);localStorage.setItem('ds_scale10','1')}}catch(e){}
+
+// чек-листы (пункты из документа v2.8) и назначение на сегодня по анкете проводника
+window.DSlists={morning:['Утро',['Сделать 3 спокойных выдоха','Замерить утреннюю КП (по желанию)','Выпить тёплой воды']],
+ day:['День',['Почувствовать опору стоп в пол','Посмотреть на 3 предмета вокруг','Сделать выдох длиннее вдоха']],
+ evening:['Вечер',['Приглушить яркий свет','Замерить вечернюю КП (по желанию)','Вовремя лечь спать']]};
+window.DStoday={
+ set(score,risk){const hr=new Date().getHours(),list=score<=4?'day':hr>=6&&hr<12?'morning':hr>=12&&hr<18?'day':'evening';
+  const v={date:DSpath.day(),list,calm:score<=4,nokp:!!risk};try{localStorage.setItem('ds_today',JSON.stringify(v))}catch(e){}return v},
+ get(){try{const v=JSON.parse(localStorage.getItem('ds_today'));return v&&v.date===DSpath.day()?v:null}catch(e){return null}},
+ title(v){return v.calm?'Спокойная опора':DSlists[v.list][0]},
+ items(w){const v=this.get();return DSlists[w][1].map((t,i)=>[t,i]).filter(([t])=>!(v&&v.nokp&&t.includes('КП')))},
+ checks(){try{return JSON.parse(localStorage.getItem('ds_check'))||{}}catch(e){return{}}},
+ toggle(key,value){const a=this.checks(),d=DSpath.day();a[d]=a[d]||{};a[d][key]=a[d][key]===value?'':value;try{localStorage.setItem('ds_check',JSON.stringify(a))}catch(e){}return a[d][key]}
+};
