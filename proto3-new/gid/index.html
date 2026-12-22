@@ -24,7 +24,10 @@ video{width:100%;max-height:68vh;border-radius:16px;background:#000}
 a.btn.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;font-weight:700}
 @media print{body{background:#fff}header,.noprint,.guide,h1{display:none!important}.card{border:0;padding:0}}
 </style>
-<style>.me{margin:10px 0 10px auto;width:fit-content;max-width:85%;background:#dfe7d2;border-radius:18px 4px 18px 18px;padding:10px 14px}.opts>*{display:block;width:100%;margin:8px 0}a.btn.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;font-weight:700}</style></head>
+<style>.me{margin:10px 0 10px auto;width:fit-content;max-width:85%;background:#dfe7d2;border-radius:18px 4px 18px 18px;padding:10px 14px}.opts>*{display:block;width:100%;margin:8px 0}a.btn.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;font-weight:700}</style><style id="how-css">.how{border:2px solid #7d9160;border-radius:18px;background:linear-gradient(160deg,#eef3e2,#fdfbf4);box-shadow:0 6px 18px #5f724533;padding:12px 14px;margin:8px 0}
+.how summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:44px;font-weight:700;color:#3f5030}.how summary::-webkit-details-marker{display:none}
+.how summary svg{flex:none}.how summary span{flex:1}.how summary::after{content:'▾';color:#5f7245}.how[open] summary::after{content:'▴'}.how h2{margin:8px 0}</style>
+</head>
 <body><main><header><button onclick="back()">&lt; Назад</button><a class="btn" href="../?to=%D0%92%D1%8B%D0%B1%D0%B5%D1%80%D0%B8%D1%82%D0%B5%20%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D0%B5">Книга</a></header><h1>Что вы сейчас чувствуете?</h1><div id="log"></div><div id="opts" class="opts"></div></main>
 <script src="../flow.js"></script><script src="config.js"></script>
 <script>
@@ -38,7 +41,12 @@ function ask(list){opts.innerHTML='';opts.style.cssText=list.length===10?'displa
 function back(){const h=hist.pop();if(!h){location.href='../';return}log.innerHTML=h.log;S=h.S;ask(h.list)}
 const psy=['Нужна поддержка психолога',G.psy];
 const states=()=>Object.entries(G.states).map(([k,v])=>[v.t,()=>clarify(k)]).concat([psy]);
-function hello(){const w=DSpath.pending();if(w&&G.names[w[0]])say(`Сначала завершите день ${w[1].days.length+1}: «${G.names[w[0]]}». Следующий откроется только после него.`);
+function howCard(){const first=!localStorage.getItem('ds_gift')&&!DSpath.pending();
+ const sign='<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#5f7245"/><g fill="#fdfbf4"><path d="M20 9c4 4 4 9 0 13-4-4-4-9 0-13z"/><path d="M9 19c6-1 10 2 11 8-6 1-10-2-11-8z"/><path d="M31 19c-6-1-10 2-11 8 6 1 10-2 11-8z"/></g></svg>';
+ log.insertAdjacentHTML('beforeend','<details class="how"'+(first?' open':'')+'><summary>'+sign+'<span>Как это работает</span></summary><h2>Включить видео может каждый. Здесь вас ведут по шагам.</h2><p>Сначала несколько вопросов о безопасности, затем практика под ваше состояние, чек-лист на день и дневник, где видно, что меняется. Вместо случайной попытки снять напряжение — понятный порядок действий. Это не лечение и не замена врача.</p></details>');
+ if(first)setTimeout(()=>{scrollTo(0,0);log.scrollTop=0},600)}
+function hello(){try{howCard()}catch(e){}
+ const w=DSpath.pending();if(w&&G.names[w[0]])say(`Сначала завершите день ${w[1].days.length+1}: «${G.names[w[0]]}». Следующий откроется только после него.`);
  say('Здравствуйте. Я проведу вас по шагам. Что вы сейчас чувствуете?');
  const cur=Object.keys(DSpath.all()).find(id=>{const p=DSpath.get(id);return p.days.length<7&&!DSpath.doneToday(p)&&G.names[id]}), n=cur?DSpath.get(cur).days.length+1:0;
  ask((cur?[[`Начать день ${n}: ${G.names[cur]}`,()=>day(cur),'go']]:[]).concat(states(),[['Мой дневник и чек-листы','../dnevnik/']]))}
