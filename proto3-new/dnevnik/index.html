@@ -36,7 +36,7 @@ function mark(w,i,v){const a=checks();a[today]=a[today]||{};a[today][w+i]=a[toda
 const now=()=>{const h=new Date().getHours();return h<12&&h>=6?'morning':h>=12&&h<18?'day':'evening'};
 const date=d=>new Date(d).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 function verdict(){const v=DSjournal.verdict();if(!v)return'';
- const t=v.ready?'Готов двигаться дальше':v.early?'Пока набираем записи':'Нужна доработка';
+ const t=v.ready?'Готов двигаться дальше':v.early?'Мы ещё мало знакомы. Продолжаем наблюдать':'Давайте пока помягче';
  const act=v.worse?'<p>Отдохните. Если не проходит, обратитесь к врачу.</p>':v.ready?'<a class="btn go" href="../put/?p='+DSjournal.all().slice(-1)[0].protocol+'">Перейти к следующему этапу</a>':v.early?'<a class="btn go" href="../gid/">К проводнику</a>':'<a class="btn go" href="../coherent/">Мягкая практика без задержек</a>';
  return `<div class="card now"><h2>${t}</h2><p class="mut">Потому что: ${v.why}.</p>${act}</div>`}
 function view(){const c=checks()[today]||{}, j=DSjournal.all().slice().reverse(), t=DStoday.get(), w0=t?t.list:now();

@@ -72,8 +72,8 @@ function offer(risk){let id=S.id,why='';const h=new Date().getHours();
  if(!gifted())return gift(passportBtn);
  ask([['Начать практику',start,'go'],passportBtn])}
 // чек-лист на сегодня по ответам анкеты: отметки сразу видны в дневнике
-function todayCard(v){say(`Ваш чек-лист на сегодня: «${DStoday.title(v)}». Отметьте, что сделаете: можно сейчас или позже в дневнике.`);
- const c=document.createElement('div');c.className='card';const done=DStoday.checks()[DSpath.day()]||{};
+function todayCard(v){say('На сегодня у вас несколько коротких шагов. Отметьте, что получится.');
+ const c=document.createElement('div');c.className='card';c.innerHTML='<b>'+DStoday.title(v)+'</b>';const done=DStoday.checks()[DSpath.day()]||{};
  DStoday.items(v.list).forEach(([t,i])=>{const b=document.createElement('button'),key=v.list+i;let on=done[key]==='done';
   const draw=()=>{b.textContent=(on?'☑ ':'☐ ')+t};draw();b.style.cssText='display:block;width:100%;text-align:left;margin:6px 0;min-height:44px';
   b.onclick=()=>{on=DStoday.toggle(key,'done')==='done';draw()};c.appendChild(b)});
@@ -83,7 +83,7 @@ const gifted=()=>{try{return !!localStorage.getItem('ds_gift')}catch(e){return t
 function gift(passportBtn){try{localStorage.setItem('ds_gift',new Date().toISOString())}catch(e){}
  say('Вам подарок: короткий гайд «Первый спокойный вдох».');
  log.insertAdjacentHTML('beforeend','<a class="btn" style="display:block;margin:8px 0" href="../pdf/gid.pdf" target="_blank" download>Скачать гайд (PDF)</a>');
- say('Мы разобрали логику. Теперь переходим к первому дню трека, чтобы прочувствовать это на себе.');
+ say('Мы разобрали логику. Теперь переходим к первому дню вашего пути, чтобы прочувствовать это на себе.');
  ask([['Начать первый день',()=>{if(!DSpath.get(S.id))DSpath.start(S.id);DSpath.open(S.id);start()},'go'],passportBtn])}
 function start(){DSflow.set({active_protocol_id:S.id,gid:S.id,state:S.state,before:S.before,nohold:!!S.calm,filter:'',session_state:'active',circadian_window:DSflow.win(),diary_entry_point:'gid'});
  location.href='../'+S.id+'/'}
@@ -96,7 +96,7 @@ function marked(r,m){const id=r.id,d=r.after-r.before,p=DSpath.get(id),worse=(d<
  try{const a=JSON.parse(localStorage.getItem('ds_marks')||'[]');a.push({id,date:new Date().toISOString(),before:r.before,after:r.after,mark:m});localStorage.setItem('ds_marks',JSON.stringify(a.slice(-60)))}catch(e){}
  say(`Записал: «${m.toLowerCase()}», было ${r.before}, стало ${r.after}.`);
  if(worse){DSpath.ready(id,'Нужна проработка');say('Остановитесь и отдохните. Если не проходит, обратитесь к врачу.');return ask([['Мой дневник','../dnevnik/'],psy,['В начало',hello]])}
- if(p&&p.days.length){say('Готовы идти дальше или этот этап нужно проработать ещё?');return ask(['Готов идти дальше','Нужна проработка'].map(v=>[v,()=>{DSpath.ready(id,v);if(v==='Нужна проработка')say('Отметил. Повторите эту практику спокойно, спешить некуда.');rest(r,p)},v==='Готов идти дальше'?'go':'']))}
+ if(p&&p.days.length){say('Пойдём дальше или побудем на этом шаге ещё?');return ask(['Готов идти дальше','Нужна проработка'].map(v=>[v,()=>{DSpath.ready(id,v);if(v==='Нужна проработка')say('Хорошо. Повторим эту практику, спешить некуда.');rest(r,p)},v==='Готов идти дальше'?'go':'']))}
  rest(r,p)}
 // чек-лист и следующий шаг
 function rest(r,p){const id=r.id;
@@ -104,7 +104,7 @@ function rest(r,p){const id=r.id;
  const nx=G.next[id],more=['Связанная практика: '+G.names[nx],()=>{S.id=nx;rate()}];
  const n=p?p.days.length:0;
  if(p)log.insertAdjacentHTML('beforeend',`<div class="card" style="text-align:center;font-size:22px">${[0,1,2,3,4,5,6].map(i=>i<n?'●':'○').join(' ')}<div class="mut">День ${n} из 7 пройден</div></div>`);
- if(n>=7){say('Семь дней пройдены. Следующий шаг — личное наставничество.');return ask([['Мои отметки за 7 дней','../put/?p='+id,'go'],['Мой дневник','../dnevnik/'],psy,['В начало',hello]])}
+ if(n>=7){say('Семь дней пройдены. Вы проделали хорошую работу.');return ask([['Мои отметки за 7 дней','../put/?p='+id,'go'],['Мой дневник','../dnevnik/'],psy,['В начало',hello]])}
  say(p?`Следующий шаг — день ${n+1}. Он откроется завтра. Поставьте напоминание.`:'Чтобы результат держался, пройдите семь дней.');
  ask([[p?'Мой путь и напоминание':DSpath.link(id),'../put/?p='+id,'go'],more,['Мой дневник','../dnevnik/'],psy,['В начало',hello]])}
 const c=DSflow.get();
