@@ -71,3 +71,6 @@ window.DStoday={
  checks(){try{return JSON.parse(localStorage.getItem('ds_check'))||{}}catch(e){return{}}},
  toggle(key,value){const a=this.checks(),d=DSpath.day();a[d]=a[d]||{};a[d][key]=a[d][key]===value?'':value;try{localStorage.setItem('ds_check',JSON.stringify(a))}catch(e){}return a[d][key]}
 };
+
+// голос наставника
+(()=>{const s=document.createElement('script');s.src=new URL('voice.js',document.currentScript.src).href;document.head.appendChild(s)})();
