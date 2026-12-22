@@ -62,7 +62,7 @@ const range=(id,v,label)=>`<label>${label}: <b id="${id}v">${v}</b><input type="
 const proto=()=>'<div class="row"><button onclick="sm.send(\'PROTOCOL\')">Протокол практики</button></div>';
 function view(){const r=sm.zone&&NODE.rhythm[sm.zone];switch(sm.state){
 case'IDLE':return`<h1>Как вы себя чувствуете?</h1><div class="card"><button class="go" onclick="sm.send('SELECT')">Хочу восстановиться</button></div>`;
-case'STATE_SELECTED':return`${steps(0)}<div class="card"><h2>${NODE.scenario}</h2>${range('before',before,'Напряжение сейчас (1–10)')}<div class="row"><button class="go" onclick="sm.entry=before;sm.send('CHECK')">Зафиксировать</button></div></div>${proto()}`;
+case'STATE_SELECTED':return`${steps(0)}<div class="card"><h2>${NODE.scenario}</h2>${range('before',before,'Как вы себя чувствуете (1 — очень плохо, 10 — отлично)')}<div class="row"><button class="go" onclick="sm.entry=before;sm.send('CHECK')">Зафиксировать</button></div></div>${proto()}`;
 case'SAFETY_CHECK':return`${steps(1)}<div class="card"><h2>Проверка безопасности</h2><p>Выберите, что ближе. Не выполнять за рулём и в воде.</p>
 <div class="row"><button onclick="zone('C')">Паника, головокружение, удушье, боль в груди, SpO₂ ниже 94%, температура выше 37,8</button>
 <button onclick="zone('B')">Усталость, тревога, простуда, температура 37,3–37,8, SpO₂ 94–95%</button>
@@ -74,7 +74,7 @@ ${sm.zone==='A'?'<p>Видео-практика с голосом Сергия, 
 case'PRACTICE_ACTIVE':if(sm.zone==='A')return`${steps(2)}<div class="card"><video controls autoplay playsinline poster="https://pub-8c9ae45f37bb44858b8d465075d965b4.r2.dev/coh66.jpg" src="https://pub-8c9ae45f37bb44858b8d465075d965b4.r2.dev/coh66.m3u8" onended="sm.send('FINISH')" style="width:100%;max-height:68vh;border-radius:14px;background:#000"></video>
 <div class="row"><button onclick="sm.send('FINISH')">Выполнено</button><button class="go" onclick="sm.send('STOP')">Стоп</button><button onclick="sm.send('RED')">Мне плохо</button></div></div>`;return`${steps(2)}<div class="card"><div id="orb">Вдох</div><p id="clock" style="text-align:center"></p><p id="say" style="text-align:center">Мягкий вдох носом. Затем ровный выдох.</p>
 <div class="row"><button class="go" onclick="sm.send('STOP')">Стоп</button><button onclick="sm.send('RED')">Мне плохо</button></div></div>`;
-case'CHECKLIST_COMPLETE':return`${steps(3)}<div class="card"><h2>Точка Выхода</h2>${range('after',after,'Напряжение теперь (1–10)')}<label>Ясность (по желанию, 1–10): <input type="number" min="1" max="10" style="width:70px;font:inherit" onchange="clarity=+this.value||null"></label>
+case'CHECKLIST_COMPLETE':return`${steps(3)}<div class="card"><h2>Точка Выхода</h2>${range('after',after,'Как вы себя чувствуете теперь (1 — очень плохо, 10 — отлично)')}<label>Ясность (по желанию, 1–10): <input type="number" min="1" max="10" style="width:70px;font:inherit" onchange="clarity=+this.value||null"></label>
 <div class="row"><button class="go" onclick="save()">Записать в дневник</button><a class="btn" href="../?to=%D0%92%D1%8B%D0%B1%D0%B5%D1%80%D0%B8%D1%82%D0%B5%20%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D0%B5">Выбрать другое состояние</a></div><p id="res"></p></div>${proto()}`;
 case'PROTOCOL_DETAILS':return`<div class="card"><h2>Протокол практики</h2><p>Медленное дыхание, около 5–6 раз в минуту, близко к ритму барорефлекса (~0,1 Гц). В этом темпе колебания пульса обычно становятся больше.</p>
 <p class="mut">Это самопомощь, не лечение. Схемы поясняют принцип и не являются вашими измерениями.</p>
@@ -95,10 +95,10 @@ const clock=()=>el('clock').textContent=Math.floor(left/60)+':'+String(left%60).
 if(inh&&n&&n%6===0)el('say').textContent=NODE.prompts[(n/6-1)%NODE.prompts.length];if(inh)n++;inh=!inh;timer=setTimeout(breath,s*1000)})();
 clock();tick=setInterval(()=>{left--;clock();if(left<=0)sm.send('FINISH')},1000)}
 function store(key,row){try{const a=JSON.parse(localStorage.getItem(key)||'[]');a.push(row);localStorage.setItem(key,JSON.stringify(a));return true}catch(e){return false}}
-function save(){sm.exit=after;const c=DSflow.get(),s5=v=>Math.max(1,Math.round(v/2));if(c.gid==='coherent')DSflow.set({result:{id:'coherent',before:c.before,after:s5(after),state:c.state}});const ok=store('ds_diary',{node:NODE.id,date:new Date().toISOString(),before:sm.entry,after,clarity,zone:sm.zone,min});
-DSflow.diary(NODE.title,sm.entry,after);el('res').textContent=`Было ${sm.entry} → стало ${after}. `+(ok?'Записано.':'Сохранить не удалось.')+(after>sm.entry?' Стало хуже: отдохните и обратитесь к врачу.':'');
+function save(){sm.exit=after;const c=DSflow.get();if(c.gid==='coherent')DSflow.set({result:{id:'coherent',before:c.before,after,state:c.state}});const ok=store('ds_diary',{node:NODE.id,date:new Date().toISOString(),before:sm.entry,after,clarity,zone:sm.zone,min});
+DSflow.diary(NODE.title,sm.entry,after);el('res').textContent=`Было ${sm.entry} → стало ${after}. `+(ok?'Записано.':'Сохранить не удалось.')+(after<sm.entry&&after<9?' Стало хуже: отдохните и обратитесь к врачу.':'');
 if(c.gid==='coherent')el('res').insertAdjacentHTML('beforeend','<br><a class="btn go" href="../gid/?back=1">Вернуться к проводнику</a>');
-if(after<=sm.entry)el('res').insertAdjacentHTML('beforeend',`<br><a class="btn go" href="../put/?p=coherent">${DSpath.link('coherent')}</a>`)}
+if(after>=sm.entry||after>=9)el('res').insertAdjacentHTML('beforeend',`<br><a class="btn go" href="../put/?p=coherent">${DSpath.link('coherent')}</a>`)}
 function draft(){el('res').textContent=store('ds_requests',{node:NODE.id,text:el('req').value})?'Черновик сохранён. Отправка пока не подключена.':'Сохранить не удалось.'}
 // ---- SVG ----
 const fig=(label,cap,body)=>`<figure><svg viewBox="0 0 320 150" role="img" aria-label="${label}">${body}</svg><figcaption>${cap}</figcaption></figure>`;
@@ -116,7 +116,7 @@ el('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():docum
 el('back').onclick=()=>{const s=sm.state;if(s==='PROTOCOL_DETAILS')sm.send('CLOSE');else if(s==='PRACTICE_ACTIVE')sm.send('STOP');else sm.send('RESET')};
 el('next').onclick=()=>{const s=sm.state;if(s==='IDLE')sm.send('SELECT');else if(s==='STATE_SELECTED'){sm.entry=before;sm.send('CHECK')}else if(s==='PRACTICE_PREVIEW')sm.send('START')};
 sm.send('SELECT');
-{const c=DSflow.get();if(c.gid==='coherent'){before=c.before*2;sm.entry=before;sm.send('CHECK');zone(c.nohold?'B':'A')}}
+{const c=DSflow.get();if(c.gid==='coherent'){before=c.before;sm.entry=before;sm.send('CHECK');zone(c.nohold?'B':'A')}}
 if(new URLSearchParams(location.search).has('sheet'))el('app').innerHTML=`<div class="card"><h2>Чек-лист: когерентное дыхание 6/6</h2>
 <p>☐ <b>Как сидеть:</b> с опорой для спины</p><p>☐ <b>Дыхание:</b> вдох и выдох носом, поровну</p><p>☐ <b>Ориентир:</b> без задержек и без усилия</p><p>☐ <b>Сколько:</b> около 7 минут</p><p>☐ <b>Остановиться:</b> закружилась голова, дышите обычно</p>
 <p><b>Отметки:</b> день ___ · до ___ · после ___</p><p class="mut">Боль в груди или удушье: служба спасения своей страны. Практика не заменяет врача.</p></div><div class="row"><button class="go" onclick="print()">Распечатать или сохранить PDF</button><button onclick="history.back()">Назад</button></div>`;

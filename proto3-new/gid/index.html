@@ -32,7 +32,7 @@ const G=window.GID, log=document.getElementById('log'), opts=document.getElement
 let hist=[], S={};   // S: что проводник помнит о человеке в этом разговоре
 const say=t=>log.insertAdjacentHTML('beforeend',DSguide(t));
 const me=t=>log.insertAdjacentHTML('beforeend',`<div class="me">${t}</div>`);
-function ask(list){opts.innerHTML='';list.forEach(([t,f,c])=>{const b=document.createElement(typeof f==='string'?'a':'button');b.textContent=t;b.className=(typeof f==='string'?'btn ':'')+(c||'');
+function ask(list){opts.innerHTML='';opts.style.cssText=list.length===10?'display:grid;grid-template-columns:repeat(5,1fr);gap:6px':'';list.forEach(([t,f,c])=>{const b=document.createElement(typeof f==='string'?'a':'button');b.textContent=t;b.className=(typeof f==='string'?'btn ':'')+(c||'');
  if(typeof f==='string')b.href=f;else b.onclick=()=>{hist.push({log:log.innerHTML,list,S:Object.assign({},S)});me(t);f();};opts.appendChild(b)});
  opts.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function back(){const h=hist.pop();if(!h){location.href='../';return}log.innerHTML=h.log;S=h.S;ask(h.list)}
@@ -41,7 +41,7 @@ const states=()=>Object.entries(G.states).map(([k,v])=>[v.t,()=>clarify(k)]).con
 function hello(){const w=DSpath.pending();if(w&&G.names[w[0]])say(`Сначала завершите день ${w[1].days.length+1}: «${G.names[w[0]]}». Следующий откроется только после него.`);
  say('Здравствуйте. Я проведу вас по шагам. Что вы сейчас чувствуете?');
  const cur=Object.keys(DSpath.all()).find(id=>{const p=DSpath.get(id);return p.days.length<7&&!DSpath.doneToday(p)&&G.names[id]}), n=cur?DSpath.get(cur).days.length+1:0;
- ask((cur?[[`Начать день ${n}: ${G.names[cur]}`,()=>day(cur),'go']]:[]).concat(states()))}
+ ask((cur?[[`Начать день ${n}: ${G.names[cur]}`,()=>day(cur),'go']]:[]).concat(states(),[['Мой дневник и чек-листы','../dnevnik/']]))}
 // день трека: состояние → безопасность → практика → проверка → чек-лист
 function day(id){DSpath.open(id);const n=DSpath.get(id).days.length+1;S={id,day:n,state:Object.keys(G.states).find(k=>G.states[k].opts.some(o=>o[1]===id))};
  say(`День ${n} из 7: «${G.names[id]}».`);crisis()}
@@ -50,7 +50,7 @@ function crisis(){say('Сначала убедимся, что это безоп
  ask([['Нет',rate,'go'],['Да, есть',sos]])}
 function sos(){say('Сейчас практика не нужна. Позвоните в службу спасения или скорую помощь своей страны. Сядьте, глаза открыты, стопы на полу. Не оставайтесь одни.');
  ask([['Номера по странам','https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers'],psy])}
-function rate(){say('Насколько это сильно сейчас? 1 — почти нет, 5 — очень сильно.');ask([1,2,3,4,5].map(n=>[String(n),()=>{S.before=n;limits()}]))}
+function rate(){say('Как вы себя чувствуете прямо сейчас? 1 — очень плохо, 10 — отлично.');ask([1,2,3,4,5,6,7,8,9,10].map(n=>[String(n),()=>{S.before=n;limits()}]))}
 function limits(){say('Есть что-то из этого: беременность, болезни сердца или сосудов, эпилепсия, высокое давление, температура, головокружение? Или вы за рулём либо в воде?');
  ask([['Нет',()=>offer(false),'go'],['Есть что-то из здоровья',()=>offer(true)],['За рулём или в воде',()=>{say('Сейчас не время для практики. Вернитесь, когда будете в безопасном месте.');ask([['В начало',hello]])}]])}
 function offer(risk){let id=S.id,why='';const h=new Date().getHours();
@@ -75,11 +75,11 @@ function start(){DSflow.set({active_protocol_id:S.id,gid:S.id,state:S.state,befo
 function after(r){S={state:r.state,id:r.id,before:r.before};
  say(`Вы прошли «${G.names[r.id]}». Что вы сейчас чувствуете?`);
  ask(['Спокойнее','Бодрее','Яснее','Без изменений','Тяжелее'].map(m=>[m,()=>marked(r,m)]))}
-function marked(r,m){const id=r.id,d=r.after-r.before,p=DSpath.get(id),worse=d>0||m==='Тяжелее';
+function marked(r,m){const id=r.id,d=r.after-r.before,p=DSpath.get(id),worse=(d<0&&r.after<9)||m==='Тяжелее';DSjournal.patch(id,{marker:m});
  if(p&&p.days.length){const all=DSpath.all();all[id].days[p.days.length-1].mark=m;DSpath.save(all)}
  try{const a=JSON.parse(localStorage.getItem('ds_marks')||'[]');a.push({id,date:new Date().toISOString(),before:r.before,after:r.after,mark:m});localStorage.setItem('ds_marks',JSON.stringify(a.slice(-60)))}catch(e){}
  say(`Записал: «${m.toLowerCase()}», было ${r.before}, стало ${r.after}.`);
- if(worse){DSpath.ready(id,'Нужна проработка');say('Остановитесь и отдохните. Если не проходит, обратитесь к врачу.');return ask([psy,['В начало',hello]])}
+ if(worse){DSpath.ready(id,'Нужна проработка');say('Остановитесь и отдохните. Если не проходит, обратитесь к врачу.');return ask([['Мой дневник','../dnevnik/'],psy,['В начало',hello]])}
  if(p&&p.days.length){say('Готовы идти дальше или этот этап нужно проработать ещё?');return ask(['Готов идти дальше','Нужна проработка'].map(v=>[v,()=>{DSpath.ready(id,v);if(v==='Нужна проработка')say('Отметил. Повторите эту практику спокойно, спешить некуда.');rest(r,p)},v==='Готов идти дальше'?'go':'']))}
  rest(r,p)}
 // чек-лист и следующий шаг
@@ -88,9 +88,9 @@ function rest(r,p){const id=r.id;
  const nx=G.next[id],more=['Связанная практика: '+G.names[nx],()=>{S.id=nx;rate()}];
  const n=p?p.days.length:0;
  if(p)log.insertAdjacentHTML('beforeend',`<div class="card" style="text-align:center;font-size:22px">${[0,1,2,3,4,5,6].map(i=>i<n?'●':'○').join(' ')}<div class="mut">День ${n} из 7 пройден</div></div>`);
- if(n>=7){say('Семь дней пройдены. Следующий шаг — личное наставничество.');return ask([['Мои отметки за 7 дней','../put/?p='+id,'go'],psy,['В начало',hello]])}
+ if(n>=7){say('Семь дней пройдены. Следующий шаг — личное наставничество.');return ask([['Мои отметки за 7 дней','../put/?p='+id,'go'],['Мой дневник','../dnevnik/'],psy,['В начало',hello]])}
  say(p?`Следующий шаг — день ${n+1}. Он откроется завтра. Поставьте напоминание.`:'Чтобы результат держался, пройдите семь дней.');
- ask([[p?'Мой путь и напоминание':DSpath.link(id),'../put/?p='+id,'go'],more,psy,['В начало',hello]])}
+ ask([[p?'Мой путь и напоминание':DSpath.link(id),'../put/?p='+id,'go'],more,['Мой дневник','../dnevnik/'],psy,['В начало',hello]])}
 const c=DSflow.get();
 if(new URLSearchParams(location.search).has('back')&&c.result){const r=c.result;DSflow.set({result:null,gid:''});after(r)}else{DSflow.set({gid:''});hello();
  const q=new URLSearchParams(location.search),s=q.get('s'),dp=DSpath.get(q.get('day'));

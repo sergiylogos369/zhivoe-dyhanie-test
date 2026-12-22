@@ -29,3 +29,31 @@ window.DSpath={
 };
 const _diary=DSflow.diary;
 DSflow.diary=function(title,before,after){_diary.call(this,title,before,after);DSpath.mark(DSpath.id(),before,after)};
+
+// общий дневник: одна запись на практику, шкала 1–10, выше — лучше
+window.DSjournal={
+ all(){try{return JSON.parse(localStorage.getItem('ds_journal'))||[]}catch(e){return[]}},
+ save(a){try{localStorage.setItem('ds_journal',JSON.stringify(a.slice(-500)))}catch(e){}},
+ add(e){const a=this.all();a.push(e);this.save(a)},
+ patch(protocol,p){const a=this.all();for(let i=a.length-1;i>=0;i--)if(a[i].protocol===protocol){Object.assign(a[i],p);break}this.save(a)}
+};
+const _diary2=DSflow.diary;
+DSflow.diary=function(title,before,after){_diary2.call(this,title,before,after);
+ DSjournal.add({date:new Date().toISOString(),window:DSflow.win(),source:DSflow.get().diary_entry_point||'',protocol:DSpath.id(),title,before,after,delta:after-before,zone:DSflow.get().nohold||(DSflow.get().risk_flags||[]).length?'B':'A',marker:'',ready:'',next:after<before&&after<9?'Отдохнуть и не форсировать':'Повторить практику завтра'})};
+const _ready=DSpath.ready;
+DSpath.ready=function(id,v){_ready.call(this,id,v);DSjournal.patch(id,{ready:v})};
+// маркер наставника: две последние практики, пропуски чек-листов за 3 дня, зона безопасности
+DSjournal.verdict=function(){const l=this.all().slice(-2);if(!l.length)return null;
+ let c={};try{c=JSON.parse(localStorage.getItem('ds_check'))||{}}catch(e){}
+ const n={};Object.keys(c).sort().slice(-3).forEach(d=>Object.entries(c[d]).forEach(([k,v])=>{if(v==='skipped')n[k]=(n[k]||0)+1}));
+ const x=l[l.length-1], good=e=>e.delta>0||e.after>=9;
+ if((x.after<x.before&&x.after<9)||x.marker==='Тяжелее')return{ready:false,why:'после последней практики стало хуже',worse:true};
+ if(x.zone==='B')return{ready:false,why:'в последней практике был щадящий режим'};
+ if(l.length<2)return{ready:false,early:true,why:'пока мало записей'};
+ if(!good(x))return{ready:false,why:'после последней практики без изменений'};
+ if(x.ready==='Нужна проработка')return{ready:false,why:'вы отметили, что этап нужно проработать'};
+ if(Object.values(n).some(v=>v>=2))return{ready:false,why:'один и тот же пункт чек-листа пропущен не раз'};
+ if(!good(l[0]))return{ready:false,early:true,why:'нужны две практики подряд с улучшением или на высокой оценке'};
+ return{ready:true,why:'две практики подряд с улучшением или на высокой оценке'}};
+// отметки, сделанные по старой шкале 1–5, числами не переносим
+try{if(!localStorage.getItem('ds_scale10')){const a=DSpath.all();Object.values(a).forEach(p=>p.days.forEach(d=>{d.before=null;d.after=null}));DSpath.save(a);localStorage.setItem('ds_scale10','1')}}catch(e){}

@@ -7588,9 +7588,9 @@ window.__apRed = ["Сейчас активные дыхательные упра
 
 </script>
 <script>/* 22.12: в главе II главный вход — проводник-чат */
-(function(){if(window.__gidEntry)return;window.__gidEntry=1;var M={"Хочу успокоиться":"calm","Хочу восстановиться":"rest","Хочу наполниться энергией":"energy","Выберите состояние":"","Как вы себя чувствуете?":""};
+(function(){if(window.__gidEntry)return;window.__gidEntry=1;var M={"Хочу успокоиться":"calm","Хочу восстановиться":"rest","Хочу наполниться энергией":"energy","Выберите состояние":"","Ваш дневник":"D","Как вы себя чувствуете?":""};
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest('.bk-line,.bk-row,.bk-head,.bk-toc button');if(!b)return;var t=(b.querySelector("span")||b).textContent.trim();
- if(!(t in M))return;e.preventDefault();e.stopPropagation();location.href="gid/"+(M[t]?"?s="+M[t]:"")},true)})();</script>
+ if(!(t in M))return;e.preventDefault();e.stopPropagation();location.href=M[t]==="D"?"dnevnik/":"gid/"+(M[t]?"?s="+M[t]:"")},true)})();</script>
 <script>/* 22.12: напоминание о незавершённом дне — первым при входе */
 (function(){if(window.__dayBanner)return;window.__dayBanner=1;try{var a=JSON.parse(localStorage.getItem('ds_path'))||{},d=function(x){return new Date(x).toDateString()};
 var id=Object.keys(a).find(function(k){var l=a[k].days[a[k].days.length-1];return a[k].days.length<7&&!(l&&d(l.date)===d(Date.now()))});if(!id)return;

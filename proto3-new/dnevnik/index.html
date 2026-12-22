@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Мой дневник</title>
+<style>
+:root{--bg:#eee8dc;--paper:#fbf8f1;--ink:#3c4a39;--mut:#6c7a66;--line:#cbd8c0;--olive:#6b7f4e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:10px 14px calc(30px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center}
+button,.btn{font:inherit;color:var(--ink);min-height:48px;padding:11px 16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fefefa,#eef0e6);cursor:pointer;text-decoration:none;text-align:center;line-height:1.25}
+button.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;font-weight:700}
+button:disabled{opacity:.6;cursor:default}
+.col>*{display:block;width:100%;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row>*{flex:1}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.guide{display:flex;gap:12px;align-items:flex-start;margin:14px 0}
+.orb{flex:none;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e6eed9,#7d9160);animation:br 6s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.12)}}
+.say{background:var(--paper);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:12px 14px}
+h1{font-size:22px;margin:12px 0 0}h2{font-size:18px;margin:0 0 8px}
+.mut{color:var(--mut);font-size:14px}.red{border:2px solid #b5523f}
+video{width:100%;max-height:68vh;border-radius:16px;background:#000}
+.small{font-size:13px;color:var(--mut);display:block}
+.phones{display:flex;gap:12px;align-items:center}.phones svg{width:40px;flex:none;margin:0}
+a.btn.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;font-weight:700}
+@media print{body{background:#fff}header,.noprint,.guide,h1{display:none!important}.card{border:0;padding:0}}
+</style>
+<style>.it{display:flex;gap:8px;align-items:center;margin:8px 0}.it span{flex:1}.it button{padding:8px 10px;min-height:44px}.it button.on{background:#5f7245;color:#fff}.now{border:2px solid #7d9160}</style></head>
+<body><main><header><a class="btn" href="../gid/">&lt; Назад</a><span class="mut">Мой дневник</span></header><div id="app"></div></main>
+<script src="../flow.js"></script>
+<script>
+// пункты взяты из документа Сергия о чек-листах (22.12)
+const LISTS={morning:['Утро',['Сделать 3 спокойных выдоха','Замерить утреннюю КП (по желанию)','Выпить тёплой воды']],
+ day:['День',['Почувствовать опору стоп в пол','Посмотреть на 3 предмета вокруг','Сделать выдох длиннее вдоха']],
+ evening:['Вечер',['Приглушить яркий свет','Замерить вечернюю КП (по желанию)','Вовремя лечь спать']]};
+const app=document.getElementById('app'), today=DSpath.day();
+const checks=()=>{try{return JSON.parse(localStorage.getItem('ds_check'))||{}}catch(e){return{}}};
+function mark(w,i,v){const a=checks();a[today]=a[today]||{};a[today][w+i]=a[today][w+i]===v?'':v;try{localStorage.setItem('ds_check',JSON.stringify(a))}catch(e){}view()}
+const now=()=>{const h=new Date().getHours();return h<12&&h>=6?'morning':h>=12&&h<18?'day':'evening'};
+const date=d=>new Date(d).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+function verdict(){const v=DSjournal.verdict();if(!v)return'';
+ const t=v.ready?'Готов двигаться дальше':v.early?'Пока набираем записи':'Нужна доработка';
+ const act=v.worse?'<p>Отдохните. Если не проходит, обратитесь к врачу.</p>':v.ready?'<a class="btn go" href="../put/?p='+DSjournal.all().slice(-1)[0].protocol+'">Перейти к следующему этапу</a>':v.early?'<a class="btn go" href="../gid/">К проводнику</a>':'<a class="btn go" href="../coherent/">Мягкая практика без задержек</a>';
+ return `<div class="card now"><h2>${t}</h2><p class="mut">Потому что: ${v.why}.</p>${act}</div>`}
+function view(){const c=checks()[today]||{}, j=DSjournal.all().slice().reverse(), w0=now();
+ const order=[w0].concat(Object.keys(LISTS).filter(k=>k!==w0));
+ app.innerHTML=DSguide('Отмечайте коротко. Пропуск не провал: вернётесь, когда сможете. Чем выше цифра, тем лучше состояние.')+verdict()+
+ order.map(w=>`<div class="card ${w===w0?'now':''}"><h2>${LISTS[w][0]}</h2>${LISTS[w][1].map((t,i)=>`<div class="it"><span>${t}</span><button class="${c[w+i]==='done'?'on':''}" onclick="mark('${w}',${i},'done')">Сделано</button><button class="${c[w+i]==='skipped'?'on':''}" onclick="mark('${w}',${i},'skipped')">Пропустил</button></div>`).join('')}</div>`).join('')+
+ `<div class="card"><h2>Записи после практик</h2>${j.length?j.map(e=>`<p><b>${e.title}</b><span class="small">${date(e.date)} · было ${e.before} → стало ${e.after} (${e.delta>0?'+':''}${e.delta})${e.marker?' · '+e.marker.toLowerCase():''}${e.ready?' · '+e.ready.toLowerCase():''}<br>Следующий шаг: ${e.next.toLowerCase()}</span></p>`).join(''):'<p class="mut">Пока записей нет.</p>'}</div>
+ <div class="col" id="tools"><button onclick="save()">Выгрузить мои записи</button><button onclick="ask()">Удалить мои записи</button></div><p class="mut">Записи хранятся только на этом телефоне. Это не медицинская карта.</p>`}
+function save(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ const rows=[['Дата','Что','До','После','Изменение','Ощущение','Готовность','Следующий шаг']].concat(DSjournal.all().map(e=>[date(e.date),e.title,e.before,e.after,e.delta,e.marker,e.ready,e.next]));
+ Object.entries(checks()).forEach(([d,v])=>Object.entries(v).forEach(([k,s])=>{const w=k.replace(/\d+$/,''),i=+k.slice(w.length);if(s&&LISTS[w])rows.push([d,LISTS[w][0]+': '+LISTS[w][1][i],'','','',s==='done'?'сделано':'пропущено','',''])}));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}));a.download='moy-dnevnik.csv';document.body.appendChild(a);a.click();a.remove()}
+function ask(){document.getElementById('tools').innerHTML='<p><b>Удалить все записи, отметки чек-листов и прогресс 7 дней на этом телефоне? Вернуть их будет нельзя.</b></p><button onclick="wipe()">Да, удалить</button><button class="go" onclick="view()">Нет, оставить</button>'}
+function wipe(){['ds_journal','ds_check','ds_path','ds_diary','ds_marks','azb.diary'].forEach(k=>localStorage.removeItem(k));view()}
+view();
+</script></body></html>
