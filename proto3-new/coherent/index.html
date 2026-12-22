@@ -86,7 +86,8 @@ case'MENTOR_BRIDGE':return`<div class="card"><h2>V. Психологическа
 <p class="mut" id="res">Заявка пока никуда не отправляется: черновик остаётся на этом устройстве.</p></div>`;
 case'SOS_GROUNDING':return`<div class="card red"><h2>Сейчас практика не нужна</h2><p>${CALL}</p><p>Глаза открыты. Стопы на полу.</p>
 <ol><li>Назовите 5 предметов, которые видите.</li><li>Отметьте 4 ощущения опоры.</li><li>Услышьте 3 звука.</li><li>Заметьте 2 запаха.</li><li>Сделайте 1 глоток воды.</li></ol><div class="row"><button onclick="sm.send('RESET')">В начало</button></div></div>`}}
-function render(){stopTimers();el('app').innerHTML=`<p class="crumbs">${NODE.route.join(' → ')}</p>`+view();if(sm.state==='PRACTICE_ACTIVE')run()}
+const ROLE={STATE_SELECTED:'Отметьте, как вы сейчас. После практики сравним.',SAFETY_CHECK:'Сначала коротко о самочувствии.',PRACTICE_PREVIEW:'Всё готово. Сядьте удобно и начинайте, когда захотите.',CHECKLIST_COMPLETE:'Отметьте, что изменилось. Следующий шаг: семь дней по чек-листу.'};
+function render(){stopTimers();if(sm.state==='CHECKLIST_COMPLETE')DSpath.mark('coherent',sm.entry,null);el('app').innerHTML=`<p class="crumbs">${NODE.route.join(' → ')}</p>`+(ROLE[sm.state]?DSguide(ROLE[sm.state]):'')+view();if(sm.state==='PRACTICE_ACTIVE')run()}
 function zone(z){sm.zone=z;sm.send(z==='C'?'RED':'PASS')}
 function run(){if(sm.zone==='A'){min=7;return}const r=NODE.rhythm[sm.zone];left=min*60;let inh=true,n=0;
 const clock=()=>el('clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
@@ -94,8 +95,10 @@ const clock=()=>el('clock').textContent=Math.floor(left/60)+':'+String(left%60).
 if(inh&&n&&n%6===0)el('say').textContent=NODE.prompts[(n/6-1)%NODE.prompts.length];if(inh)n++;inh=!inh;timer=setTimeout(breath,s*1000)})();
 clock();tick=setInterval(()=>{left--;clock();if(left<=0)sm.send('FINISH')},1000)}
 function store(key,row){try{const a=JSON.parse(localStorage.getItem(key)||'[]');a.push(row);localStorage.setItem(key,JSON.stringify(a));return true}catch(e){return false}}
-function save(){sm.exit=after;const ok=store('ds_diary',{node:NODE.id,date:new Date().toISOString(),before:sm.entry,after,clarity,zone:sm.zone,min});
-DSflow.diary(NODE.title,sm.entry,after);el('res').textContent=`Было ${sm.entry} → стало ${after}. `+(ok?'Записано.':'Сохранить не удалось.')+(after>sm.entry?' Стало хуже: отдохните и обратитесь к врачу.':'')}
+function save(){sm.exit=after;const c=DSflow.get(),s5=v=>Math.max(1,Math.round(v/2));if(c.gid==='coherent')DSflow.set({result:{id:'coherent',before:c.before,after:s5(after),state:c.state}});const ok=store('ds_diary',{node:NODE.id,date:new Date().toISOString(),before:sm.entry,after,clarity,zone:sm.zone,min});
+DSflow.diary(NODE.title,sm.entry,after);el('res').textContent=`Было ${sm.entry} → стало ${after}. `+(ok?'Записано.':'Сохранить не удалось.')+(after>sm.entry?' Стало хуже: отдохните и обратитесь к врачу.':'');
+if(c.gid==='coherent')el('res').insertAdjacentHTML('beforeend','<br><a class="btn go" href="../gid/?back=1">Вернуться к проводнику</a>');
+if(after<=sm.entry)el('res').insertAdjacentHTML('beforeend',`<br><a class="btn go" href="../put/?p=coherent">${DSpath.link('coherent')}</a>`)}
 function draft(){el('res').textContent=store('ds_requests',{node:NODE.id,text:el('req').value})?'Черновик сохранён. Отправка пока не подключена.':'Сохранить не удалось.'}
 // ---- SVG ----
 const fig=(label,cap,body)=>`<figure><svg viewBox="0 0 320 150" role="img" aria-label="${label}">${body}</svg><figcaption>${cap}</figcaption></figure>`;
@@ -113,5 +116,9 @@ el('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():docum
 el('back').onclick=()=>{const s=sm.state;if(s==='PROTOCOL_DETAILS')sm.send('CLOSE');else if(s==='PRACTICE_ACTIVE')sm.send('STOP');else sm.send('RESET')};
 el('next').onclick=()=>{const s=sm.state;if(s==='IDLE')sm.send('SELECT');else if(s==='STATE_SELECTED'){sm.entry=before;sm.send('CHECK')}else if(s==='PRACTICE_PREVIEW')sm.send('START')};
 sm.send('SELECT');
+{const c=DSflow.get();if(c.gid==='coherent'){before=c.before*2;sm.entry=before;sm.send('CHECK');zone(c.nohold?'B':'A')}}
+if(new URLSearchParams(location.search).has('sheet'))el('app').innerHTML=`<div class="card"><h2>Чек-лист: когерентное дыхание 6/6</h2>
+<p>☐ <b>Как сидеть:</b> с опорой для спины</p><p>☐ <b>Дыхание:</b> вдох и выдох носом, поровну</p><p>☐ <b>Ориентир:</b> без задержек и без усилия</p><p>☐ <b>Сколько:</b> около 7 минут</p><p>☐ <b>Остановиться:</b> закружилась голова, дышите обычно</p>
+<p><b>Отметки:</b> день ___ · до ___ · после ___</p><p class="mut">Боль в груди или удушье: служба спасения своей страны. Практика не заменяет врача.</p></div><div class="row"><button class="go" onclick="print()">Распечатать или сохранить PDF</button><button onclick="history.back()">Назад</button></div>`;
 </script>
 </body></html>

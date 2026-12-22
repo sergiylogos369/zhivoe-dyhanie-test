@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Что вы сейчас чувствуете?</title>
+<style>
+:root{--bg:#eee8dc;--paper:#fbf8f1;--ink:#3c4a39;--mut:#6c7a66;--line:#cbd8c0;--olive:#6b7f4e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:10px 14px calc(30px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center}
+button,.btn{font:inherit;color:var(--ink);min-height:48px;padding:11px 16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fefefa,#eef0e6);cursor:pointer;text-decoration:none;text-align:center;line-height:1.25}
+button.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;font-weight:700}
+button:disabled{opacity:.6;cursor:default}
+.col>*{display:block;width:100%;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row>*{flex:1}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.guide{display:flex;gap:12px;align-items:flex-start;margin:14px 0}
+.orb{flex:none;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e6eed9,#7d9160);animation:br 6s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.12)}}
+.say{background:var(--paper);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:12px 14px}
+h1{font-size:22px;margin:12px 0 0}h2{font-size:18px;margin:0 0 8px}
+.mut{color:var(--mut);font-size:14px}.red{border:2px solid #b5523f}
+video{width:100%;max-height:68vh;border-radius:16px;background:#000}
+.small{font-size:13px;color:var(--mut);display:block}
+.phones{display:flex;gap:12px;align-items:center}.phones svg{width:40px;flex:none;margin:0}
+a.btn.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;font-weight:700}
+@media print{body{background:#fff}header,.noprint,.guide,h1{display:none!important}.card{border:0;padding:0}}
+</style>
+<style>.me{margin:10px 0 10px auto;width:fit-content;max-width:85%;background:#dfe7d2;border-radius:18px 4px 18px 18px;padding:10px 14px}.opts>*{display:block;width:100%;margin:8px 0}a.btn.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;font-weight:700}</style></head>
+<body><main><header><button onclick="back()">&lt; Назад</button><a class="btn" href="../?to=%D0%92%D1%8B%D0%B1%D0%B5%D1%80%D0%B8%D1%82%D0%B5%20%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D0%B5">Книга</a></header><h1>Что вы сейчас чувствуете?</h1><div id="log"></div><div id="opts" class="opts"></div></main>
+<script src="../flow.js"></script><script src="config.js"></script>
+<script>
+const G=window.GID, log=document.getElementById('log'), opts=document.getElementById('opts');
+let hist=[], S={};   // S: что проводник помнит о человеке в этом разговоре
+const say=t=>log.insertAdjacentHTML('beforeend',DSguide(t));
+const me=t=>log.insertAdjacentHTML('beforeend',`<div class="me">${t}</div>`);
+function ask(list){opts.innerHTML='';list.forEach(([t,f,c])=>{const b=document.createElement(typeof f==='string'?'a':'button');b.textContent=t;b.className=(typeof f==='string'?'btn ':'')+(c||'');
+ if(typeof f==='string')b.href=f;else b.onclick=()=>{hist.push({log:log.innerHTML,list,S:Object.assign({},S)});me(t);f();};opts.appendChild(b)});
+ opts.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function back(){const h=hist.pop();if(!h){location.href='../';return}log.innerHTML=h.log;S=h.S;ask(h.list)}
+const psy=['Нужна поддержка психолога',G.psy];
+const states=()=>Object.entries(G.states).map(([k,v])=>[v.t,()=>clarify(k)]).concat([psy]);
+function hello(){const w=DSpath.pending();if(w&&G.names[w[0]])say(`Сначала завершите день ${w[1].days.length+1}: «${G.names[w[0]]}». Следующий откроется только после него.`);
+ say('Здравствуйте. Я проведу вас по шагам. Что вы сейчас чувствуете?');
+ const cur=Object.keys(DSpath.all()).find(id=>{const p=DSpath.get(id);return p.days.length<7&&!DSpath.doneToday(p)&&G.names[id]}), n=cur?DSpath.get(cur).days.length+1:0;
+ ask((cur?[[`Начать день ${n}: ${G.names[cur]}`,()=>day(cur),'go']]:[]).concat(states()))}
+// день трека: состояние → безопасность → практика → проверка → чек-лист
+function day(id){DSpath.open(id);const n=DSpath.get(id).days.length+1;S={id,day:n,state:Object.keys(G.states).find(k=>G.states[k].opts.some(o=>o[1]===id))};
+ say(`День ${n} из 7: «${G.names[id]}».`);crisis()}
+function clarify(k){S.state=k;say(G.states[k].ask);ask(G.states[k].opts.map(([t,id])=>[t,()=>{S.id=id;crisis()}]))}
+function crisis(){say('Сначала убедимся, что это безопасно. Есть боль в груди, удушье, паника, обморок или мысли причинить себе вред?');
+ ask([['Нет',rate,'go'],['Да, есть',sos]])}
+function sos(){say('Сейчас практика не нужна. Позвоните в службу спасения или скорую помощь своей страны. Сядьте, глаза открыты, стопы на полу. Не оставайтесь одни.');
+ ask([['Номера по странам','https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers'],psy])}
+function rate(){say('Насколько это сильно сейчас? 1 — почти нет, 5 — очень сильно.');ask([1,2,3,4,5].map(n=>[String(n),()=>{S.before=n;limits()}]))}
+function limits(){say('Есть что-то из этого: беременность, болезни сердца или сосудов, эпилепсия, высокое давление, температура, головокружение? Или вы за рулём либо в воде?');
+ ask([['Нет',()=>offer(false),'go'],['Есть что-то из здоровья',()=>offer(true)],['За рулём или в воде',()=>{say('Сейчас не время для практики. Вернитесь, когда будете в безопасном месте.');ask([['В начало',hello]])}]])}
+function offer(risk){let id=S.id,why='';const h=new Date().getHours();
+ if(risk&&(G.active.includes(id)||id==='balans')){id=G.soft;why='Сейчас я советую мягкую практику без задержек. Решение за вами, и при сомнениях спросите врача. '}
+ else if((h>=18||h<6)&&G.evening[id]){id=G.evening[id];why='Уже вечер, бодрящее лучше оставить на утро. '}
+ if(S.day&&id!==S.id)why+='День трека засчитается, когда пройдёте саму практику трека. ';
+ S.id=id;S.calm=risk&&G.holds.includes(id);
+ say(`${why}Ваша практика: <b>${G.names[id]}</b> (${G.about[id]}).${S.calm?' Задержки дыхания пропускайте.':''} После неё сравним, что изменилось.`);
+ const passportBtn=['Сначала паспорт практики',()=>{location.href='../passport/?p='+id}];
+ if(!gifted())return gift(passportBtn);
+ ask([['Начать практику',start,'go'],passportBtn])}
+// подарок при первом разговоре, затем сразу первый день
+const gifted=()=>{try{return !!localStorage.getItem('ds_gift')}catch(e){return true}};
+function gift(passportBtn){try{localStorage.setItem('ds_gift',new Date().toISOString())}catch(e){}
+ say('Вам подарок: короткий гайд «Первый спокойный вдох».');
+ log.insertAdjacentHTML('beforeend','<a class="btn" style="display:block;margin:8px 0" href="../pdf/gid.pdf" target="_blank" download>Скачать гайд (PDF)</a>');
+ say('Мы разобрали логику. Теперь переходим к первому дню трека, чтобы прочувствовать это на себе.');
+ ask([['Начать первый день',()=>{if(!DSpath.get(S.id))DSpath.start(S.id);DSpath.open(S.id);start()},'go'],passportBtn])}
+function start(){DSflow.set({active_protocol_id:S.id,gid:S.id,state:S.state,before:S.before,nohold:!!S.calm,filter:'',session_state:'active',circadian_window:DSflow.win(),diary_entry_point:'gid'});
+ location.href='../'+S.id+'/'}
+// после практики: проверочный вопрос → эмоциональный маркер → чек-лист → следующий день
+function after(r){S={state:r.state,id:r.id,before:r.before};
+ say(`Вы прошли «${G.names[r.id]}». Что вы сейчас чувствуете?`);
+ ask(['Спокойнее','Бодрее','Яснее','Без изменений','Тяжелее'].map(m=>[m,()=>marked(r,m)]))}
+function marked(r,m){const id=r.id,d=r.after-r.before,p=DSpath.get(id),worse=d>0||m==='Тяжелее';
+ if(p&&p.days.length){const all=DSpath.all();all[id].days[p.days.length-1].mark=m;DSpath.save(all)}
+ try{const a=JSON.parse(localStorage.getItem('ds_marks')||'[]');a.push({id,date:new Date().toISOString(),before:r.before,after:r.after,mark:m});localStorage.setItem('ds_marks',JSON.stringify(a.slice(-60)))}catch(e){}
+ say(`Записал: «${m.toLowerCase()}», было ${r.before}, стало ${r.after}.`);
+ if(worse){DSpath.ready(id,'Нужна проработка');say('Остановитесь и отдохните. Если не проходит, обратитесь к врачу.');return ask([psy,['В начало',hello]])}
+ if(p&&p.days.length){say('Готовы идти дальше или этот этап нужно проработать ещё?');return ask(['Готов идти дальше','Нужна проработка'].map(v=>[v,()=>{DSpath.ready(id,v);if(v==='Нужна проработка')say('Отметил. Повторите эту практику спокойно, спешить некуда.');rest(r,p)},v==='Готов идти дальше'?'go':'']))}
+ rest(r,p)}
+// чек-лист и следующий шаг
+function rest(r,p){const id=r.id;
+ log.insertAdjacentHTML('beforeend',`<a class="btn go" style="display:block;margin:8px 0" href="../pdf/chek-list-${id}.pdf" target="_blank" download>Чек-лист этой практики (PDF)</a>`);
+ const nx=G.next[id],more=['Связанная практика: '+G.names[nx],()=>{S.id=nx;rate()}];
+ const n=p?p.days.length:0;
+ if(p)log.insertAdjacentHTML('beforeend',`<div class="card" style="text-align:center;font-size:22px">${[0,1,2,3,4,5,6].map(i=>i<n?'●':'○').join(' ')}<div class="mut">День ${n} из 7 пройден</div></div>`);
+ if(n>=7){say('Семь дней пройдены. Следующий шаг — личное наставничество.');return ask([['Мои отметки за 7 дней','../put/?p='+id,'go'],psy,['В начало',hello]])}
+ say(p?`Следующий шаг — день ${n+1}. Он откроется завтра. Поставьте напоминание.`:'Чтобы результат держался, пройдите семь дней.');
+ ask([[p?'Мой путь и напоминание':DSpath.link(id),'../put/?p='+id,'go'],more,psy,['В начало',hello]])}
+const c=DSflow.get();
+if(new URLSearchParams(location.search).has('back')&&c.result){const r=c.result;DSflow.set({result:null,gid:''});after(r)}else{DSflow.set({gid:''});hello();
+ const q=new URLSearchParams(location.search),s=q.get('s'),dp=DSpath.get(q.get('day'));
+ if(dp&&dp.days.length<7&&!DSpath.doneToday(dp)&&G.names[q.get('day')])day(q.get('day'));else if(G.states[s]){me(G.states[s].t);clarify(s)}}
+</script></body></html>

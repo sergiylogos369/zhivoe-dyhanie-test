@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Мои 7 дней</title>
+<style>
+:root{--bg:#eee8dc;--paper:#fbf8f1;--ink:#3c4a39;--mut:#6c7a66;--line:#cbd8c0;--olive:#6b7f4e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:10px 14px calc(30px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center}
+button,.btn{font:inherit;color:var(--ink);min-height:48px;padding:11px 16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fefefa,#eef0e6);cursor:pointer;text-decoration:none;text-align:center;line-height:1.25}
+button.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;font-weight:700}
+button:disabled{opacity:.6;cursor:default}
+.col>*{display:block;width:100%;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row>*{flex:1}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.guide{display:flex;gap:12px;align-items:flex-start;margin:14px 0}
+.orb{flex:none;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e6eed9,#7d9160);animation:br 6s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.12)}}
+.say{background:var(--paper);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:12px 14px}
+h1{font-size:22px;margin:12px 0 0}h2{font-size:18px;margin:0 0 8px}
+.mut{color:var(--mut);font-size:14px}.red{border:2px solid #b5523f}
+video{width:100%;max-height:68vh;border-radius:16px;background:#000}
+.small{font-size:13px;color:var(--mut);display:block}
+.phones{display:flex;gap:12px;align-items:center}.phones svg{width:40px;flex:none;margin:0}
+a.btn.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;font-weight:700}
+@media print{body{background:#fff}header,.noprint,.guide,h1{display:none!important}.card{border:0;padding:0}}
+</style>
+<style>.col a.btn{display:block}a.btn.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;font-weight:700}li{margin:10px 0;list-style:none}ul{padding:0}li.off{opacity:.5}input{font:inherit}</style></head>
+<body><main><header><a class="btn" id="back">&lt; Назад</a><span class="mut">Мои 7 дней</span></header><div id="app"></div></main>
+<script src="../flow.js"></script>
+<script>
+const NAMES={"trevoga": "Унять тревогу", "balans": "Вернуть равновесие", "son": "Уснуть без лишних мыслей", "coherent": "Перезагрузиться между задачами", "garmonia": "Отпустить напряжение", "kvadrat": "Вернуть ясный ум", "strel": "Проснуться и включиться", "wim": "Зарядиться энергией"}, DAYS=["Познакомьтесь с практикой. Делайте столько, сколько комфортно.", "Заметьте, как вы сидите: спина с опорой, плечи мягкие.", "Сегодня следите за выдохом.", "Найдите для практики своё время дня.", "Отметьте, что меняется в теле.", "Попробуйте начать без напоминания.", "Сравните отметки первого и сегодняшнего дня."];
+const q=new URLSearchParams(location.search).get('p'), id=NAMES[q]?q:'coherent', app=document.getElementById('app');
+document.getElementById('back').href='../passport/?p='+id;
+function view(){const p=DSpath.get(id), n=p?p.days.length:0, today=p&&DSpath.doneToday(p);
+ const say=!p?'Семь дней, по одной практике. Отметки остаются на этом телефоне.':n>=7?'Семь дней пройдены. Посмотрите на свои отметки.':today?'На сегодня всё. Следующий день откроется завтра.':(p.opened&&DSpath.day(p.opened)===DSpath.day()?'День '+(n+1)+' начат, но не завершён. ':'Сегодня день '+(n+1)+'. ')+DAYS[n];
+ const list=DAYS.map((t,i)=>{const d=p&&p.days[i];return `<li class="${d||(p&&i===n&&!today)?'':'off'}">${d?'☑':'☐'} <b>День ${i+1}.</b> ${t}${d?`<span class="small">${new Date(d.date).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}${d.after==null?'':` · было ${d.before} → стало ${d.after}`}${d.mark?' · '+d.mark.toLowerCase():''}${d.ready?' · '+d.ready.toLowerCase():''}</span>`:''}</li>`}).join('');
+ const act=!p?'<button class="go" onclick="DSpath.start(id);view()">Начать 7 дней</button>':n>=7?'<button class="go" onclick="DSpath.start(id);view()">Пройти ещё 7 дней</button><button disabled>Месяц · скоро</button><button disabled>Год · скоро</button><button disabled>Личный ментор · скоро</button>':today?'':`<a class="btn go" href="../gid/?day=${id}">Начать день ${n+1}</a>`;
+ app.innerHTML=`<h1>${NAMES[id]}</h1>`+DSguide(say)+(n&&!p.days[n-1].ready?`<div class="row">${['Готов идти дальше','Нужна проработка'].map(v=>`<button onclick="DSpath.ready(id,'${v}');view()">${v}</button>`).join('')}</div>`:'')+`<div class="col">${act}</div><div class="card"><ul>${list}</ul></div>`+(p&&n<7?`<div class="card"><h2>Напоминание</h2><p>Время: <input type="time" id="tm" value="${id==='son'?'21:30':'09:00'}"></p><div class="col"><button onclick="remind()">Добавить в календарь телефона</button></div></div>`:'')}
+function remind(){const [h,m]=(document.getElementById('tm').value||'09:00').split(':'), p=DSpath.get(id), s=new Date();s.setDate(s.getDate()+1);
+ const z=x=>String(x).padStart(2,'0'), dt=s.getFullYear()+z(s.getMonth()+1)+z(s.getDate())+'T'+z(h)+z(m)+'00', url=location.href;
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//azbuka//put//RU','BEGIN:VEVENT','UID:'+id+'-'+Date.now()+'@azbuka','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+dt,'DURATION:PT15M','RRULE:FREQ=DAILY;COUNT='+(7-p.days.length),'SUMMARY:Завершите день практики: '+NAMES[id]+'. Следующий откроется после него','DESCRIPTION:'+url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Практика','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='7-dney.ics';document.body.appendChild(a);a.click();a.remove()}
+view();
+</script></body></html>

@@ -7587,4 +7587,14 @@ window.__apT = {
 window.__apRed = ["Сейчас активные дыхательные упражнения заблокированы для вашей безопасности.","Глаза остаются открытыми. Лягте или удобно откиньтесь на спинку.","Ничего не меняйте в дыхании. Не считайте и не задерживайте воздух.","Просто наблюдайте, как тело само вдыхает и выдыхает.","Поставьте рядом тёплую воду. Сделайте пару маленьких глотков.","При высокой температуре или боли в груди обязательно обратитесь к врачу. Если трудно дышать или есть кровь — вызывайте скорую.","Я рядом. Отдыхайте спокойно."];
 
 </script>
+<script>/* 22.12: в главе II главный вход — проводник-чат */
+(function(){if(window.__gidEntry)return;window.__gidEntry=1;var M={"Хочу успокоиться":"calm","Хочу восстановиться":"rest","Хочу наполниться энергией":"energy","Выберите состояние":"","Как вы себя чувствуете?":""};
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest('.bk-line,.bk-row,.bk-head,.bk-toc button');if(!b)return;var t=(b.querySelector("span")||b).textContent.trim();
+ if(!(t in M))return;e.preventDefault();e.stopPropagation();location.href="gid/"+(M[t]?"?s="+M[t]:"")},true)})();</script>
+<script>/* 22.12: напоминание о незавершённом дне — первым при входе */
+(function(){if(window.__dayBanner)return;window.__dayBanner=1;try{var a=JSON.parse(localStorage.getItem('ds_path'))||{},d=function(x){return new Date(x).toDateString()};
+var id=Object.keys(a).find(function(k){var l=a[k].days[a[k].days.length-1];return a[k].days.length<7&&!(l&&d(l.date)===d(Date.now()))});if(!id)return;
+var b=document.createElement('div');b.id='dayBanner';b.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:2147480000;background:#5f7245;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 20px #0004';
+b.innerHTML='<a style="color:#fff;flex:1" href="gid/?day='+id+'">Завершите день '+(a[id].days.length+1)+' из 7. Следующий откроется после него ›</a><button aria-label="Закрыть" style="background:none;border:0;color:#fff;font-size:22px;min-width:36px">×</button>';
+b.querySelector('button').onclick=function(){b.remove()};document.body.appendChild(b)}catch(e){}})();</script>
 </body></html>

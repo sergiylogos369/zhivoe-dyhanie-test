@@ -33,10 +33,10 @@ const to=t=>{location.href='../?to='+encodeURIComponent(t)};
 const open=()=>{DSflow.set({choice_acknowledged:true,session_state:'idle',nohold:!!(window.nohold&&nohold.checked),
  filter:step===3&&ans.every(a=>a===0)?'ok:'+id:''});location.href=d.go};
 const btn=(t,f,cls)=>`<button class="${cls||''}" onclick="${f}">${t}</button>`;
-const screen=h=>{app.innerHTML=`<button onclick="back()">&lt; Назад</button><h1>${d.t}</h1>`+h;scrollTo(0,0)};
+const screen=h=>{app.innerHTML=`<button onclick="back()">&lt; Назад</button><h1>${d.t}</h1>`+DSguide(step<0?'Здесь видно, что вы получите и сколько это займёт.':step<3?'Три коротких вопроса о самочувствии.':'Вот мой совет. Решение за вами.')+h;scrollTo(0,0)};
 let step=-1, ans=[];
 function passport(){step=-1;screen(`<div class="card"><p><b>${d.m}</b></p><p>${d.g}</p><p>Длительность: ${d.d}<br>Лучшее время: ${d.w}<br>Нагрузка: ${d.l}</p>${d.hold?'<label><input type="checkbox" id="nohold" onchange="document.getElementById(\'nh\').hidden=!this.checked"> Без задержки дыхания</label><p id="nh" hidden>В видео задержки есть. Пропускайте их: дышите ровно, вдох и выдох без пауз.</p>':''}<p>Это рекомендация, а не медицинское назначение.</p></div>`+
- btn('Начать практику',d.active?'ask(0)':'open()','go')+btn('Настроить в Мастерской',"to('Конструктор дыхания')")+(d.page?`<p><a href="${d.page}">О методе: наука и противопоказания</a></p>`:''))}
+ btn('Начать практику',d.active?'ask(0)':'open()','go')+btn('Настроить в Мастерской',"to('Конструктор дыхания')")+(DSpath.get(id)?`<p><a href="../put/?p=${id}">${DSpath.link(id)}</a></p>`:'')+(d.page?`<p><a href="${d.page}">О методе: наука и противопоказания</a></p>`:''))}
 const Q=[['Как вы себя чувствуете сейчас?',['Хорошо','Есть недомогание или головокружение']],
  ['Есть что-то из этого: беременность, эпилепсия, болезни сердца или сосудов, высокое давление, болезни почек?',['Нет','Да']],
  ['Где вы сейчас?',['Сижу или лежу в безопасном месте','За рулём или в воде']]];

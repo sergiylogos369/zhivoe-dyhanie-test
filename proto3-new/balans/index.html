@@ -23,6 +23,7 @@ h1{font-size:22px;margin:12px 0 0}h2{font-size:18px;margin:0 0 8px}
 video{width:100%;max-height:68vh;border-radius:16px;background:#000}
 .small{font-size:13px;color:var(--mut);display:block}
 .phones{display:flex;gap:12px;align-items:center}.phones svg{width:40px;flex:none;margin:0}
+a.btn.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;font-weight:700}
 @media print{body{background:#fff}header,.noprint,.guide,h1{display:none!important}.card{border:0;padding:0}}
 </style></head><body><main>
 <header><button class="noprint" onclick="back()">&lt; Назад</button><span class="mut noprint">Как вы себя чувствуете?</span></header>
@@ -58,7 +59,7 @@ const PLANS=[['7 дней','попробовать путь'],['Месяц','е�
 const SOS='<b>Позвоните в службу спасения или скорую помощь своей страны.</b><br><a href="https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers" target="_blank" rel="noopener">Номера по странам</a>';
 let was=0,calm=false;
 const $=h=>{document.getElementById('app').innerHTML=h;scrollTo(0,0)};
-const guide=t=>`<div class="guide"><div class="orb"></div><div class="say">${t}</div></div>`;
+const guide=t=>DSguide(t);
 const head=`<h1>${DATA.title}</h1>`;
 const nums=fn=>'<div class="row">'+[1,2,3,4,5].map(n=>`<button onclick="${fn}(${n})">${n}</button>`).join('')+'</div>';
 function start(){was=0;calm=false;$(head+guide(DATA.hello)+`<div class="card"><h2>Есть что-то из этого?</h2><p>Боль в груди, удушье, паника, обморок, резкая слабость, мысли причинить себе вред.</p>
@@ -75,12 +76,12 @@ function practice(){DSflow.set({session_state:'active'});$(head+guide(calm||DSfl
 <div class="row"><button class="go" onclick="post()">Готово</button><button onclick="stopped()">Стоп</button><button onclick="sos()">Мне плохо</button></div>
 <details class="card"><summary>Противопоказания и важное</summary>${DATA.warn.map(t=>`<p>${t}</p>`).join('')}</details>`)}
 function stopped(){$(head+guide('Остановились. Это нормально. Дышите как удобно.')+`<div class="col"><button onclick="practice()">Вернуться к практике</button><button onclick="start()">В начало</button></div>`)}
-function post(){$(head+guide('Как вы сейчас?')+`<div class="card"><p class="mut">1 — спокойно, 5 — сильно выбит из колеи</p>${nums('result')}</div>`)}
-function result(n){DSflow.diary(DATA.title,was,n);try{const a=JSON.parse(localStorage.getItem('ds_diary')||'[]');a.push({node:DATA.id,date:new Date().toISOString(),before:was,after:n});localStorage.setItem('ds_diary',JSON.stringify(a))}catch(e){}
+function post(){DSpath.mark(DSpath.id(),was,null);$(head+guide('Как вы сейчас?')+`<div class="card"><p class="mut">1 — спокойно, 5 — сильно выбит из колеи</p>${nums('result')}</div>`)}
+function result(n){const c=DSflow.get();if(c.gid===DSpath.id())DSflow.set({result:{id:c.gid,before:was,after:n,state:c.state}});DSflow.diary(DATA.title,was,n);setTimeout(()=>document.getElementById('app').insertAdjacentHTML('afterbegin',toGid()));try{const a=JSON.parse(localStorage.getItem('ds_diary')||'[]');a.push({node:DATA.id,date:new Date().toISOString(),before:was,after:n});localStorage.setItem('ds_diary',JSON.stringify(a))}catch(e){}
 const say=n<was?'Стало легче. Чтобы это держалось, помогает регулярность.':n===was?'Пока без изменений. Так бывает. Можно повторить позже.':'Стало хуже. Остановитесь, отдохните. Если не проходит, обратитесь к врачу.';
 $(head+guide(say)+`<div class="card"><h2>Было ${was} → стало ${n}</h2></div>`+(n>was?`<div class="card">${SOS}</div><div class="col"><button onclick="start()">В начало</button></div>`:offer())+`<div class="col"><button onclick="entry()">Повторить практику</button><a class="btn" href="../?to=%D0%92%D1%8B%D0%B1%D0%B5%D1%80%D0%B8%D1%82%D0%B5%20%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D0%B5">Выбрать другое состояние</a></div>`)}
-const offer=()=>`<div class="card"><h2>Что дальше</h2><div class="col"><button class="go" onclick="sheet()">Чек-лист практики — бесплатно</button>
-${PLANS.map(p=>`<button disabled>${p[0]} · скоро<span class="small">${p[1]}</span></button>`).join('')}</div></div>`;
+const offer=()=>guide('Одна практика даёт первый опыт. Следующий шаг: семь дней по чек-листу, по одному разу в день.')+`<div class="card"><h2>Что дальше</h2><div class="col"><a class="btn go" href="../put/?p=${DSpath.id()}">${DSpath.link(DSpath.id())}</a><button onclick="sheet()">Чек-лист практики — бесплатно</button></div></div>`;
+function toGid(){return DSflow.get().result?'<div class="col"><a class="btn go" href="../gid/?back=1">Вернуться к проводнику</a></div>':''}
 function sheet(){$(`<div class="card"><h2>Паспорт практики: ${DATA.method}</h2>${Object.entries(DATA.passport).map(([k,v])=>`<p>☐ <b>${k}:</b> ${v}</p>`).join('')}
 <p><b>Отметки:</b> день ___ · состояние до ___ · после ___</p><p class="mut">Боль в груди или удушье: служба спасения своей страны. Практика не заменяет врача.</p></div>
 <div class="col noprint"><button class="go" onclick="print()">Распечатать или сохранить PDF</button><button onclick="more()">Назад</button></div>`)}
@@ -93,6 +94,9 @@ const leavePage=()=>{location.href='../passport/?p=balans'};
 function back(){const v=document.querySelector('video'),ask=document.getElementById('ask');
  if(v&&!ask){DSflow.set({session_state:'paused'});v.pause();v.insertAdjacentHTML('afterend',`<div class="card" id="ask"><div class="col"><button class="go" onclick="document.getElementById('ask').remove();document.querySelector('video').play()">Продолжить</button><button onclick="post()">Завершить и отметить</button><button onclick="leavePage()">Выйти к паспорту</button></div></div>`);document.getElementById('ask').scrollIntoView({block:'nearest'});return}
  stack.pop();const prev=stack[stack.length-1];if(!prev){leavePage();return}window[prev[0]].raw(...prev[1])}
-start();
+const c=DSflow.get();
+if(new URLSearchParams(location.search).has('sheet'))sheet();
+else if(c.gid===DSpath.id()){was=c.before;calm=!!c.nohold;practice()}
+else start();
 </script>
 </body></html>
