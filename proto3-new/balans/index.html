@@ -25,13 +25,14 @@ video{width:100%;max-height:68vh;border-radius:16px;background:#000}
 .phones{display:flex;gap:12px;align-items:center}.phones svg{width:40px;flex:none;margin:0}
 @media print{body{background:#fff}header,.noprint,.guide,h1{display:none!important}.card{border:0;padding:0}}
 </style></head><body><main>
-<header><a class="btn noprint" href="../">&lt; Обложка</a><span class="mut noprint">Как вы себя чувствуете?</span></header>
+<header><button class="noprint" onclick="back()">&lt; Назад</button><span class="mut noprint">Как вы себя чувствуете?</span></header>
 <div id="app"></div>
 </main>
+<script src="../flow.js"></script>
 <script>
 // ШАБЛОН ПУТИ: для другого состояния меняется только DATA
 const DATA={
- "title": "Выбит из колеи",
+ "title": "Вернуть равновесие",
  "method": "Эмоциональный баланс 4-7-8",
  "hello": "Что-то выбило из колеи. Я рядом. Сначала убедимся, что это безопасно.",
  "before": "Сядьте удобно. Насколько сильно вас сейчас качает?",
@@ -69,21 +70,29 @@ function drive(){$(head+guide('Сейчас не время. Вернитесь,
 function other(){$(head+guide('Сейчас лучше подойдёт ровное дыхание без задержек. Если всё же выберете 4-7-8, задержку пропускайте и при сомнениях посоветуйтесь с врачом.')+`<div class="col"><a class="btn" href="../coherent/">Когерентное дыхание (рекомендую)</a><button onclick="calm=true;entry()">Открыть 4-7-8, без задержек</button><button onclick="start()">Назад</button></div>`)}
 function entry(){$(head+guide(DATA.before)+`<div class="card"><p class="mut">1 — спокойно, 5 — сильно выбит из колеи</p>${nums('pre')}</div><div class="card phones"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#5f7245" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="2"/><rect x="16.500" y="14" width="4.5" height="6.5" rx="2"/></svg><span>Лучше слушать в наушниках.</span></div>`)}
 function pre(n){was=n;practice()}
-function practice(){$(head+guide(calm?'Дышите спокойно, без задержек. Если в видео пауза, просто продолжайте дышать.':'Делайте мягко, без усилия. Можно остановиться в любой момент.')+
+function practice(){DSflow.set({session_state:'active'});$(head+guide(calm||DSflow.get().nohold?'Дышите спокойно, без задержек. Если в видео пауза, просто продолжайте дышать.':'Делайте мягко, без усилия. Можно остановиться в любой момент.')+
 `<video controls playsinline preload="metadata" poster="${DATA.poster}" src="${DATA.video}" onended="post()"></video><p class="mut">${DATA.method}, ${DATA.length}</p>
 <div class="row"><button class="go" onclick="post()">Готово</button><button onclick="stopped()">Стоп</button><button onclick="sos()">Мне плохо</button></div>
 <details class="card"><summary>Противопоказания и важное</summary>${DATA.warn.map(t=>`<p>${t}</p>`).join('')}</details>`)}
 function stopped(){$(head+guide('Остановились. Это нормально. Дышите как удобно.')+`<div class="col"><button onclick="practice()">Вернуться к практике</button><button onclick="start()">В начало</button></div>`)}
 function post(){$(head+guide('Как вы сейчас?')+`<div class="card"><p class="mut">1 — спокойно, 5 — сильно выбит из колеи</p>${nums('result')}</div>`)}
-function result(n){try{const a=JSON.parse(localStorage.getItem('ds_diary')||'[]');a.push({node:DATA.id,date:new Date().toISOString(),before:was,after:n});localStorage.setItem('ds_diary',JSON.stringify(a))}catch(e){}
+function result(n){DSflow.diary(DATA.title,was,n);try{const a=JSON.parse(localStorage.getItem('ds_diary')||'[]');a.push({node:DATA.id,date:new Date().toISOString(),before:was,after:n});localStorage.setItem('ds_diary',JSON.stringify(a))}catch(e){}
 const say=n<was?'Стало легче. Чтобы это держалось, помогает регулярность.':n===was?'Пока без изменений. Так бывает. Можно повторить позже.':'Стало хуже. Остановитесь, отдохните. Если не проходит, обратитесь к врачу.';
-$(head+guide(say)+`<div class="card"><h2>Было ${was} → стало ${n}</h2></div>`+(n>was?`<div class="card">${SOS}</div><div class="col"><button onclick="start()">В начало</button></div>`:offer()))}
+$(head+guide(say)+`<div class="card"><h2>Было ${was} → стало ${n}</h2></div>`+(n>was?`<div class="card">${SOS}</div><div class="col"><button onclick="start()">В начало</button></div>`:offer())+`<div class="col"><button onclick="entry()">Повторить практику</button><a class="btn" href="../?to=%D0%92%D1%8B%D0%B1%D0%B5%D1%80%D0%B8%D1%82%D0%B5%20%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D0%B5">Выбрать другое состояние</a></div>`)}
 const offer=()=>`<div class="card"><h2>Что дальше</h2><div class="col"><button class="go" onclick="sheet()">Чек-лист практики — бесплатно</button>
 ${PLANS.map(p=>`<button disabled>${p[0]} · скоро<span class="small">${p[1]}</span></button>`).join('')}</div></div>`;
 function sheet(){$(`<div class="card"><h2>Паспорт практики: ${DATA.method}</h2>${Object.entries(DATA.passport).map(([k,v])=>`<p>☐ <b>${k}:</b> ${v}</p>`).join('')}
 <p><b>Отметки:</b> день ___ · состояние до ___ · после ___</p><p class="mut">Боль в груди или удушье: служба спасения своей страны. Практика не заменяет врача.</p></div>
 <div class="col noprint"><button class="go" onclick="print()">Распечатать или сохранить PDF</button><button onclick="more()">Назад</button></div>`)}
 function more(){$(head+offer()+'<div class="col"><button onclick="start()">В начало</button></div>')}
+const LIST='Хочу успокоиться';
+// кнопка «Назад»: на шаг назад; во время практики сначала пауза и выбор
+const stack=[];
+['start','second','entry','practice','post','sos','drive','sheet','more','stopped','other'].forEach(n=>{const f=window[n];if(f){const w=(...a)=>{stack.push([n,a]);f(...a)};w.raw=f;window[n]=w}});
+const leavePage=()=>{location.href='../passport/?p=balans'};
+function back(){const v=document.querySelector('video'),ask=document.getElementById('ask');
+ if(v&&!ask){DSflow.set({session_state:'paused'});v.pause();v.insertAdjacentHTML('afterend',`<div class="card" id="ask"><div class="col"><button class="go" onclick="document.getElementById('ask').remove();document.querySelector('video').play()">Продолжить</button><button onclick="post()">Завершить и отметить</button><button onclick="leavePage()">Выйти к паспорту</button></div></div>`);document.getElementById('ask').scrollIntoView({block:'nearest'});return}
+ stack.pop();const prev=stack[stack.length-1];if(!prev){leavePage();return}window[prev[0]].raw(...prev[1])}
 start();
 </script>
 </body></html>

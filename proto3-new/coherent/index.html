@@ -23,14 +23,15 @@ footer{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:cente
 svg{width:100%;height:auto;display:block;margin:6px 0}svg text{font:12px system-ui;fill:var(--ink)}figcaption{font-size:14px;color:var(--mut)}figure{margin:0 0 14px}
 </style></head><body>
 <main>
-<header><a class="btn" href="../">&lt; Обложка</a><button id="fs" aria-label="Во весь экран">⛶</button></header>
+<header><a class="btn" href="../passport/?p=coherent">&lt; Назад</a><button id="fs" aria-label="Во весь экран">⛶</button></header>
 <div id="app"></div>
 </main>
 <footer><button id="back" aria-label="Назад">&lt;</button><button id="next" aria-label="Дальше">&gt;</button></footer>
+<script src="../flow.js"></script>
 <script>
 // ---- данные узла ----
 const NODE={id:'breath_coherent_01',title:'Когерентное дыхание 6/6',
-route:['II. Как вы себя чувствуете?','Хочу успокоиться','Когерентное (6/6)'],scenario:'Нужна перезагрузка и ровный ритм',
+route:['II. Как вы себя чувствуете?','Хочу восстановиться','Когерентное (6/6)'],scenario:'Нужна перезагрузка и ровный ритм',
 seo:['когерентное дыхание 6-6','резонанс сердца и дыхания','базовый восстановительный протокол','барорефлекс ~0,1 Гц','ВСР/HRV'],
 durationsMin:[3,5,10],rhythm:{A:{inhale:6,exhale:6},B:{inhale:5,exhale:5},C:null},holds:false,chronoLock:false,
 attribution:{SCIENTIFIC_MECHANISM:['барорефлекс ~0,1 Гц','дыхательная синусовая аритмия (RSA)','рост ВСР / RMSSD'],AUTHOR_SYNTHESIS_SERGIY:['режиссура узла','сборка узла']},
@@ -60,7 +61,7 @@ const steps=n=>`<ol class="steps">${['Точка Входа','Подготовк
 const range=(id,v,label)=>`<label>${label}: <b id="${id}v">${v}</b><input type="range" min="1" max="10" value="${v}" oninput="${id}=+this.value;el('${id}v').textContent=this.value"></label>`;
 const proto=()=>'<div class="row"><button onclick="sm.send(\'PROTOCOL\')">Протокол практики</button></div>';
 function view(){const r=sm.zone&&NODE.rhythm[sm.zone];switch(sm.state){
-case'IDLE':return`<h1>Как вы себя чувствуете?</h1><div class="card"><button class="go" onclick="sm.send('SELECT')">Хочу успокоиться</button></div>`;
+case'IDLE':return`<h1>Как вы себя чувствуете?</h1><div class="card"><button class="go" onclick="sm.send('SELECT')">Хочу восстановиться</button></div>`;
 case'STATE_SELECTED':return`${steps(0)}<div class="card"><h2>${NODE.scenario}</h2>${range('before',before,'Напряжение сейчас (1–10)')}<div class="row"><button class="go" onclick="sm.entry=before;sm.send('CHECK')">Зафиксировать</button></div></div>${proto()}`;
 case'SAFETY_CHECK':return`${steps(1)}<div class="card"><h2>Проверка безопасности</h2><p>Выберите, что ближе. Не выполнять за рулём и в воде.</p>
 <div class="row"><button onclick="zone('C')">Паника, головокружение, удушье, боль в груди, SpO₂ ниже 94%, температура выше 37,8</button>
@@ -74,7 +75,7 @@ case'PRACTICE_ACTIVE':if(sm.zone==='A')return`${steps(2)}<div class="card"><vide
 <div class="row"><button onclick="sm.send('FINISH')">Выполнено</button><button class="go" onclick="sm.send('STOP')">Стоп</button><button onclick="sm.send('RED')">Мне плохо</button></div></div>`;return`${steps(2)}<div class="card"><div id="orb">Вдох</div><p id="clock" style="text-align:center"></p><p id="say" style="text-align:center">Мягкий вдох носом. Затем ровный выдох.</p>
 <div class="row"><button class="go" onclick="sm.send('STOP')">Стоп</button><button onclick="sm.send('RED')">Мне плохо</button></div></div>`;
 case'CHECKLIST_COMPLETE':return`${steps(3)}<div class="card"><h2>Точка Выхода</h2>${range('after',after,'Напряжение теперь (1–10)')}<label>Ясность (по желанию, 1–10): <input type="number" min="1" max="10" style="width:70px;font:inherit" onchange="clarity=+this.value||null"></label>
-<div class="row"><button class="go" onclick="save()">Записать в дневник</button></div><p id="res"></p></div>${proto()}`;
+<div class="row"><button class="go" onclick="save()">Записать в дневник</button><a class="btn" href="../?to=%D0%92%D1%8B%D0%B1%D0%B5%D1%80%D0%B8%D1%82%D0%B5%20%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D0%B5">Выбрать другое состояние</a></div><p id="res"></p></div>${proto()}`;
 case'PROTOCOL_DETAILS':return`<div class="card"><h2>Протокол практики</h2><p>Медленное дыхание, около 5–6 раз в минуту, близко к ритму барорефлекса (~0,1 Гц). В этом темпе колебания пульса обычно становятся больше.</p>
 <p class="mut">Это самопомощь, не лечение. Схемы поясняют принцип и не являются вашими измерениями.</p>
 <ul><li>Сядьте с опорой для спины.</li><li>Вдох и выдох носом, поровну.</li><li>Без задержек и без усилия.</li><li>Закружилась голова — дышите обычно.</li></ul>${SVG.baroreflex()}${SVG.rsa()}${SVG.hrv()}
@@ -94,7 +95,7 @@ if(inh&&n&&n%6===0)el('say').textContent=NODE.prompts[(n/6-1)%NODE.prompts.lengt
 clock();tick=setInterval(()=>{left--;clock();if(left<=0)sm.send('FINISH')},1000)}
 function store(key,row){try{const a=JSON.parse(localStorage.getItem(key)||'[]');a.push(row);localStorage.setItem(key,JSON.stringify(a));return true}catch(e){return false}}
 function save(){sm.exit=after;const ok=store('ds_diary',{node:NODE.id,date:new Date().toISOString(),before:sm.entry,after,clarity,zone:sm.zone,min});
-el('res').textContent=`Было ${sm.entry} → стало ${after}. `+(ok?'Записано.':'Сохранить не удалось.')+(after>sm.entry?' Стало хуже: отдохните и обратитесь к врачу.':'')}
+DSflow.diary(NODE.title,sm.entry,after);el('res').textContent=`Было ${sm.entry} → стало ${after}. `+(ok?'Записано.':'Сохранить не удалось.')+(after>sm.entry?' Стало хуже: отдохните и обратитесь к врачу.':'')}
 function draft(){el('res').textContent=store('ds_requests',{node:NODE.id,text:el('req').value})?'Черновик сохранён. Отправка пока не подключена.':'Сохранить не удалось.'}
 // ---- SVG ----
 const fig=(label,cap,body)=>`<figure><svg viewBox="0 0 320 150" role="img" aria-label="${label}">${body}</svg><figcaption>${cap}</figcaption></figure>`;
@@ -111,6 +112,6 @@ hrv:()=>fig('Схема интервалов R–R: неровный рисун�
 el('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
 el('back').onclick=()=>{const s=sm.state;if(s==='PROTOCOL_DETAILS')sm.send('CLOSE');else if(s==='PRACTICE_ACTIVE')sm.send('STOP');else sm.send('RESET')};
 el('next').onclick=()=>{const s=sm.state;if(s==='IDLE')sm.send('SELECT');else if(s==='STATE_SELECTED'){sm.entry=before;sm.send('CHECK')}else if(s==='PRACTICE_PREVIEW')sm.send('START')};
-render();
+sm.send('SELECT');
 </script>
 </body></html>
