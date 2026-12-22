@@ -22,6 +22,7 @@ h1{font-size:22px;margin:12px 0 0}h2{font-size:18px;margin:0 0 8px}
 .mut{color:var(--mut);font-size:14px}.red{border:2px solid #b5523f}
 video{width:100%;max-height:68vh;border-radius:16px;background:#000}
 .small{font-size:13px;color:var(--mut);display:block}
+.phones{display:flex;gap:12px;align-items:center}.phones svg{width:40px;flex:none;margin:0}
 @media print{body{background:#fff}header,.noprint,.guide,h1{display:none!important}.card{border:0;padding:0}}
 </style></head><body><main>
 <header><a class="btn noprint" href="../">&lt; Обложка</a><span class="mut noprint">Как вы себя чувствуете?</span></header>
@@ -52,7 +53,7 @@ function second(){$(head+guide('Хорошо. Ещё один вопрос.')+`<
 <div class="col"><button onclick="drive()">Я за рулём или в воде</button><button onclick="calm=true;entry()">Да, что-то из остального</button><button class="go" onclick="entry()">Нет</button></div></div>`)}
 function sos(){$(head+`<div class="card red"><p>Сейчас практика не нужна.</p><p>${SOS}</p><p>Сядьте. Глаза открыты. Стопы на полу. Не оставайтесь одни.</p></div><div class="col"><button onclick="start()">Назад</button></div>`)}
 function drive(){$(head+guide('Сейчас не время. Вернитесь, когда будете в безопасном месте.')+`<div class="col"><button onclick="start()">Назад</button></div>`)}
-function entry(){$(head+guide(DATA.before)+`<div class="card"><p class="mut">1 — спокойно, 5 — очень тревожно</p>${nums('pre')}</div>`)}
+function entry(){$(head+guide(DATA.before)+`<div class="card"><p class="mut">1 — спокойно, 5 — очень тревожно</p>${nums('pre')}</div><div class="card phones"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#5f7245" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="2"/><rect x="16.500" y="14" width="4.5" height="6.5" rx="2"/></svg><span>Лучше слушать в наушниках.</span></div>`)}
 function pre(n){was=n;practice()}
 function practice(){$(head+guide(calm?'Дышите спокойно, без задержек. Если в видео пауза, просто продолжайте дышать.':'Делайте мягко, без усилия. Можно остановиться в любой момент.')+
 `<video controls playsinline preload="metadata" poster="${DATA.poster}" src="${DATA.video}" onended="post()"></video><p class="mut">${DATA.method}, ${DATA.length}</p>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Как собраться: квадратное дыхание 4×4</title>
+<meta name="description" content="Квадратное дыхание 4-4-4-4 с видео: проверка безопасности и бесплатный чек-лист.">
+<style>
+:root{--bg:#eee8dc;--paper:#fbf8f1;--ink:#3c4a39;--mut:#6c7a66;--line:#cbd8c0;--olive:#6b7f4e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:10px 14px calc(30px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center}
+button,.btn{font:inherit;color:var(--ink);min-height:48px;padding:11px 16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fefefa,#eef0e6);cursor:pointer;text-decoration:none;text-align:center;line-height:1.25}
+button.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;font-weight:700}
+button:disabled{opacity:.6;cursor:default}
+.col>*{display:block;width:100%;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row>*{flex:1}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.guide{display:flex;gap:12px;align-items:flex-start;margin:14px 0}
+.orb{flex:none;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e6eed9,#7d9160);animation:br 6s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.12)}}
+.say{background:var(--paper);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:12px 14px}
+h1{font-size:22px;margin:12px 0 0}h2{font-size:18px;margin:0 0 8px}
+.mut{color:var(--mut);font-size:14px}.red{border:2px solid #b5523f}
+video{width:100%;max-height:68vh;border-radius:16px;background:#000}
+.small{font-size:13px;color:var(--mut);display:block}
+.phones{display:flex;gap:12px;align-items:center}.phones svg{width:40px;flex:none;margin:0}
+@media print{body{background:#fff}header,.noprint,.guide,h1{display:none!important}.card{border:0;padding:0}}
+</style></head><body><main>
+<header><a class="btn noprint" href="../">&lt; Обложка</a><span class="mut noprint">Как вы себя чувствуете?</span></header>
+<div id="app"></div>
+</main>
+<script>
+// ШАБЛОН ПУТИ: для другого состояния меняется только DATA
+const DATA={
+ "title": "Нужно собраться",
+ "method": "Квадратное дыхание 4×4",
+ "hello": "Нужно собраться. Я рядом. Сначала убедимся, что это безопасно.",
+ "before": "Сядьте ровно. Насколько сейчас рассеяно внимание?",
+ "length": "около 6 минут",
+ "passport": {
+  "Когда": "перед важным делом, внимание рассеяно",
+  "Как сидеть": "спина с опорой, плечи мягкие",
+  "Дыхание": "носом: вдох 4, задержка 4, выдох 4, задержка 4",
+  "Ориентир": "ровно и мягко, без борьбы",
+  "Сколько": "около 6 минут",
+  "Остановиться": "головокружение, нехватка воздуха, стало хуже"
+ },
+ "id": "kvadrat",
+ "video": "https://pub-8c9ae45f37bb44858b8d465075d965b4.r2.dev/kvad22.m3u8",
+ "poster": "https://pub-8c9ae45f37bb44858b8d465075d965b4.r2.dev/kvad22.jpg",
+ "warn": [
+  "Дышите без напряжения. Задержку можно укоротить или пропустить: ориентир — спокойствие, а не нехватка воздуха и не головокружение.",
+  "Не используйте задержки дыхания при беременности, тяжёлых болезнях сердца и сосудов, высоком неконтролируемом давлении, эпилепсии, остром воспалении и высокой температуре. В таких случаях дышите спокойно, без задержек, или сначала посоветуйтесь с врачом.",
+  "Практика не заменяет врача и назначенное лечение. Если стало плохо, прекратите, дышите естественно и обратитесь к врачу."
+ ]
+};
+const PLANS=[['7 дней','попробовать путь'],['Месяц','ежедневные задания по порядку'],['Год','весь путь без перерывов'],['Личный ментор','напоминания и сопровождение голосом']];
+const SOS='<b>Позвоните в службу спасения или скорую помощь своей страны.</b><br><a href="https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers" target="_blank" rel="noopener">Номера по странам</a>';
+let was=0,calm=false;
+const $=h=>{document.getElementById('app').innerHTML=h;scrollTo(0,0)};
+const guide=t=>`<div class="guide"><div class="orb"></div><div class="say">${t}</div></div>`;
+const head=`<h1>${DATA.title}</h1>`;
+const nums=fn=>'<div class="row">'+[1,2,3,4,5].map(n=>`<button onclick="${fn}(${n})">${n}</button>`).join('')+'</div>';
+function start(){was=0;calm=false;$(head+guide(DATA.hello)+`<div class="card"><h2>Есть что-то из этого?</h2><p>Боль в груди, удушье, паника, обморок, резкая слабость, мысли причинить себе вред.</p>
+<div class="col"><button onclick="sos()">Да, есть</button><button class="go" onclick="second()">Нет</button></div></div>`)}
+function second(){$(head+guide('Хорошо. Ещё один вопрос.')+`<div class="card"><p>Беременность, болезни сердца или сосудов, эпилепсия, высокое давление, высокая температура, за рулём или в воде?</p>
+<div class="col"><button onclick="drive()">Я за рулём или в воде</button><button onclick="calm=true;entry()">Да, что-то из остального</button><button class="go" onclick="entry()">Нет</button></div></div>`)}
+function sos(){$(head+`<div class="card red"><p>Сейчас практика не нужна.</p><p>${SOS}</p><p>Сядьте. Глаза открыты. Стопы на полу. Не оставайтесь одни.</p></div><div class="col"><button onclick="start()">Назад</button></div>`)}
+function drive(){$(head+guide('Сейчас не время. Вернитесь, когда будете в безопасном месте.')+`<div class="col"><button onclick="start()">Назад</button></div>`)}
+function entry(){$(head+guide(DATA.before)+`<div class="card"><p class="mut">1 — собранно, 5 — очень рассеянно</p>${nums('pre')}</div><div class="card phones"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#5f7245" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="2"/><rect x="16.500" y="14" width="4.5" height="6.5" rx="2"/></svg><span>Лучше слушать в наушниках.</span></div>`)}
+function pre(n){was=n;practice()}
+function practice(){$(head+guide(calm?'Дышите спокойно, без задержек. Если в видео пауза, просто продолжайте дышать.':'Делайте мягко, без усилия. Можно остановиться в любой момент.')+
+`<video controls playsinline preload="metadata" poster="${DATA.poster}" src="${DATA.video}" onended="post()"></video><p class="mut">${DATA.method}, ${DATA.length}</p>
+<div class="row"><button class="go" onclick="post()">Готово</button><button onclick="stopped()">Стоп</button><button onclick="sos()">Мне плохо</button></div>
+<details class="card"><summary>Противопоказания и важное</summary>${DATA.warn.map(t=>`<p>${t}</p>`).join('')}</details>`)}
+function stopped(){$(head+guide('Остановились. Это нормально. Дышите как удобно.')+`<div class="col"><button onclick="practice()">Вернуться к практике</button><button onclick="start()">В начало</button></div>`)}
+function post(){$(head+guide('Как вы сейчас?')+`<div class="card"><p class="mut">1 — собранно, 5 — очень рассеянно</p>${nums('result')}</div>`)}
+function result(n){try{const a=JSON.parse(localStorage.getItem('ds_diary')||'[]');a.push({node:DATA.id,date:new Date().toISOString(),before:was,after:n});localStorage.setItem('ds_diary',JSON.stringify(a))}catch(e){}
+const say=n<was?'Стало легче. Чтобы это держалось, помогает регулярность.':n===was?'Пока без изменений. Так бывает. Можно повторить позже.':'Стало хуже. Остановитесь, отдохните. Если не проходит, обратитесь к врачу.';
+$(head+guide(say)+`<div class="card"><h2>Было ${was} → стало ${n}</h2></div>`+(n>was?`<div class="card">${SOS}</div><div class="col"><button onclick="start()">В начало</button></div>`:offer()))}
+const offer=()=>`<div class="card"><h2>Что дальше</h2><div class="col"><button class="go" onclick="sheet()">Чек-лист практики — бесплатно</button>
+${PLANS.map(p=>`<button disabled>${p[0]} · скоро<span class="small">${p[1]}</span></button>`).join('')}</div></div>`;
+function sheet(){$(`<div class="card"><h2>Паспорт практики: ${DATA.method}</h2>${Object.entries(DATA.passport).map(([k,v])=>`<p>☐ <b>${k}:</b> ${v}</p>`).join('')}
+<p><b>Отметки:</b> день ___ · состояние до ___ · после ___</p><p class="mut">Боль в груди или удушье: служба спасения своей страны. Практика не заменяет врача.</p></div>
+<div class="col noprint"><button class="go" onclick="print()">Распечатать или сохранить PDF</button><button onclick="more()">Назад</button></div>`)}
+function more(){$(head+offer()+'<div class="col"><button onclick="start()">В начало</button></div>')}
+start();
+</script>
+</body></html>

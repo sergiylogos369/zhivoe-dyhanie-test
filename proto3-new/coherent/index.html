@@ -19,6 +19,7 @@ ol.steps li{flex:1;border-top:4px solid var(--line);padding-top:4px;color:var(--
 #orb{width:180px;height:180px;margin:14px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;background:radial-gradient(circle,#e6eed9,#9db58a);transform:scale(.6);transition:transform 6s ease-in-out}
 input[type=range]{width:100%}.red{border:2px solid #b5523f}
 footer{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:40px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
+.phones{display:flex;gap:12px;align-items:center}.phones svg{width:40px;flex:none;margin:0}
 svg{width:100%;height:auto;display:block;margin:6px 0}svg text{font:12px system-ui;fill:var(--ink)}figcaption{font-size:14px;color:var(--mut)}figure{margin:0 0 14px}
 </style></head><body>
 <main>
@@ -67,7 +68,7 @@ case'SAFETY_CHECK':return`${steps(1)}<div class="card"><h2>Проверка бе
 <button onclick="zone('A')">Спокойно, чувствую себя хорошо</button></div></div>${proto()}`;
 case'PRACTICE_PREVIEW':return`${steps(1)}<div class="card"><h2>${NODE.title}</h2><p class="badge">${r.inhale} сек вдох · ${r.exhale} сек выдох · без задержек</p>
 ${sm.zone==='A'?'<p>Видео-практика с голосом Сергия, около 7 минут.</p>':`<p>Мягкий режим без видео.</p><div class="row">${NODE.durationsMin.map(d=>`<button class="${d===min?'go':''}" onclick="min=${d};render()">${d} мин</button>`).join('')}</div>`}
-<p>Сядьте удобно. Дышите носом, без усилия.</p><div class="row"><button class="go" onclick="sm.send('START')">Начать</button></div></div>
+<div class="card phones"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#5f7245" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="2"/><rect x="16.500" y="14" width="4.5" height="6.5" rx="2"/></svg><span>Лучше слушать в наушниках.</span></div><p>Сядьте удобно. Дышите носом, без усилия.</p><div class="row"><button class="go" onclick="sm.send('START')">Начать</button></div></div>
 <details class="card"><summary>Паспорт метода</summary><p><b>Научный механизм:</b> ${NODE.attribution.SCIENTIFIC_MECHANISM.join(', ')}.</p><p><b>Авторская сборка:</b> ${NODE.attribution.AUTHOR_SYNTHESIS_SERGIY.join(', ')}.</p></details>${proto()}`;
 case'PRACTICE_ACTIVE':if(sm.zone==='A')return`${steps(2)}<div class="card"><video controls autoplay playsinline poster="https://pub-8c9ae45f37bb44858b8d465075d965b4.r2.dev/coh66.jpg" src="https://pub-8c9ae45f37bb44858b8d465075d965b4.r2.dev/coh66.m3u8" onended="sm.send('FINISH')" style="width:100%;max-height:68vh;border-radius:14px;background:#000"></video>
 <div class="row"><button onclick="sm.send('FINISH')">Выполнено</button><button class="go" onclick="sm.send('STOP')">Стоп</button><button onclick="sm.send('RED')">Мне плохо</button></div></div>`;return`${steps(2)}<div class="card"><div id="orb">Вдох</div><p id="clock" style="text-align:center"></p><p id="say" style="text-align:center">Мягкий вдох носом. Затем ровный выдох.</p>
