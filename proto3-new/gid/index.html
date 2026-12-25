@@ -29,7 +29,7 @@ a.btn.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;
 .how summary svg{flex:none}.how summary span{flex:1}.how summary::after{content:'▾';color:#5f7245}.how[open] summary::after{content:'▴'}.how h2{margin:8px 0}</style>
 </head>
 <body><main><header><button onclick="back()">&lt; Назад</button><a class="btn" href="../?to=%D0%92%D1%8B%D0%B1%D0%B5%D1%80%D0%B8%D1%82%D0%B5%20%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D0%B5">Книга</a></header><h1>Что вы сейчас чувствуете?</h1><div id="log"></div><div id="opts" class="opts"></div></main>
-<script src="../flow.js"></script><script src="config.js"></script>
+<script src="../flow.js"></script><script src="config.js"></script><script src="../safety.js"></script>
 <script>
 const G=window.GID, log=document.getElementById('log'), opts=document.getElementById('opts');
 let hist=[], S={};   // S: что проводник помнит о человеке в этом разговоре
@@ -59,13 +59,20 @@ function crisis(){say('Сначала убедимся, что это безоп
 function sos(){say('Сейчас практика не нужна. Позвоните в службу спасения или скорую помощь своей страны. Сядьте, глаза открыты, стопы на полу. Не оставайтесь одни.');
  ask([['Номера по странам','https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers'],psy])}
 function rate(){say('Как вы себя чувствуете прямо сейчас? 1 — очень плохо, 10 — отлично.');ask([1,2,3,4,5,6,7,8,9,10].map(n=>[String(n),()=>{S.before=n;limits()}]))}
-function limits(){say('Есть что-то из этого: беременность, болезни сердца или сосудов, эпилепсия, высокое давление, температура, головокружение? Или вы за рулём либо в воде?');
- ask([['Нет',()=>offer(false),'go'],['Есть что-то из здоровья',()=>offer(true)],['За рулём или в воде',()=>{say('Сейчас не время для практики. Вернитесь, когда будете в безопасном месте.');ask([['В начало',hello]])}]])}
-function offer(risk){let id=S.id,why='';const h=new Date().getHours();
- if(risk&&(G.active.includes(id)||id==='balans')){id=G.soft;why='Сейчас я советую мягкую практику без задержек. Решение за вами, и при сомнениях спросите врача. '}
- else if((h>=18||h<6)&&G.evening[id]){id=G.evening[id];why='Уже вечер, бодрящее лучше оставить на утро. '}
- if(S.day&&id!==S.id)why+='День трека засчитается, когда пройдёте саму практику трека. ';
- S.id=id;S.calm=risk&&G.holds.includes(id);
+function limits(){say('Есть что-то из этого: болезни сердца или сосудов, высокое давление, температура, головокружение, беременность, эпилепсия? Или вы за рулём либо в воде?');
+ ask([['Нет',()=>offer(false),'go'],['Беременность или эпилепсия',()=>offer(false,true)],['Другое по здоровью',()=>offer(true)],['За рулём или в воде',()=>{say('Сейчас не время для практики. Вернитесь, когда будете в безопасном месте.');ask([['В начало',hello]])}]])}
+// keep: человек выбрал исходную практику после совета
+function offer(health,preg,keep){const r=DSsafety.route({practice:S.id,health,preg,hour:new Date().getHours()});
+ if(!keep&&(r.action==='swap'||r.action==='suggest'||r.action==='doctor')){
+  const was=S.id, soft=r.practice, take=id=>()=>{S.id=id;offer(health,preg,true)};
+  const text=r.action==='doctor'?'При беременности или эпилепсии эта практика нагрузочная. Мы советуем спокойную.':r.action==='swap'?'Сейчас эта практика будет нагрузочной. Я советую спокойную.':(health||preg)?'Здесь есть задержки. Я советую спокойную практику. Решение за вами.':'Уже вечер, бодрящее лучше оставить на утро. Решение за вами.';
+  say(`${text} Советую: <b>${G.names[soft]}</b>.`);
+  const list=[[G.names[soft],take(soft),'go']];
+  if(r.allow)list.push([r.action==='doctor'?'Врач мне разрешил или рекомендовал эту практику':'Всё же начать: '+G.names[was],take(was)]);
+  return ask(list)}
+ const id=S.id, risk=!!(health||preg);let why='';
+ if(S.day&&DSpath.pending()&&DSpath.pending()[0]!==id)why+='День трека засчитается, когда пройдёте саму практику трека. ';
+ S.calm=risk&&DSsafety.P[id].holds;
  say(`${why}Ваша практика: <b>${G.names[id]}</b> (${G.about[id]}).${S.calm?' Задержки дыхания пропускайте.':''} После неё сравним, что изменилось.`);
  todayCard(DStoday.set(S.before,risk));
  const passportBtn=['Сначала паспорт практики',()=>{location.href='../passport/?p='+id}];
@@ -85,7 +92,7 @@ function gift(passportBtn){try{localStorage.setItem('ds_gift',new Date().toISOSt
  log.insertAdjacentHTML('beforeend','<a class="btn" style="display:block;margin:8px 0" href="../pdf/gid.pdf" target="_blank" download>Скачать гайд (PDF)</a>');
  say('Мы разобрали логику. Теперь переходим к первому дню вашего пути, чтобы прочувствовать это на себе.');
  ask([['Начать первый день',()=>{if(!DSpath.get(S.id))DSpath.start(S.id);DSpath.open(S.id);start()},'go'],passportBtn])}
-function start(){DSflow.set({active_protocol_id:S.id,gid:S.id,state:S.state,before:S.before,nohold:!!S.calm,filter:'',session_state:'active',circadian_window:DSflow.win(),diary_entry_point:'gid'});
+function start(){DSsafety.setPass(S.id,S.calm);DSflow.set({active_protocol_id:S.id,gid:S.id,state:S.state,before:S.before,nohold:!!S.calm,filter:'',session_state:'active',circadian_window:DSflow.win(),diary_entry_point:'gid'});
  location.href='../'+S.id+'/'}
 // после практики: проверочный вопрос → эмоциональный маркер → чек-лист → следующий день
 function after(r){S={state:r.state,id:r.id,before:r.before};

@@ -29,7 +29,7 @@ a.btn.go{background:linear-gradient(180deg,#7d9160,#5f7245);color:#fff;border:0;
 <header><button class="noprint" onclick="back()">&lt; Назад</button><span class="mut noprint">Как вы себя чувствуете?</span></header>
 <div id="app"></div>
 </main>
-<script src="../flow.js"></script>
+<script src="../flow.js"></script><script src="../safety.js"></script>
 <script>
 // ШАБЛОН ПУТИ: для другого состояния меняется только DATA
 const DATA={
@@ -86,9 +86,23 @@ function sheet(){$(`<div class="card"><h2>Паспорт практики: ${DAT
 <div class="col noprint"><button class="go" onclick="print()">Распечатать или сохранить PDF</button><button onclick="more()">Назад</button></div>`)}
 function more(){$(head+offer()+'<div class="col"><button onclick="start()">В начало</button></div>')}
 const LIST='Хочу восстановиться';
+// Единое правило безопасности (safety.js)
+const ID=DSpath.id(), F=DSsafety.P[ID];
+function ready(doc){DSsafety.setPass(ID,calm,doc?new Date().toISOString():'');entry()}
+const col=h=>`<div class="col">${h}</div>`;
+start=function(){was=0;calm=false;$(head+guide('Пара слов перед началом.')+`<div class="card"><p>Вы сейчас в спокойном месте, не за рулём и не в воде?</p>${F.holds?'<p class="mut">В практике есть паузы дыхания. Их можно сократить или пропустить.</p>':''}`+
+ col(`<button class="go" onclick="calm=false;go()">Да, начинаем</button>${F.holds?'<button onclick="calm=true;go()">Начать без задержек</button>':''}<button onclick="drive()">Пока нет</button>`)+`<p><button onclick="sos()" style="background:none;border:0;text-decoration:underline">Мне сейчас очень плохо</button></p></div>`)};
+function go(){F.intense?ask1():ready()}
+function ask1(){$(head+guide('Ещё два коротких вопроса.')+`<div class="card"><p>Есть болезни сердца или сосудов, высокое давление, высокая температура, головокружение?</p>`+col(`<button class="go" onclick="ask2()">Нет</button><button onclick="softer()">Да, есть</button>`)+`</div>`)}
+function ask2(){$(head+`<div class="card"><p>Есть беременность или эпилепсия?</p>`+col(`<button class="go" onclick="evening()">Нет</button><button onclick="doctor()">Да</button>`)+`</div>`)}
+const toSoft=()=>{location.href='../'+DSsafety.SOFT+'/'};
+function softer(){$(head+guide('Сейчас эта практика будет нагрузочной. Я советую спокойную.')+col(`<button class="go" onclick="toSoft()">Выбрать спокойную</button>`))}
+function doctor(){$(head+guide('При беременности или эпилепсии эта практика нагрузочная. Мы советуем спокойную.')+col(`<button class="go" onclick="toSoft()">Выбрать спокойную</button><button onclick="evening(true)">Врач мне разрешил или рекомендовал эту практику</button>`))}
+function evening(doc){if(!DSsafety.late()){stack.pop();return ready(doc)}
+ $(head+guide('Уже вечер. Бодрящую практику лучше оставить на утро. Решение за вами.')+col(`<button class="go" onclick="location.href='../'+DSsafety.EVENING+'/'">Квадратное дыхание</button><button onclick="ready(${!!doc})">Всё же начать</button>`))}
 // кнопка «Назад»: на шаг назад; во время практики сначала пауза и выбор
 const stack=[];
-['start','second','entry','practice','post','sos','drive','sheet','more','stopped','other'].forEach(n=>{const f=window[n];if(f){const w=(...a)=>{stack.push([n,a]);f(...a)};w.raw=f;window[n]=w}});
+['start','ask1','ask2','softer','doctor','evening','entry','practice','post','sos','drive','sheet','more','stopped','other'].forEach(n=>{const f=window[n];if(f){const w=(...a)=>{stack.push([n,a]);f(...a)};w.raw=f;window[n]=w}});
 const leavePage=()=>{location.href='../passport/?p=garmonia'};
 function back(){const v=document.querySelector('video'),ask=document.getElementById('ask');
  if(v&&!ask){DSflow.set({session_state:'paused'});v.pause();v.insertAdjacentHTML('afterend',`<div class="card" id="ask"><div class="col"><button class="go" onclick="document.getElementById('ask').remove();document.querySelector('video').play()">Продолжить</button><button onclick="post()">Завершить и отметить</button><button onclick="leavePage()">Выйти к паспорту</button></div></div>`);document.getElementById('ask').scrollIntoView({block:'nearest'});return}
@@ -96,6 +110,7 @@ function back(){const v=document.querySelector('video'),ask=document.getElementB
 const c=DSflow.get();
 if(new URLSearchParams(location.search).has('sheet'))sheet();
 else if(c.gid===DSpath.id()){was=c.before;calm=!!c.nohold;practice()}
+else if(DSsafety.pass(ID)){calm=DSsafety.pass(ID).nohold;entry()}
 else start();
 </script>
 </body></html>
