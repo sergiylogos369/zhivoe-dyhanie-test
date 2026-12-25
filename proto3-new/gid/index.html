@@ -58,7 +58,11 @@ function crisis(){say('Сначала убедимся, что это безоп
  ask([['Нет',rate,'go'],['Да, есть',sos]])}
 function sos(){say('Сейчас практика не нужна. Позвоните в службу спасения или скорую помощь своей страны. Сядьте, глаза открыты, стопы на полу. Не оставайтесь одни.');
  ask([['Номера по странам','https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers'],psy])}
-function rate(){say('Как вы себя чувствуете прямо сейчас? 1 — очень плохо, 10 — отлично.');ask([1,2,3,4,5,6,7,8,9,10].map(n=>[String(n),()=>{S.before=n;limits()}]))}
+function rate(){say('Как вы себя чувствуете прямо сейчас? 1 — очень плохо, 10 — отлично.');ask([1,2,3,4,5,6,7,8,9,10].map(n=>[String(n),()=>{S.before=n;S.low=false;n>3?limits():low()}]))}
+// оценка 1–3: вопрос о дыхании и боли в груди, затем как начать
+function low(){say('Вам сейчас трудно дышать или болит в груди?');ask([['Нет',lowNo,'go'],['Да',sos]])}
+function lowNo(){if(!DSsafety.P[S.id].holds)return limits();say('Хорошо. Начнём бережно.');
+ ask([['Начать спокойно, без задержек',()=>{S.low=true;limits()},'go'],['Начать как обычно',limits]])}
 function limits(){say('Есть что-то из этого: болезни сердца или сосудов, высокое давление, температура, головокружение, беременность, эпилепсия? Или вы за рулём либо в воде?');
  ask([['Нет',()=>offer(false),'go'],['Беременность или эпилепсия',()=>offer(false,true)],['Другое по здоровью',()=>offer(true)],['За рулём или в воде',()=>{say('Сейчас не время для практики. Вернитесь, когда будете в безопасном месте.');ask([['В начало',hello]])}]])}
 // keep: человек выбрал исходную практику после совета
@@ -72,7 +76,7 @@ function offer(health,preg,keep){const r=DSsafety.route({practice:S.id,health,pr
   return ask(list)}
  const id=S.id, risk=!!(health||preg);let why='';
  if(S.day&&DSpath.pending()&&DSpath.pending()[0]!==id)why+='День трека засчитается, когда пройдёте саму практику трека. ';
- S.calm=risk&&DSsafety.P[id].holds;
+ S.calm=(risk||!!S.low)&&DSsafety.P[id].holds;
  say(`${why}Ваша практика: <b>${G.names[id]}</b> (${G.about[id]}).${S.calm?' Задержки дыхания пропускайте.':''} После неё сравним, что изменилось.`);
  todayCard(DStoday.set(S.before,risk));
  const passportBtn=['Сначала паспорт практики',()=>{location.href='../passport/?p='+id}];
