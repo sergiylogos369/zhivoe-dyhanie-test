@@ -71,7 +71,7 @@ function entry(){$(head+guide('Как вы себя чувствуете пря�
 function pre(n){was=n;practice()}
 function practice(){DSflow.set({session_state:'active'});$(head+guide(calm||DSflow.get().nohold?'Дышите спокойно, без задержек. Если в видео пауза, просто продолжайте дышать.':'Делайте мягко, без усилия. Можно остановиться в любой момент.')+
 `<video controls playsinline preload="metadata" poster="${DATA.poster}" src="${DATA.video}" onended="post()"></video><p class="mut">${DATA.method}, ${DATA.length}</p>
-<div class="row"><button class="go" onclick="post()">Готово</button><button onclick="hard()">Мне тяжело</button><button onclick="sos()">Мне плохо</button></div>
+<div class="row"><button class="go" onclick="post()">Готово</button><button onclick="hard()">Снизить нагрузку</button><button onclick="sos()">Мне плохо</button></div>
 <details class="card"><summary>Противопоказания и важное</summary>${DATA.warn.map(t=>`<p>${t}</p>`).join('')}</details>`)}
 function stopped(){$(head+guide('Остановились. Это нормально. Дышите как удобно.')+`<div class="col"><button onclick="practice()">Вернуться к практике</button><button onclick="start()">В начало</button></div>`)}
 function post(){DSpath.mark(DSpath.id(),was,null);$(head+guide('Как вы сейчас?')+`<div class="card"><p class="mut">1 — очень плохо, 10 — отлично</p>${nums('result')}</div>`)}
@@ -99,7 +99,7 @@ function softer(){$(head+guide('Сейчас эта практика будет 
 function doctor(){$(head+guide('При беременности или эпилепсии эта практика нагрузочная. Мы советуем спокойную.')+col(`<button class="go" onclick="toSoft()">Выбрать спокойную</button><button onclick="evening(true)">Врач мне разрешил или рекомендовал эту практику</button>`))}
 function evening(doc){if(!DSsafety.late()){stack.pop();return ready(doc)}
  $(head+guide('Уже вечер. Бодрящую практику лучше оставить на утро. Решение за вами.')+col(`<button class="go" onclick="location.href='../'+DSsafety.EVENING+'/'">Квадратное дыхание</button><button onclick="ready(${!!doc})">Всё же начать</button>`))}
-// «Мне тяжело»: пауза прямо под видео, продолжить мягче или остановиться
+// «Снизить нагрузку»: пауза прямо под видео, продолжить мягче или остановиться
 function hard(){const v=document.querySelector('video');if(!v||document.getElementById('ask'))return;v.pause();DSflow.set({session_state:'paused'});
  v.insertAdjacentHTML('afterend',`<div class="card" id="ask"><p>Подышите как обычно. Паузы можно пропускать.</p><div class="col"><button class="go" onclick="goon()">Продолжить мягче</button><button onclick="stopped()">Остановиться</button></div></div>`);document.getElementById('ask').scrollIntoView({block:'nearest'})}
 function goon(){calm=true;DSflow.set({session_state:'active'});document.getElementById('ask').remove();document.querySelector('video').play()}
