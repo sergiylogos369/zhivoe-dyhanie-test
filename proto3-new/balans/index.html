@@ -103,7 +103,7 @@ function evening(doc){if(!DSsafety.late()){stack.pop();return ready(doc)}
  $(head+guide('Уже вечер. Бодрящую практику лучше оставить на утро. Решение за вами.')+col(`<button class="go" onclick="location.href='../'+DSsafety.EVENING+'/'">Квадратное дыхание</button><button onclick="ready(${!!doc})">Всё же начать</button>`))}
 // «Снизить нагрузку»: пауза прямо под видео, продолжить мягче или остановиться
 function hard(){const v=document.querySelector('video');if(!v||document.getElementById('ask'))return;v.pause();DSflow.set({session_state:'paused'});
- v.insertAdjacentHTML('afterend',`<div class="card" id="ask"><p>Подышите как обычно. Паузы можно пропускать.</p><div class="col"><button class="go" onclick="goon()">Продолжить мягче</button><button onclick="stopped()">Остановиться</button></div></div>`);document.getElementById('ask').scrollIntoView({block:'nearest'})}
+ v.insertAdjacentHTML('afterend',`<div class="card" id="ask"><p>Подышите как обычно. Паузы можно пропускать.</p><div class="col"><button class="go" onclick="goon()">Продолжить в спокойном ритме</button><button onclick="stopped()">Остановиться</button></div></div>`);document.getElementById('ask').scrollIntoView({block:'nearest'})}
 function goon(){calm=true;DSflow.set({session_state:'active'});document.getElementById('ask').remove();document.querySelector('video').play()}
 // кнопка «Назад»: на шаг назад; во время практики сначала пауза и выбор
 const stack=[];
